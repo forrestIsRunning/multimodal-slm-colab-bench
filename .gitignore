@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.colab_state/
+results/logs/
+*.egg-info/
+dist/
+build/
+.DS_Store

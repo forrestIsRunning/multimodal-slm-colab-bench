@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 494" width="980" height="494">
+<rect width="100%" height="100%" fill="#ffffff" rx="10"/>
+<text x="490.0" y="30" text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" font-weight="700" fill="#0f172a">Unified 6-Dimension Multimodal Capability Benchmark (Accuracy %)</text>
+<rect x="70" y="41" width="11" height="11" rx="2" fill="#2563eb"/>
+<text x="85" y="50" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">Kimi-VL-A3B-16B (vLLM FP8 · L4</text>
+<rect x="290" y="41" width="11" height="11" rx="2" fill="#059669"/>
+<text x="305" y="50" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">Qwen3-VL-8B (SGLang FP8 · L4)</text>
+<rect x="510" y="41" width="11" height="11" rx="2" fill="#d97706"/>
+<text x="525" y="50" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">Qwen3.5-9B (vLLM FP8 · L4)</text>
+<rect x="730" y="41" width="11" height="11" rx="2" fill="#dc2626"/>
+<text x="745" y="50" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">Qwen3-VL-8B (vLLM FP8 · L4)</text>
+<rect x="70" y="59" width="11" height="11" rx="2" fill="#7c3aed"/>
+<text x="85" y="68" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">Qwen3-VL-8B (vLLM BF16 · L4)</text>
+<rect x="290" y="59" width="11" height="11" rx="2" fill="#0891b2"/>
+<text x="305" y="68" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">Gemma-4-12B-it (vLLM FP8 · L4)</text>
+<rect x="510" y="59" width="11" height="11" rx="2" fill="#db2777"/>
+<text x="525" y="68" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">MiniCPM-o-2.6-8B (vLLM BF16 · </text>
+<rect x="730" y="59" width="11" height="11" rx="2" fill="#4f46e5"/>
+<text x="745" y="68" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">Qwen3-VL-8B (vLLM AWQ-INT4 · T</text>
+<rect x="70" y="77" width="11" height="11" rx="2" fill="#ea580c"/>
+<text x="85" y="86" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">MiniCPM-V-4.5-8B (vLLM AWQ-INT</text>
+<line x1="70" y1="424.0" x2="945" y2="424.0" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+<text x="62" y="428.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" fill="#475569">0%</text>
+<line x1="70" y1="363.0" x2="945" y2="363.0" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+<text x="62" y="367.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" fill="#475569">20%</text>
+<line x1="70" y1="302.0" x2="945" y2="302.0" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+<text x="62" y="306.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" fill="#475569">40%</text>
+<line x1="70" y1="241.0" x2="945" y2="241.0" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+<text x="62" y="245.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" fill="#475569">60%</text>
+<line x1="70" y1="180.0" x2="945" y2="180.0" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+<text x="62" y="184.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" fill="#475569">80%</text>
+<line x1="70" y1="119.0" x2="945" y2="119.0" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+<text x="62" y="123.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" fill="#475569">100%</text>
+<rect x="84.6" y="277.6" width="11.5" height="146.4" fill="#2563eb" rx="2"/>
+<text x="90.3" y="273.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">48</text>
+<rect x="97.5" y="277.6" width="11.5" height="146.4" fill="#059669" rx="2"/>
+<text x="103.3" y="273.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">48</text>
+<rect x="110.5" y="302.0" width="11.5" height="122.0" fill="#d97706" rx="2"/>
+<text x="116.2" y="298.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">40</text>
+<rect x="123.5" y="302.0" width="11.5" height="122.0" fill="#dc2626" rx="2"/>
+<text x="129.2" y="298.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">40</text>
+<rect x="136.4" y="302.0" width="11.5" height="122.0" fill="#7c3aed" rx="2"/>
+<text x="142.2" y="298.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">40</text>
+<rect x="149.4" y="228.8" width="11.5" height="195.2" fill="#0891b2" rx="2"/>
+<text x="155.1" y="224.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">64</text>
+<rect x="162.4" y="314.2" width="11.5" height="109.8" fill="#db2777" rx="2"/>
+<text x="168.1" y="310.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">36</text>
+<rect x="175.3" y="302.0" width="11.5" height="122.0" fill="#4f46e5" rx="2"/>
+<text x="181.1" y="298.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">40</text>
+<rect x="188.3" y="302.0" width="11.5" height="122.0" fill="#ea580c" rx="2"/>
+<text x="194.0" y="298.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">40</text>
+<text x="142.9" y="448" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#0f172a">MMMU STEM</text>
+<rect x="230.4" y="192.2" width="11.5" height="231.8" fill="#2563eb" rx="2"/>
+<text x="236.1" y="188.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">76</text>
+<rect x="243.4" y="241.0" width="11.5" height="183.0" fill="#059669" rx="2"/>
+<text x="249.1" y="237.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">60</text>
+<rect x="256.3" y="241.0" width="11.5" height="183.0" fill="#d97706" rx="2"/>
+<text x="262.1" y="237.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">60</text>
+<rect x="269.3" y="253.2" width="11.5" height="170.8" fill="#dc2626" rx="2"/>
+<text x="275.0" y="249.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">56</text>
+<rect x="282.3" y="253.2" width="11.5" height="170.8" fill="#7c3aed" rx="2"/>
+<text x="288.0" y="249.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">56</text>
+<rect x="295.2" y="253.2" width="11.5" height="170.8" fill="#0891b2" rx="2"/>
+<text x="301.0" y="249.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">56</text>
+<rect x="308.2" y="216.6" width="11.5" height="207.4" fill="#db2777" rx="2"/>
+<text x="313.9" y="212.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">68</text>
+<rect x="321.2" y="265.4" width="11.5" height="158.6" fill="#4f46e5" rx="2"/>
+<text x="326.9" y="261.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">52</text>
+<rect x="334.1" y="253.2" width="11.5" height="170.8" fill="#ea580c" rx="2"/>
+<text x="339.9" y="249.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">56</text>
+<text x="288.8" y="448" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#0f172a">MathVista</text>
+<rect x="376.2" y="155.6" width="11.5" height="268.4" fill="#2563eb" rx="2"/>
+<text x="382.0" y="151.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">88</text>
+<rect x="389.2" y="143.4" width="11.5" height="280.6" fill="#059669" rx="2"/>
+<text x="394.9" y="139.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">92</text>
+<rect x="402.2" y="131.2" width="11.5" height="292.8" fill="#d97706" rx="2"/>
+<text x="407.9" y="127.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">96</text>
+<rect x="415.1" y="167.8" width="11.5" height="256.2" fill="#dc2626" rx="2"/>
+<text x="420.9" y="163.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">84</text>
+<rect x="428.1" y="155.6" width="11.5" height="268.4" fill="#7c3aed" rx="2"/>
+<text x="433.8" y="151.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">88</text>
+<rect x="441.1" y="204.4" width="11.5" height="219.6" fill="#0891b2" rx="2"/>
+<text x="446.8" y="200.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">72</text>
+<rect x="454.0" y="167.8" width="11.5" height="256.2" fill="#db2777" rx="2"/>
+<text x="459.8" y="163.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">84</text>
+<rect x="467.0" y="155.6" width="11.5" height="268.4" fill="#4f46e5" rx="2"/>
+<text x="472.7" y="151.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">88</text>
+<rect x="480.0" y="167.8" width="11.5" height="256.2" fill="#ea580c" rx="2"/>
+<text x="485.7" y="163.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">84</text>
+<text x="434.6" y="448" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#0f172a">OCRBench</text>
+<rect x="522.1" y="143.4" width="11.5" height="280.6" fill="#2563eb" rx="2"/>
+<text x="527.8" y="139.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">92</text>
+<rect x="535.0" y="143.4" width="11.5" height="280.6" fill="#059669" rx="2"/>
+<text x="540.8" y="139.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">92</text>
+<rect x="548.0" y="143.4" width="11.5" height="280.6" fill="#d97706" rx="2"/>
+<text x="553.7" y="139.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">92</text>
+<rect x="561.0" y="143.4" width="11.5" height="280.6" fill="#dc2626" rx="2"/>
+<text x="566.7" y="139.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">92</text>
+<rect x="573.9" y="143.4" width="11.5" height="280.6" fill="#7c3aed" rx="2"/>
+<text x="579.7" y="139.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">92</text>
+<rect x="586.9" y="204.4" width="11.5" height="219.6" fill="#0891b2" rx="2"/>
+<text x="592.6" y="200.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">72</text>
+<rect x="599.9" y="350.8" width="11.5" height="73.2" fill="#db2777" rx="2"/>
+<text x="605.6" y="346.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">24</text>
+<rect x="612.8" y="143.4" width="11.5" height="280.6" fill="#4f46e5" rx="2"/>
+<text x="618.6" y="139.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">92</text>
+<rect x="625.8" y="314.2" width="11.5" height="109.8" fill="#ea580c" rx="2"/>
+<text x="631.5" y="310.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">36</text>
+<text x="580.4" y="448" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#0f172a">GUI ScreenSpot</text>
+<rect x="667.9" y="253.2" width="11.5" height="170.8" fill="#2563eb" rx="2"/>
+<text x="673.6" y="249.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">56</text>
+<rect x="680.9" y="216.6" width="11.5" height="207.4" fill="#059669" rx="2"/>
+<text x="686.6" y="212.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">68</text>
+<rect x="693.8" y="216.6" width="11.5" height="207.4" fill="#d97706" rx="2"/>
+<text x="699.6" y="212.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">68</text>
+<rect x="706.8" y="216.6" width="11.5" height="207.4" fill="#dc2626" rx="2"/>
+<text x="712.5" y="212.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">68</text>
+<rect x="719.8" y="241.0" width="11.5" height="183.0" fill="#7c3aed" rx="2"/>
+<text x="725.5" y="237.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">60</text>
+<rect x="732.7" y="228.8" width="11.5" height="195.2" fill="#0891b2" rx="2"/>
+<text x="738.5" y="224.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">64</text>
+<rect x="745.7" y="265.4" width="11.5" height="158.6" fill="#db2777" rx="2"/>
+<text x="751.4" y="261.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">52</text>
+<rect x="758.7" y="241.0" width="11.5" height="183.0" fill="#4f46e5" rx="2"/>
+<text x="764.4" y="237.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">60</text>
+<rect x="771.6" y="192.2" width="11.5" height="231.8" fill="#ea580c" rx="2"/>
+<text x="777.4" y="188.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">76</text>
+<text x="726.2" y="448" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#0f172a">Video Temporal</text>
+<rect x="813.8" y="424.0" width="11.5" height="1.5" fill="#2563eb" rx="2"/>
+<rect x="826.7" y="424.0" width="11.5" height="1.5" fill="#059669" rx="2"/>
+<rect x="839.7" y="424.0" width="11.5" height="1.5" fill="#d97706" rx="2"/>
+<rect x="852.6" y="424.0" width="11.5" height="1.5" fill="#dc2626" rx="2"/>
+<rect x="865.6" y="424.0" width="11.5" height="1.5" fill="#7c3aed" rx="2"/>
+<rect x="878.6" y="192.2" width="11.5" height="231.8" fill="#0891b2" rx="2"/>
+<text x="884.3" y="188.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">76</text>
+<rect x="891.5" y="204.4" width="11.5" height="219.6" fill="#db2777" rx="2"/>
+<text x="897.3" y="200.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">72</text>
+<rect x="904.5" y="424.0" width="11.5" height="1.5" fill="#4f46e5" rx="2"/>
+<rect x="917.5" y="424.0" width="11.5" height="1.5" fill="#ea580c" rx="2"/>
+<text x="872.1" y="448" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#0f172a">Audio Native</text>
+<line x1="70" y1="424" x2="945" y2="424" stroke="#334155" stroke-width="1.5"/>
+</svg>

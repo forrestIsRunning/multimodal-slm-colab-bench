@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mm-colab-bench"
+version = "0.1.0"
+description = "Concurrent Colab GPU Deployment & Unified 6-Dimension Multimodal Benchmark Suite (SGLang & vLLM) for 7B-21B Open-Source Multimodal SLMs"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = [
+    "aiohttp>=3.9.0",
+    "datasets>=2.19.0",
+    "pillow>=10.0.0",
+    "numpy>=1.26.0",
+    "soundfile>=0.12.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
