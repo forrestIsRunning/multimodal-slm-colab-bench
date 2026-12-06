@@ -70,7 +70,6 @@ def run_spec_on_session(
 
     last_err = ""
     for attempt in range(max_retries):
-        t0 = time.time()
         res = run_colab_cmd(
             [
                 "exec",

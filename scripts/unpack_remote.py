@@ -20,6 +20,5 @@ if "/content/src" not in sys.path:
 for mod_key in [k for k in sys.modules if k == "mm_colab_bench" or k.startswith("mm_colab_bench.")]:
     del sys.modules[mod_key]
 
-import mm_colab_bench
 from mm_colab_bench import runner
 print("Verified fresh import mm_colab_bench.runner (_run_coro_sync present:", hasattr(runner, "_run_coro_sync"), ")")

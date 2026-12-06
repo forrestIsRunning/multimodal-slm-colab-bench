@@ -1,5 +1,7 @@
+import json
+import urllib.request
+
 from datasets import load_dataset
-import urllib.request, json
 
 def check_ds(name, config=None, split="test"):
     try:

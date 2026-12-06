@@ -523,11 +523,9 @@ def _build_dynamic_insights(records: list[dict[str, Any]]) -> list[str]:
     if vllm_q and (bf16_q or t4_q):
         parts = []
         v_tput, _ = _peak_throughput(vllm_q)
-        v_vram = vllm_q.get("vram_ready_mib", 0.0)
         v_sc = (vllm_q.get("capability_evaluation") or {}).get("macro_avg_5dim_vision_video_gui", 0.0)
         if bf16_q:
             b_tput, _ = _peak_throughput(bf16_q)
-            b_vram = bf16_q.get("vram_ready_mib", 0.0)
             b_sc = (bf16_q.get("capability_evaluation") or {}).get("macro_avg_5dim_vision_video_gui", 0.0)
             gain = (v_tput / b_tput) if b_tput > 0 else 1.0
             parts.append(
