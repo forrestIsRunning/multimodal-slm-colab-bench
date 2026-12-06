@@ -90,11 +90,11 @@ def run_spec_on_session(
             local_json = local_results_dir / f"{run_id}.json"
             local_jsonl = local_results_dir / f"{run_id}_items.jsonl"
             dl1 = run_colab_cmd(
-                ["download", "-s", session_name, f"content/results/{run_id}.json", str(local_json)],
+                ["download", "-s", session_name, f"/content/results/{run_id}.json", str(local_json)],
                 timeout=120,
             )
             run_colab_cmd(
-                ["download", "-s", session_name, f"content/results/{run_id}_items.jsonl", str(local_jsonl)],
+                ["download", "-s", session_name, f"/content/results/{run_id}_items.jsonl", str(local_jsonl)],
                 timeout=120,
             )
             if dl1.returncode == 0 and local_json.exists():

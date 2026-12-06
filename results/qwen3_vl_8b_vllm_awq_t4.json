@@ -70,7 +70,8 @@
         "vram_used_mib": 11377.0,
         "vram_total_mib": 15360.0,
         "gpu_util_pct": 55.0,
-        "resolution": "768x768"
+        "resolution": "768x768",
+        "avg_output_tokens": 96.0
       },
       {
         "stage": "concurrency_c4",
@@ -94,7 +95,8 @@
         "vram_used_mib": 11743.0,
         "vram_total_mib": 15360.0,
         "gpu_util_pct": 73.0,
-        "resolution": "768x768"
+        "resolution": "768x768",
+        "avg_output_tokens": 96.0
       },
       {
         "stage": "concurrency_c8",
@@ -118,7 +120,8 @@
         "vram_used_mib": 12023.0,
         "vram_total_mib": 15360.0,
         "gpu_util_pct": 89.0,
-        "resolution": "768x768"
+        "resolution": "768x768",
+        "avg_output_tokens": 96.0
       },
       {
         "stage": "resolution_384p",
@@ -142,7 +145,8 @@
         "vram_used_mib": 12023.0,
         "vram_total_mib": 15360.0,
         "gpu_util_pct": 55.0,
-        "resolution": "384x384"
+        "resolution": "384x384",
+        "avg_output_tokens": 96.0
       },
       {
         "stage": "resolution_768p",
@@ -166,7 +170,8 @@
         "vram_used_mib": 12023.0,
         "vram_total_mib": 15360.0,
         "gpu_util_pct": 77.0,
-        "resolution": "768x768"
+        "resolution": "768x768",
+        "avg_output_tokens": 96.0
       },
       {
         "stage": "resolution_1280p",
@@ -190,7 +195,8 @@
         "vram_used_mib": 12225.0,
         "vram_total_mib": 15360.0,
         "gpu_util_pct": 100.0,
-        "resolution": "1280x1280"
+        "resolution": "1280x1280",
+        "avg_output_tokens": 96.0
       },
       {
         "stage": "prefix_cache_cold_turn1",
@@ -214,7 +220,8 @@
         "vram_used_mib": 12225.0,
         "vram_total_mib": 15360.0,
         "gpu_util_pct": 56.0,
-        "resolution": "1024x1024"
+        "resolution": "1024x1024",
+        "avg_output_tokens": 15.3
       },
       {
         "stage": "prefix_cache_warm_turns2_4",
@@ -238,7 +245,8 @@
         "vram_used_mib": 12225.0,
         "vram_total_mib": 15360.0,
         "gpu_util_pct": 56.0,
-        "resolution": "1024x1024"
+        "resolution": "1024x1024",
+        "avg_output_tokens": 15.6
       }
     ]
   },
@@ -247,8 +255,8 @@
     "wall_time_s": 401.49,
     "native_audio_supported": false,
     "native_audio_note": "{\"error\":{\"message\":\"At most 0 audio(s) may be provided in one prompt. (parameter=audio)\",\"type\":\"BadRequestError\",\"param\":\"audio\",\"code\":400}}",
-    "macro_avg_5dim_vision_video_gui": 66.4,
-    "macro_avg_6dim_full_omni": 55.33,
+    "macro_avg_5dim_vision_video_gui": 64.8,
+    "macro_avg_6dim_full_omni": 54.0,
     "dimensions": {
       "audio_asr_cascade": {
         "n": 25,
@@ -310,9 +318,9 @@
       "video_understanding": {
         "n": 25,
         "ok": 25,
-        "score_pct": 60.0,
-        "ci95_low": 40.0,
-        "ci95_high": 80.0,
+        "score_pct": 52.0,
+        "ci95_low": 32.0,
+        "ci95_high": 72.0,
         "avg_completion_tokens": 125.4,
         "unclosed_thinking_count": 0
       }

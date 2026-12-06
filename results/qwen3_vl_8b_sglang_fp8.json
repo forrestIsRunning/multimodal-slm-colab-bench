@@ -69,7 +69,8 @@
         "vram_used_mib": 20522.0,
         "vram_total_mib": 23034.0,
         "gpu_util_pct": 81.0,
-        "resolution": "768x768"
+        "resolution": "768x768",
+        "avg_output_tokens": 96.0
       },
       {
         "stage": "concurrency_c4",
@@ -93,7 +94,8 @@
         "vram_used_mib": 20994.0,
         "vram_total_mib": 23034.0,
         "gpu_util_pct": 76.0,
-        "resolution": "768x768"
+        "resolution": "768x768",
+        "avg_output_tokens": 96.0
       },
       {
         "stage": "concurrency_c8",
@@ -117,7 +119,8 @@
         "vram_used_mib": 21964.0,
         "vram_total_mib": 23034.0,
         "gpu_util_pct": 67.0,
-        "resolution": "768x768"
+        "resolution": "768x768",
+        "avg_output_tokens": 96.0
       },
       {
         "stage": "concurrency_c16",
@@ -141,7 +144,8 @@
         "vram_used_mib": 22432.0,
         "vram_total_mib": 23034.0,
         "gpu_util_pct": 64.0,
-        "resolution": "768x768"
+        "resolution": "768x768",
+        "avg_output_tokens": 96.0
       },
       {
         "stage": "resolution_384p",
@@ -165,7 +169,8 @@
         "vram_used_mib": 21476.0,
         "vram_total_mib": 23034.0,
         "gpu_util_pct": 100.0,
-        "resolution": "384x384"
+        "resolution": "384x384",
+        "avg_output_tokens": 96.0
       },
       {
         "stage": "resolution_768p",
@@ -189,7 +194,8 @@
         "vram_used_mib": 21608.0,
         "vram_total_mib": 23034.0,
         "gpu_util_pct": 100.0,
-        "resolution": "768x768"
+        "resolution": "768x768",
+        "avg_output_tokens": 96.0
       },
       {
         "stage": "resolution_1280p",
@@ -213,7 +219,8 @@
         "vram_used_mib": 22074.0,
         "vram_total_mib": 23034.0,
         "gpu_util_pct": 76.0,
-        "resolution": "1280x1280"
+        "resolution": "1280x1280",
+        "avg_output_tokens": 96.0
       },
       {
         "stage": "prefix_cache_cold_turn1",
@@ -237,7 +244,8 @@
         "vram_used_mib": 22362.0,
         "vram_total_mib": 23034.0,
         "gpu_util_pct": 99.0,
-        "resolution": "1024x1024"
+        "resolution": "1024x1024",
+        "avg_output_tokens": 15.3
       },
       {
         "stage": "prefix_cache_warm_turns2_4",
@@ -261,17 +269,18 @@
         "vram_used_mib": 22362.0,
         "vram_total_mib": 23034.0,
         "gpu_util_pct": 100.0,
-        "resolution": "1024x1024"
+        "resolution": "1024x1024",
+        "avg_output_tokens": 13.3
       }
     ]
   },
   "capability_evaluation": {
     "model": "Qwen/Qwen3-VL-8B-Instruct-FP8",
     "wall_time_s": 118.93,
-    "native_audio_supported": true,
-    "native_audio_note": "",
-    "macro_avg_5dim_vision_video_gui": 72.0,
-    "macro_avg_6dim_full_omni": 64.0,
+    "native_audio_supported": false,
+    "native_audio_note": "Declared vision-only model; server returned HTTP 200 by silently dropping input_audio",
+    "macro_avg_5dim_vision_video_gui": 71.2,
+    "macro_avg_6dim_full_omni": 59.33,
     "dimensions": {
       "audio_multimodal": {
         "n": 25,
@@ -324,13 +333,14 @@
       "video_understanding": {
         "n": 25,
         "ok": 25,
-        "score_pct": 68.0,
-        "ci95_low": 48.0,
-        "ci95_high": 84.0,
+        "score_pct": 64.0,
+        "ci95_low": 44.0,
+        "ci95_high": 80.0,
         "avg_completion_tokens": 116.4,
         "unclosed_thinking_count": 0
       }
-    }
+    },
+    "silent_audio_drop_detected": true
   },
   "completed_at": "2026-12-06T14:09:40Z"
 }

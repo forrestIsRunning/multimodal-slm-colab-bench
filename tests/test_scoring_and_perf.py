@@ -50,6 +50,25 @@ class TestScoringAndGrounding(unittest.TestCase):
         self.assertEqual(extract_mcq_choice('{"answer": "A"}', ("A", "B", "C", "D")), "A")
         self.assertIsNone(extract_mcq_choice("", ("A", "B", "C", "D")))
 
+        # Explicit abstentions listing (A), (B), (C), or (D) must NOT hallucinate option "D"
+        abstain_1 = (
+            "Since no object moves across frames, none of the options are right.\n\n"
+            "Answer: None of the options (A), (B), (C), or (D) is correct."
+        )
+        abstain_2 = "None of the options (A, B, C, D) describe rotation.\n\nAnswer: None of the above"
+        self.assertIsNone(extract_mcq_choice(abstain_1, ("A", "B", "C", "D"), choice_texts=["dog", "cat", "car", "cup"]))
+        self.assertIsNone(extract_mcq_choice(abstain_2, ("A", "B", "C", "D"), choice_texts=["dog", "cat", "car", "cup"]))
+
+        # When an option genuinely IS "None of the other answers", map abstention phrase to that option
+        self.assertEqual(
+            extract_mcq_choice(
+                "Answer: None of the other answers",
+                ("A", "B", "C", "D", "E"),
+                choice_texts=["List", "Tree", "Graph", "Heap", "None of the other answers"],
+            ),
+            "E",
+        )
+
     def test_ocr_flexible_digit_boundary_and_cjk(self) -> None:
         # Short numeric "12" must NOT match "120"
         self.assertEqual(score_ocr_flexible("The value shown is 120.", ["12"]), 0.0)
@@ -100,6 +119,19 @@ class TestScoringAndGrounding(unittest.TestCase):
         pt0, sc0 = parse_gui_point_normalized("(0.0, 0.0)", 1280, 720)
         self.assertEqual(pt0, (0.0, 0.0))
         self.assertEqual(sc0, "norm_0_1")
+
+        # 7. Space-separated coordinate arrays & XML grounding tags (MiniCPM-V / Qwen-VL native formats)
+        res_sp2 = evaluate_gui_grounding('{"point_2d": [860 95]}', gt_bbox, 1920, 1080)
+        self.assertTrue(res_sp2.hit)
+        self.assertEqual(res_sp2.coord_scale_detected, "grid_1000")
+
+        res_sp4 = evaluate_gui_grounding('{"point_2d": [810 60 900 120]}', gt_bbox, 1920, 1080)
+        self.assertTrue(res_sp4.hit)
+        self.assertEqual(res_sp4.coord_scale_detected, "grid_1000")
+
+        res_xml = evaluate_gui_grounding("<box>810 60 900 120</box>", gt_bbox, 1920, 1080)
+        self.assertTrue(res_xml.hit)
+        self.assertEqual(res_xml.coord_scale_detected, "grid_1000")
 
     def test_bootstrap_ci_and_sse(self) -> None:
         mean, lo, hi = bootstrap_ci([1.0, 0.0, 1.0, 1.0, 0.0, 1.0], n_boot=500, seed=7)

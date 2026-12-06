@@ -8,6 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from mm_colab_bench.config import GOLDEN_MODEL_SPECS
 from mm_colab_bench.evaluator import build_openai_messages, score_single_item
 from mm_colab_bench.runner import _run_coro_sync, build_server_cmd
 
@@ -52,7 +53,7 @@ class TestEvaluatorAndRunner(unittest.TestCase):
         mm_idx_t4 = cmd_t4.index("--limit-mm-per-prompt")
         self.assertEqual(json.loads(cmd_t4[mm_idx_t4 + 1]), {"image": 6})
 
-        # SGLang command builder
+        # SGLang command builder + --trust-remote-code deduplication
         cfg_sgl = {
             "run_id": "qwen_sglang",
             "engine": "sglang",
@@ -61,10 +62,13 @@ class TestEvaluatorAndRunner(unittest.TestCase):
             "kv_cache_dtype": "fp8_e4m3",
             "max_model_len": 8192,
             "gpu_memory_utilization": 0.85,
+            "extra_server_args": ["--trust-remote-code"],
         }
         cmd_sgl = build_server_cmd(cfg_sgl, l4_gpu)
         self.assertEqual(cmd_sgl[:3], ["python3", "-m", "sglang.launch_server"])
         self.assertIn("--kv-cache-dtype", cmd_sgl)
+        self.assertEqual(cmd_sgl.count("--trust-remote-code"), 1)
+        self.assertEqual(len(GOLDEN_MODEL_SPECS), 9)
 
     def test_multimodal_message_builders_and_scoring(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

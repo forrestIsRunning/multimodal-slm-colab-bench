@@ -473,3 +473,43 @@ def build_unified_eval_bundle(
         json.dump(bundle, f, ensure_ascii=False, indent=2)
     print(f"[bundle] Saved {len(items)} items across 6 dimensions -> {manifest_path}", flush=True)
     return bundle
+
+
+def build_whisper_asr_baseline(
+    bundle: dict[str, Any],
+    bundle_dir: str | Path = "/content/eval_bundle",
+    asr_model: str = "openai/whisper-tiny",
+) -> dict[str, Any]:
+    """Generate or reuse deterministic `whisper_transcripts.json` for ASR+VLM cascade comparison."""
+    import time
+
+    wt_path = Path(bundle_dir) / "whisper_transcripts.json"
+    if wt_path.exists():
+        return json.loads(wt_path.read_text(encoding="utf-8"))
+
+    import torch
+    from transformers import pipeline
+
+    asr = pipeline(
+        "automatic-speech-recognition",
+        model=asr_model,
+        device="cuda:0" if torch.cuda.is_available() else "cpu",
+    )
+    transcripts: dict[str, str] = {}
+    t0 = time.time()
+    audio_items = [it for it in bundle.get("items", []) if it.get("modality") == "audio"]
+    for it in audio_items:
+        res = asr(it["media_paths"][0])
+        transcripts[it["id"]] = str(res.get("text", "")).strip()
+    elapsed_s = time.time() - t0
+    meta = {
+        "asr_model": asr_model,
+        "avg_asr_latency_ms": round((elapsed_s / max(len(audio_items), 1)) * 1000.0, 2),
+        "transcripts": transcripts,
+    }
+    wt_path.parent.mkdir(parents=True, exist_ok=True)
+    wt_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    del asr
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+    return meta

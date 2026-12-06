@@ -6,9 +6,10 @@ import json
 import subprocess
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from mm_colab_bench.report_gen import _effective_omni6_score, _is_valid_stage, generate_scientific_report
+from mm_colab_bench.report_gen import _boxes_overlap, _effective_omni6_score, _is_valid_stage, generate_scientific_report
 
 
 class TestReportGeneration(unittest.TestCase):
@@ -102,6 +103,67 @@ class TestReportGeneration(unittest.TestCase):
             },
         }
         self.assertEqual(_effective_omni6_score(sgl_rec), 60.0)
+
+    def test_real_9model_svg_geometry_no_truncation_overflow_or_overlap(self) -> None:
+        repo_root = Path(__file__).resolve().parent.parent
+        real_results = repo_root / "results"
+        with tempfile.TemporaryDirectory() as tmp:
+            out_root = Path(tmp)
+            generate_scientific_report(real_results, out_root)
+
+            for svg_name in (
+                "pareto_frontier.svg",
+                "capability_6dim_grouped.svg",
+                "concurrency_scaling.svg",
+                "ablation_speedup.svg",
+            ):
+                svg_path = out_root / "assets" / svg_name
+                tree = ET.parse(svg_path)
+                root = tree.getroot()
+                vb = [float(x) for x in root.attrib["viewBox"].split()]
+                vb_w, vb_h = vb[2], vb[3]
+
+                text_boxes: list[tuple[str, tuple[float, float, float, float]]] = []
+                for elem in root.iter():
+                    if not elem.tag.endswith("text"):
+                        continue
+                    txt = "".join(elem.itertext())
+                    # Assert zero mid-word chopped parentheses (e.g. "(vLLM AWQ-I")
+                    self.assertEqual(
+                        txt.count("("),
+                        txt.count(")"),
+                        msg=f"Unbalanced/truncated parentheses in {svg_name}: {txt!r}",
+                    )
+                    if "transform" in elem.attrib:
+                        continue
+                    x = float(elem.attrib["x"])
+                    y = float(elem.attrib["y"])
+                    fs = float(elem.attrib.get("font-size", "11"))
+                    anchor = elem.attrib.get("text-anchor", "start")
+                    est_w = len(txt) * fs * 0.54
+                    if anchor == "middle":
+                        x0, x1 = x - est_w / 2.0, x + est_w / 2.0
+                    elif anchor == "end":
+                        x0, x1 = x - est_w, x
+                    else:
+                        x0, x1 = x, x + est_w
+                    y0, y1 = y - fs * 0.9, y + fs * 0.25
+                    self.assertGreaterEqual(x0, -2.0, msg=f"Left overflow in {svg_name}: {txt!r} x0={x0}")
+                    self.assertLessEqual(x1, vb_w + 4.0, msg=f"Right overflow in {svg_name}: {txt!r} x1={x1} > {vb_w}")
+                    self.assertGreaterEqual(y0, 0.0, msg=f"Top overflow in {svg_name}: {txt!r} y0={y0}")
+                    self.assertLessEqual(y1, vb_h + 2.0, msg=f"Bottom overflow in {svg_name}: {txt!r} y1={y1} > {vb_h}")
+                    if svg_name in ("pareto_frontier.svg", "ablation_speedup.svg"):
+                        text_boxes.append((txt, (x0, y0, x1, y1)))
+
+                if svg_name in ("pareto_frontier.svg", "ablation_speedup.svg"):
+                    for i in range(len(text_boxes)):
+                        for j in range(i + 1, len(text_boxes)):
+                            t1, b1 = text_boxes[i]
+                            t2, b2 = text_boxes[j]
+                            self.assertFalse(
+                                _boxes_overlap(b1, b2, pad=0.5),
+                                msg=f"Overlapping SVG text in {svg_name}: {t1!r} {b1} vs {t2!r} {b2}",
+                            )
 
 
 if __name__ == "__main__":

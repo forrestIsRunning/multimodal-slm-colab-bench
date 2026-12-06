@@ -45,10 +45,11 @@ def _is_valid_stage(st: dict[str, Any]) -> bool:
     if not st or int(st.get("num_ok", 0)) <= 0:
         return False
     # Guard against silent SSE context-length rejection where 0 prompt tokens & <=1 output tokens were produced
+    out_toks = st.get("avg_output_tokens", st.get("avg_Output_tokens", 0.0))
     if (
         "avg_prompt_tokens" in st
         and float(st.get("avg_prompt_tokens", 0.0)) <= 0.0
-        and float(st.get("avg_Output_tokens", 0.0)) <= 1.0
+        and float(out_toks) <= 1.0
     ):
         return False
     return True
@@ -91,10 +92,14 @@ def _peak_throughput(rec: dict[str, Any]) -> tuple[float, int]:
     return float(best.get("output_tok_per_s", 0.0)), int(best.get("concurrency", 1))
 
 
+def _boxes_overlap(a: tuple[float, float, float, float], b: tuple[float, float, float, float], pad: float = 2.5) -> bool:
+    return not (a[2] + pad < b[0] or b[2] + pad < a[0] or a[3] + pad < b[1] or b[3] + pad < a[1])
+
+
 def render_pareto_svg(records: list[dict[str, Any]], out_path: Path) -> None:
     """Render SVG scatter plot of Peak Output Throughput (tok/s) vs 5-Dim Vision+Video+GUI Score (%)."""
-    width, height = 920, 540
-    pad_l, pad_r, pad_t, pad_b = 85, 45, 65, 75
+    width, height = 980, 580
+    pad_l, pad_r, pad_t, pad_b = 85, 50, 70, 75
     pw = width - pad_l - pad_r
     ph = height - pad_t - pad_b
 
@@ -134,8 +139,8 @@ def render_pareto_svg(records: list[dict[str, Any]], out_path: Path) -> None:
 
     # Compute non-dominated Pareto frontier sorted by throughput
     pareto = []
-    for p in sorted(pts, key=lambda x: x["tput"]):
-        while pareto and pareto[-1]["score5"] <= p["score5"]:
+    for p in sorted(pts, key=lambda x: (x["tput"], x["score5"])):
+        while pareto and pareto[-1]["score5"] < p["score5"]:
             pareto.pop()
         pareto.append(p)
 
@@ -166,18 +171,91 @@ def render_pareto_svg(records: list[dict[str, Any]], out_path: Path) -> None:
     if len(pareto) >= 2:
         d_str = " L ".join(f"{sx(p['tput']):.1f},{sy(p['score5']):.1f}" for p in pareto)
         lines.append(f'<path d="M {d_str}" fill="none" stroke="#0f172a" stroke-width="2" stroke-dasharray="6,4" opacity="0.65"/>')
+    elif len(pareto) == 1:
+        px0, py0 = sx(pareto[0]["tput"]), sy(pareto[0]["score5"])
+        lines.append(f'<circle cx="{px0:.1f}" cy="{py0:.1f}" r="13" fill="none" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="3,3" opacity="0.6"/>')
 
-    offsets = [-14, 18, -26, 28, -12, 16]
+    # Pre-register point marker bounding boxes so labels never cover data dots
+    point_boxes: list[tuple[float, float, float, float]] = []
+    for p in pts:
+        cx, cy = sx(p["tput"]), sy(p["score5"])
+        r_pad = 13.5 if p["omni"] else 9.5
+        point_boxes.append((cx - r_pad, cy - r_pad, cx + r_pad, cy + r_pad))
+
+    placed_boxes: list[tuple[float, float, float, float]] = []
+    dy_candidates = [-14, 18, 5, -26, 30, -38, 42, -50, 54, -62, 66, -74, 78, -86, 90, -98, 102]
+    dx_magnitudes = [12, 22, 36]
+
+    # Place labels from highest-score/rightmost cluster outward for clean leader routing
+    ordered_pts = sorted(enumerate(pts), key=lambda item: (-item[1]["tput"], -item[1]["score5"]))
+    placements: dict[int, tuple[float, float, str, str, tuple[float, float, float, float]]] = {}
+
+    for idx, p in ordered_pts:
+        cx, cy = sx(p["tput"]), sy(p["score5"])
+        txt = f'{p["label"]} ({p["tput"]:.0f} tok/s, {p["score5"]:.1f}%)'
+        est_w = len(txt) * 6.05 + 6.0
+        est_h = 14.5
+
+        prefer_end = cx > pad_l + pw * 0.54
+        anchors = ["end", "start"] if prefer_end else ["start", "end"]
+
+        best_choice: tuple[float, float, float, str, tuple[float, float, float, float]] | None = None
+        for anchor in anchors:
+            for dx_mag in dx_magnitudes:
+                dx = -dx_mag if anchor == "end" else dx_mag
+                tx = cx + dx
+                for dy in dy_candidates:
+                    ty = cy + dy
+                    x0 = (tx - est_w) if anchor == "end" else tx
+                    x1 = tx if anchor == "end" else (tx + est_w)
+                    y0 = ty - 11.0
+                    y1 = y0 + est_h
+                    cand_box = (x0, y0, x1, y1)
+
+                    # Viewport boundary check
+                    out_x = max(0.0, (pad_l + 6.0) - x0) + max(0.0, x1 - (width - 12.0))
+                    out_y = max(0.0, (pad_t + 4.0) - y0) + max(0.0, y1 - (pad_t + ph - 4.0))
+                    if out_x > 0 or out_y > 0:
+                        penalty = 1e6 + (out_x + out_y) * 1000.0
+                    else:
+                        n_pt_hits = sum(1 for pb in point_boxes if _boxes_overlap(cand_box, pb, pad=2.0))
+                        n_lbl_hits = sum(1 for lb in placed_boxes if _boxes_overlap(cand_box, lb, pad=2.5))
+                        anchor_pen = 0.0 if anchor == anchors[0] else 18.0
+                        penalty = n_lbl_hits * 50000.0 + n_pt_hits * 15000.0 + abs(dy) * 2.2 + dx_mag * 0.9 + anchor_pen
+
+                    if best_choice is None or penalty < best_choice[0]:
+                        best_choice = (penalty, tx, ty, anchor, cand_box)
+                if best_choice is not None and best_choice[0] < 35.0:
+                    break
+            if best_choice is not None and best_choice[0] < 35.0:
+                break
+
+        assert best_choice is not None
+        _, tx, ty, anchor, cbox = best_choice
+        placed_boxes.append(cbox)
+        placements[idx] = (tx, ty, anchor, txt, cbox)
+
+    # Render leader lines first, then markers, then crisp text labels on top
     for idx, p in enumerate(pts):
+        cx, cy = sx(p["tput"]), sy(p["score5"])
+        tx, ty, anchor, _, _ = placements[idx]
+        lx_end = tx + 3.0 if anchor == "end" else tx - 3.0
+        ly_end = ty - 3.5
+        if abs(ty - cy) >= 15.0 or abs(tx - cx) >= 18.0:
+            lines.append(
+                f'<line x1="{cx:.1f}" y1="{cy:.1f}" x2="{lx_end:.1f}" y2="{ly_end:.1f}" stroke="{p["color"]}" stroke-width="1.15" opacity="0.55"/>'
+            )
+
+    for p in pts:
         cx, cy = sx(p["tput"]), sy(p["score5"])
         if p["omni"]:
             lines.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="12" fill="none" stroke="{p["color"]}" stroke-width="2.2"/>')
         lines.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="7.5" fill="{p["color"]}" opacity="0.92"/>')
-        dy = offsets[idx % len(offsets)]
-        anchor = "end" if cx > pad_l + pw * 0.72 else "start"
-        dx = -10 if anchor == "end" else 10
+
+    for idx, p in enumerate(pts):
+        tx, ty, anchor, txt, _ = placements[idx]
         lines.append(
-            f'<text x="{cx+dx:.1f}" y="{cy+dy:.1f}" text-anchor="{anchor}" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">{_esc(p["label"])} ({p["tput"]:.0f} tok/s, {p["score5"]:.1f}%)</text>'
+            f'<text x="{tx:.1f}" y="{ty:.1f}" text-anchor="{anchor}" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">{_esc(txt)}</text>'
         )
 
     lines.append("</svg>")
@@ -196,9 +274,10 @@ def render_capability_grouped_svg(records: list[dict[str, Any]], out_path: Path)
         ("audio_multimodal", "Audio Native"),
     ]
     cap_recs = [r for r in records if r.get("capability_evaluation")]
-    n_rows_legend = (max(1, len(cap_recs)) + 3) // 4
-    pad_t = 65 + n_rows_legend * 18
-    width, height = 980, 440 + n_rows_legend * 18
+    n_cols_legend = 3
+    n_rows_legend = (max(1, len(cap_recs)) + n_cols_legend - 1) // n_cols_legend
+    pad_t = 68 + n_rows_legend * 20
+    width, height = 980, 445 + n_rows_legend * 20
     pad_l, pad_r, pad_b = 70, 35, 70
     pw, ph = width - pad_l - pad_r, height - pad_t - pad_b
 
@@ -209,13 +288,13 @@ def render_capability_grouped_svg(records: list[dict[str, Any]], out_path: Path)
     ]
 
     n_m = max(1, len(cap_recs))
-    leg_x = pad_l
+    col_span = (width - pad_l - 20) / n_cols_legend
     for i, r in enumerate(cap_recs):
         lbl = r.get("run_config", {}).get("display_name") or r["run_id"]
-        lx = leg_x + (i % 4) * 220
-        ly = 50 + (i // 4) * 18
-        lines.append(f'<rect x="{lx}" y="{ly-9}" width="11" height="11" rx="2" fill="{PALETTE[i % len(PALETTE)]}"/>')
-        lines.append(f'<text x="{lx+15}" y="{ly}" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">{_esc(lbl[:30])}</text>')
+        lx = pad_l + (i % n_cols_legend) * col_span
+        ly = 52 + (i // n_cols_legend) * 20
+        lines.append(f'<rect x="{lx:.1f}" y="{ly-9}" width="11" height="11" rx="2" fill="{PALETTE[i % len(PALETTE)]}"/>')
+        lines.append(f'<text x="{lx+16:.1f}" y="{ly}" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">{_esc(lbl)}</text>')
 
     for gy in range(6):
         yv = gy * 20
@@ -247,9 +326,10 @@ def render_capability_grouped_svg(records: list[dict[str, Any]], out_path: Path)
 
 def render_concurrency_svg(records: list[dict[str, Any]], out_path: Path) -> None:
     """Render concurrency scaling curves (c=1, 4, 8, 16) -> Output Throughput (tok/s)."""
-    n_rows_legend = (max(1, len(records)) + 3) // 4
-    pad_t = 65 + n_rows_legend * 18
-    width, height = 920, 430 + n_rows_legend * 18
+    n_cols_legend = 3
+    n_rows_legend = (max(1, len(records)) + n_cols_legend - 1) // n_cols_legend
+    pad_t = 68 + n_rows_legend * 20
+    width, height = 960, 435 + n_rows_legend * 20
     pad_l, pad_r, pad_b = 80, 40, 65
     pw, ph = width - pad_l - pad_r, height - pad_t - pad_b
     concs = [1, 4, 8, 16]
@@ -280,11 +360,12 @@ def render_concurrency_svg(records: list[dict[str, Any]], out_path: Path) -> Non
         '<rect width="100%" height="100%" fill="#ffffff" rx="10"/>',
         f'<text x="{width/2}" y="30" text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" font-weight="700" fill="#0f172a">Multimodal Serving Throughput Scaling Across Concurrency (768x768 Image + Text)</text>',
     ]
+    col_span = (width - pad_l - 20) / n_cols_legend
     for i, (lbl, col, _) in enumerate(series):
-        lx = pad_l + (i % 4) * 205
-        ly = 50 + (i // 4) * 18
-        lines.append(f'<line x1="{lx}" y1="{ly-4}" x2="{lx+16}" y2="{ly-4}" stroke="{col}" stroke-width="3"/>')
-        lines.append(f'<text x="{lx+20}" y="{ly}" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">{_esc(lbl[:28])}</text>')
+        lx = pad_l + (i % n_cols_legend) * col_span
+        ly = 52 + (i // n_cols_legend) * 20
+        lines.append(f'<line x1="{lx:.1f}" y1="{ly-4}" x2="{lx+16:.1f}" y2="{ly-4}" stroke="{col}" stroke-width="3"/>')
+        lines.append(f'<text x="{lx+21:.1f}" y="{ly}" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">{_esc(lbl)}</text>')
 
     for gy in range(6):
         yv = (max_y / 5.0) * gy
@@ -316,14 +397,14 @@ def render_ablation_svg(records: list[dict[str, Any]], out_path: Path) -> None:
     """Render horizontal two-panel ablation chart: Prefix-Cache TTFT Speedup & Resolution TTFT Scaling."""
     n = max(1, len(records))
     row_h = 34
-    pad_t, pad_b = 72, 48
+    pad_t, pad_b = 76, 44
     height = pad_t + pad_b + n * row_h
-    width = 960
+    width = 1060
 
-    # Left panel: Cold vs Warm Prefix Cache TTFT (ms); Right panel: 384p / 768p / 1280p TTFT (ms)
-    lbl_w = 235
-    p1_x, p1_w = lbl_w + 15, 315
-    p2_x, p2_w = p1_x + p1_w + 55, 315
+    # Generous left label column + separated Panel A / Panel B gutters so no text truncates or overflows
+    lbl_w = 275
+    p1_x, p1_w = lbl_w + 15, 250
+    p2_x, p2_w = p1_x + p1_w + 125, 250
 
     max_cache_ms = 100.0
     max_res_ms = 100.0
@@ -332,19 +413,19 @@ def render_ablation_svg(records: list[dict[str, Any]], out_path: Path) -> None:
         warm = float(_get_stage(r, "prefix_cache_warm_turns2_4").get("ttft_p50_ms", 0.0))
         r1280 = float(_get_stage(r, "resolution_1280p").get("ttft_p50_ms", 0.0))
         r768 = float(_get_stage(r, "resolution_768p").get("ttft_p50_ms", 0.0))
-        max_cache_ms = max(max_cache_ms, cold * 1.18, warm * 1.18)
-        max_res_ms = max(max_res_ms, r1280 * 1.18, r768 * 1.18)
+        max_cache_ms = max(max_cache_ms, cold * 1.12, warm * 1.12)
+        max_res_ms = max(max_res_ms, r1280 * 1.12, r768 * 1.12)
 
     lines = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}">',
         '<rect width="100%" height="100%" fill="#ffffff" rx="10"/>',
         f'<text x="{width/2}" y="28" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16.5" font-weight="700" fill="#0f172a">Multimodal Acceleration Ablations: Prefix-Cache Reuse &amp; Visual Resolution Scaling (P50 TTFT ms)</text>',
-        f'<text x="{p1_x + p1_w/2:.1f}" y="54" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" font-weight="600" fill="#1e293b">Panel A: 1024p Turn-1 Cold (Slate) vs Turns 2-4 Cached (Emerald)</text>',
-        f'<text x="{p2_x + p2_w/2:.1f}" y="54" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" font-weight="600" fill="#1e293b">Panel B: Resolution TTFT — 384p (Blue) / 768p (Amber) / 1280p (Red)</text>',
+        f'<text x="{p1_x + p1_w/2 + 30:.1f}" y="54" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1e293b">Panel A: 1024p Turn-1 Cold (Slate) vs Cached (Emerald)</text>',
+        f'<text x="{p2_x + p2_w/2 + 35:.1f}" y="54" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1e293b">Panel B: 384p (Blue) / 768p (Amber) / 1280p (Red)</text>',
     ]
 
     for idx, r in enumerate(records):
-        lbl = (r.get("run_config", {}).get("display_name") or r["run_id"])[:31]
+        lbl = r.get("run_config", {}).get("display_name") or r["run_id"]
         y0 = pad_t + idx * row_h
         if idx % 2 == 1:
             lines.append(f'<rect x="12" y="{y0}" width="{width-24}" height="{row_h}" fill="#f8fafc" rx="4"/>')
@@ -409,12 +490,14 @@ def _build_dynamic_insights(records: list[dict[str, Any]]) -> list[str]:
             k_tpot = _get_stage(kimi_r, "concurrency_c1").get("tpot_p50_ms", 0.0)
             k_mv = kimi_r.get("capability_evaluation", {}).get("dimensions", {}).get("math_vista", {}).get("score_pct", 0.0)
             arch_parts.append(
-                f"**稀疏 MoE 架构红利（`Kimi-VL-A3B-16B`，16.4B 总参 / 2.8B 激活）**：单流解码延迟低至 **`{k_tpot:.2f} ms/tok`**（比同卡 8B–12B Dense 模型快 `2.6×–3.8×`），c={k_c} 并发吞吐冲上 **`{k_tput:.1f} tok/s`**，同时以 `{k_mv:.1f}%` 夺得 `MathVista` 视觉数学单项第一；注意其原生高分辨率 `MoonViT` 在 `1280×1280` 无裁剪输入下视觉 Token 突破 `8,192` 上限，工程部署需开启 `max_model_len >= 16384` 或控制输入分辨率在 `<=1024p`"
+                f"**稀疏 MoE 架构红利（`Kimi-VL-A3B-16B`，16.4B 总参 / 2.8B 激活）**：单流解码延迟低至 **`{k_tpot:.2f} ms/tok`**（比同卡 8B–12B Dense 模型快 `2.6×–3.8×`），c={k_c} 并发吞吐冲上 **`{k_tput:.1f} tok/s`**，同时以 `{k_mv:.1f}%` 夺得 `MathVista` 视觉数学单项第一；注意其原生高分辨率 `MoonViT` 在 `1280×1280` 无裁剪输入下视觉 Token 突破 `8,192` 上限（且个别超高分辨率截图达 `2,070` 视觉嵌入 Token 触及 vLLM 默认 `2,048` 编码器缓存预算），生产部署建议配置 `--max-model-len 16384` 或约束输入边长 `<=1024p`"
             )
         if mcpm_v:
             mv_vid = mcpm_v.get("capability_evaluation", {}).get("dimensions", {}).get("video_understanding", {}).get("score_pct", 0.0)
+            mv_gui = mcpm_v.get("capability_evaluation", {}).get("dimensions", {}).get("gui_grounding", {}).get("score_pct", 0.0)
+            mv_5d = mcpm_v.get("capability_evaluation", {}).get("macro_avg_5dim_vision_video_gui", 0.0)
             arch_parts.append(
-                f"**高倍率视觉压缩红利（`MiniCPM-V-4.5-8B` 3D-Resampler）**：即使在免费档 `T4 AWQ-INT4` 下，凭借 3D-Resampler 对多帧时序特征的高保真融合，仍在 `TaskMeAnything` 多帧视频理解上取得 **`{mv_vid:.1f}%`** 的高分"
+                f"**高倍率视觉压缩红利（`MiniCPM-V-4.5-8B` 3D-Resampler）**：即使在免费档 `T4 AWQ-INT4` 下，凭借 3D-Resampler 对多帧时序特征的高保真融合，仍在 `TaskMeAnything` 多帧视频理解上取得 **`{mv_vid:.1f}%`** 全场最高分，同时在 `ScreenSpot` GUI 定位上达 **`{mv_gui:.1f}%`**（五维均分 **`{mv_5d:.2f}%`** 居免费 T4 档首位）"
             )
         bullets.append("2. **稀疏 MoE 与 3D-Resampler 视觉压缩的架构级红利**：\n   - " + "；\n   - ".join(arch_parts) + "。")
 
@@ -749,7 +832,11 @@ def generate_scientific_report(
             report_lines.append(
                 f"| **{lbl}** | **原生端到端音频编码器** | **{nat.get('score_pct', 0):.1f}%** `[{nat.get('ci95_low', 0):.0f},{nat.get('ci95_high', 0):.0f}]` | — | 直接感知声学事件、乐器、说话人特征与语音语义，零外部 ASR 级联损耗 |"
             )
-        elif cap.get("native_audio_supported"):
+        elif (
+            cap.get("silent_audio_drop_detected")
+            or cap.get("native_audio_supported")
+            or int(dims.get("audio_multimodal", {}).get("ok", 0)) > 0
+        ):
             blind = dims.get("audio_multimodal", {})
             casc = dims.get("audio_asr_cascade", {})
             casc_str = f"{casc.get('score_pct', 0):.1f}% `[{casc.get('ci95_low', 0):.0f},{casc.get('ci95_high', 0):.0f}]`" if casc else "*(见同模型 vLLM 级联)*"

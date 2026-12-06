@@ -79,7 +79,11 @@ def split_reasoning_trace(text: str | None) -> ParsedResponse:
     )
 
 
-def extract_mcq_choice(text: str, valid_choices: Sequence[str] = ("A", "B", "C", "D", "E")) -> str | None:
+def extract_mcq_choice(
+    text: str,
+    valid_choices: Sequence[str] = ("A", "B", "C", "D", "E"),
+    choice_texts: Sequence[str] | None = None,
+) -> str | None:
     """Extract canonical multiple-choice option letter from model output."""
     parsed = split_reasoning_trace(text)
     candidate = parsed.final_answer or parsed.raw_text
@@ -102,7 +106,26 @@ def extract_mcq_choice(text: str, valid_choices: Sequence[str] = ("A", "B", "C",
     if json_match:
         return json_match[-1].upper()
 
-    # 2. Explicit Answer: X / Option X at end or standalone
+    # 2. Explicit abstention guard: e.g. "Answer: None of the options (A), (B), (C), or (D) are correct"
+    #    or "Answer: None of the above" when no option actually means "None of the above/other".
+    abstention_match = re.search(
+        r"(?:final\s+answer|answer|答案)\s*(?:is|:|：)\s*"
+        r"(?:none\s+of\s+the\s+(?:above|options|choices|given|other)|"
+        r"neither\b|cannot\s+be\s+determined|insufficient\s+information)",
+        candidate,
+        flags=re.IGNORECASE,
+    )
+    if abstention_match:
+        if choice_texts:
+            for idx, ctext in enumerate(choice_texts):
+                cnorm = str(ctext).strip().lower()
+                if "none of the" in cnorm:
+                    letter = chr(ord("A") + idx)
+                    if letter in valid_upper:
+                        return letter
+        return None
+
+    # 3. Explicit Answer: X / Option X at end or standalone
     explicit = re.findall(
         rf"(?:final\s+answer|answer|choice|option|答案|选项)\s*(?:is|:|：)?\s*\(?([{valid_cls}])\)?(?:\b|$)",
         candidate,
@@ -111,7 +134,7 @@ def extract_mcq_choice(text: str, valid_choices: Sequence[str] = ("A", "B", "C",
     if explicit:
         return explicit[-1].upper()
 
-    # 3. Single letter response or leading "(B) ..."
+    # 4. Single letter response or leading "(B) ..."
     stripped = candidate.strip()
     if len(stripped) == 1 and stripped.upper() in valid_upper:
         return stripped.upper()
@@ -120,8 +143,13 @@ def extract_mcq_choice(text: str, valid_choices: Sequence[str] = ("A", "B", "C",
     if lead:
         return lead.group(1).upper()
 
-    # 4. Fallback: standalone capital option letter token
-    standalone = re.findall(rf"\b([{valid_cls}])\b", stripped)
+    # 5. Fallback: standalone capital option letter token (after stripping enumerated option lists like "(A, B, C, D)")
+    cleaned_fallback = re.sub(
+        r"\(?[A-E]\)?(?:\s*,\s*\(?[A-E]\)?)+\s*(?:,?\s*(?:or|and)\s*\(?[A-E]\)?)?",
+        " ",
+        stripped,
+    )
+    standalone = re.findall(rf"\b([{valid_cls}])\b", cleaned_fallback)
     if standalone:
         return standalone[-1].upper()
 
@@ -179,7 +207,7 @@ def score_math_or_mcq(
 
     if answer_choice_letter:
         valid = [chr(ord("A") + i) for i in range(max(len(choices or []), 4))]
-        pred_letter = extract_mcq_choice(prediction, valid)
+        pred_letter = extract_mcq_choice(prediction, valid, choice_texts=choices)
         if pred_letter and pred_letter == answer_choice_letter.upper():
             return 1.0
         # Also accept exact choice text if model wrote out the option value instead of letter
@@ -249,23 +277,50 @@ def parse_gui_point_normalized(
             if coords is not None:
                 break
         except Exception:
+            # Handle space-delimited coordinate arrays emitted inside pseudo-JSON (e.g. MiniCPM-V: {"point_2d": [825 750]})
+            keyed_arr = re.search(
+                r'"(?:point|point_2d|click|coordinate|coordinates|bbox|bbox_2d|box_2d)"\s*:\s*[\[\(]([^\]\)]+)[\]\)]',
+                jb,
+                flags=re.IGNORECASE,
+            )
+            if keyed_arr:
+                nums = re.findall(r"\d+(?:\.\d+)?", keyed_arr.group(1))
+                if len(nums) in (2, 4):
+                    coords = [float(v) for v in nums]
+                    break
             continue
 
-    # 2. Try bracketed/parenthesized 4-tuple or 2-tuple: [x1, y1, x2, y2] or (x, y)
+    # 1b. Try XML grounding tags (<box>x1 y1 x2 y2</box> or <point>x y</point>)
+    if coords is None:
+        tag_matches = re.findall(r"<(?:box|bbox|point)[^>]*>([^<]+)</(?:box|bbox|point)>", text, flags=re.IGNORECASE)
+        for tm in reversed(tag_matches):
+            nums = re.findall(r"\d+(?:\.\d+)?", tm)
+            if len(nums) in (2, 4):
+                coords = [float(v) for v in nums]
+                break
+
+    # 2. Try bracketed/parenthesized 4-tuple or 2-tuple: [x1, y1, x2, y2], [x1 y1 x2 y2], or (x, y)
     if coords is None:
         tuple4 = re.findall(
-            r"[\[\(]\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*[\]\)]",
+            r"[\[\(]\s*(\d+(?:\.\d+)?)(?:\s*,\s*|\s+)(\d+(?:\.\d+)?)(?:\s*,\s*|\s+)(\d+(?:\.\d+)?)(?:\s*,\s*|\s+)(\d+(?:\.\d+)?)\s*[\]\)]",
             text,
         )
         if tuple4:
             coords = [float(v) for v in tuple4[-1]]
         else:
-            tuple2 = re.findall(
+            tuple2_comma = re.findall(
                 r"[\[\(]\s*(\d+(?:\.\d+)?)\s*%?\s*,\s*(\d+(?:\.\d+)?)\s*%?\s*[\]\)]",
                 text,
             )
-            if tuple2:
-                coords = [float(v) for v in tuple2[-1]]
+            if tuple2_comma:
+                coords = [float(v) for v in tuple2_comma[-1]]
+            else:
+                tuple2_space = re.findall(
+                    r"\[\s*(\d+(?:\.\d+)?)\s*%?\s+(\d+(?:\.\d+)?)\s*%?\s*\]",
+                    text,
+                )
+                if tuple2_space:
+                    coords = [float(v) for v in tuple2_space[-1]]
 
     # 3. Fallback: x=..., y=...
     if coords is None:

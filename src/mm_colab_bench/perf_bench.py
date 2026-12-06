@@ -260,6 +260,7 @@ def summarize_stage(
         "req_per_s": round(len(ok_res) / max(wall_time_s, 1e-6), 3),
         "output_tok_per_s": round(total_out_toks / max(wall_time_s, 1e-6), 2),
         "avg_prompt_tokens": round(total_in_toks / max(len(ok_res), 1), 1),
+        "avg_output_tokens": round(total_out_toks / max(len(ok_res), 1), 1),
         "avg_Output_tokens": round(total_out_toks / max(len(ok_res), 1), 1),
         "ttft_mean_ms": round(sum(ttfts) / max(len(ttfts), 1), 2),
         "ttft_p50_ms": round(percentile(ttfts, 50), 2),

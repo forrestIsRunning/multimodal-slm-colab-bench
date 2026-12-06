@@ -79,7 +79,7 @@ def score_single_item(item: dict[str, Any], raw_output: str) -> dict[str, Any]:
     if eval_type == "mcq":
         choices = item.get("choices") or ["A", "B", "C", "D"]
         valid = [chr(ord("A") + i) for i in range(max(len(choices), 4))]
-        pred_letter = extract_mcq_choice(raw_output, valid)
+        pred_letter = extract_mcq_choice(raw_output, valid, choice_texts=choices)
         gt_letter = str(item["answer_letter"]).upper()
         sc = 1.0 if (pred_letter == gt_letter) else 0.0
         # Fallback if model wrote exact option string instead of option letter
@@ -144,6 +144,7 @@ async def evaluate_model_on_bundle(
     max_tokens: int = 768,
     extra_body: dict[str, Any] | None = None,
     whisper_transcripts: dict[str, str] | None = None,
+    supports_native_audio: bool | None = None,
 ) -> dict[str, Any]:
     """Run concurrent capability evaluation across all 6 dimensions and return summary with 95% CIs."""
     import aiohttp
@@ -200,6 +201,11 @@ async def evaluate_model_on_bundle(
                         full_text = content_part or reasoning_part
                     usage = data.get("usage") or {}
                     scored = score_single_item(item, full_text)
+                    saved_raw = (
+                        full_text
+                        if len(full_text) <= 8000
+                        else f"{full_text[:4000]}\n...[TRUNCATED]...\n{full_text[-4000:]}"
+                    )
                     return {
                         "id": item["id"],
                         "dimension": item["dimension"],
@@ -209,7 +215,7 @@ async def evaluate_model_on_bundle(
                         "latency_ms": round(lat_ms, 2),
                         "prompt_tokens": usage.get("prompt_tokens", 0),
                         "completion_tokens": usage.get("completion_tokens", 0),
-                        "raw_output": full_text[:1200],
+                        "raw_output": saved_raw,
                         **scored,
                     }
             except Exception as exc:
@@ -251,21 +257,27 @@ async def evaluate_model_on_bundle(
                             "error": native_audio_error[:200],
                         }
                     )
-                # If Whisper transcripts are provided, ALSO evaluate ASR-cascaded pipeline!
-                if whisper_transcripts:
-                    casc_res = await asyncio.gather(
-                        *[
-                            _call_one(session, it, cascaded_text=whisper_transcripts.get(it["id"], ""))
-                            for it in audio_items
-                        ]
-                    )
-                    for cr in casc_res:
-                        cr["dimension"] = "audio_asr_cascade"
-                    records.extend(casc_res)
             else:
                 rest_aud = await asyncio.gather(*[_call_one(session, it) for it in audio_items[2:]])
                 records.extend(probe_aud)
                 records.extend(rest_aud)
+                if supports_native_audio is False:
+                    native_audio_supported = False
+                    native_audio_error = (
+                        "Declared vision-only model; server accepted HTTP 200 by silently ignoring input_audio"
+                    )
+
+            # Evaluate Whisper ASR-cascaded pipeline whenever native audio is unsupported
+            if not native_audio_supported and whisper_transcripts:
+                casc_res = await asyncio.gather(
+                    *[
+                        _call_one(session, it, cascaded_text=whisper_transcripts.get(it["id"], ""))
+                        for it in audio_items
+                    ]
+                )
+                for cr in casc_res:
+                    cr["dimension"] = "audio_asr_cascade"
+                records.extend(casc_res)
 
     wall_s = time.perf_counter() - t_suite
     out_path = Path(output_jsonl)
@@ -309,8 +321,12 @@ async def evaluate_model_on_bundle(
     # Compute 5-dim Vision+Video+GUI macro average & 6-dim Full Omni macro average
     core5 = ["mmmu_stem", "math_vista", "ocr_chart", "gui_grounding", "video_understanding"]
     core5_vals = [dim_summaries[d]["score_pct"] for d in core5 if d in dim_summaries]
-    omni6 = core5 + ["audio_multimodal"]
-    omni6_vals = [dim_summaries[d]["score_pct"] for d in omni6 if d in dim_summaries]
+    aud_eff_score = (
+        dim_summaries["audio_multimodal"]["score_pct"]
+        if (native_audio_supported and "audio_multimodal" in dim_summaries)
+        else 0.0
+    )
+    omni6_vals = core5_vals + ([aud_eff_score] if "audio_multimodal" in dim_summaries else [])
 
     return {
         "model": model,

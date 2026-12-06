@@ -121,7 +121,7 @@ def build_server_cmd(run_cfg: dict[str, Any], gpu_info: dict[str, Any], port: in
         if run_cfg.get("supports_native_audio"):
             mm_limits["audio"] = 1
         cmd.extend(["--limit-mm-per-prompt", json.dumps(mm_limits)])
-        cmd.extend(run_cfg.get("extra_server_args", []))
+        cmd.extend([arg for arg in run_cfg.get("extra_server_args", []) if arg != "--trust-remote-code"])
         return cmd
 
     if engine == "sglang":
@@ -148,7 +148,7 @@ def build_server_cmd(run_cfg: dict[str, Any], gpu_info: dict[str, Any], port: in
             cmd.extend(["--quantization", str(quant)])
         if kv_dtype and kv_dtype != "auto" and not is_turing_or_older:
             cmd.extend(["--kv-cache-dtype", str(kv_dtype)])
-        cmd.extend(run_cfg.get("extra_server_args", []))
+        cmd.extend([arg for arg in run_cfg.get("extra_server_args", []) if arg != "--trust-remote-code"])
         return cmd
 
     raise ValueError(f"Unsupported engine: {engine}")
@@ -265,6 +265,7 @@ def execute_single_benchmark_run(
                     max_tokens=eval_max_toks,
                     extra_body=extra_body,
                     whisper_transcripts=whisper_map,
+                    supports_native_audio=run_cfg.get("supports_native_audio"),
                 )
             )
             print(

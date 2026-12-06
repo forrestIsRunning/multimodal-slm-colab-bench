@@ -75,7 +75,8 @@
         "vram_used_mib": 18410.0,
         "vram_total_mib": 23034.0,
         "gpu_util_pct": 95.0,
-        "resolution": "768x768"
+        "resolution": "768x768",
+        "avg_output_tokens": 96.0
       },
       {
         "stage": "concurrency_c4",
@@ -99,7 +100,8 @@
         "vram_used_mib": 18754.0,
         "vram_total_mib": 23034.0,
         "gpu_util_pct": 100.0,
-        "resolution": "768x768"
+        "resolution": "768x768",
+        "avg_output_tokens": 96.0
       },
       {
         "stage": "concurrency_c8",
@@ -123,7 +125,8 @@
         "vram_used_mib": 18842.0,
         "vram_total_mib": 23034.0,
         "gpu_util_pct": 100.0,
-        "resolution": "768x768"
+        "resolution": "768x768",
+        "avg_output_tokens": 96.0
       },
       {
         "stage": "concurrency_c16",
@@ -147,7 +150,8 @@
         "vram_used_mib": 18844.0,
         "vram_total_mib": 23034.0,
         "gpu_util_pct": 100.0,
-        "resolution": "768x768"
+        "resolution": "768x768",
+        "avg_output_tokens": 96.0
       },
       {
         "stage": "resolution_384p",
@@ -171,7 +175,8 @@
         "vram_used_mib": 18844.0,
         "vram_total_mib": 23034.0,
         "gpu_util_pct": 100.0,
-        "resolution": "384x384"
+        "resolution": "384x384",
+        "avg_output_tokens": 96.0
       },
       {
         "stage": "resolution_768p",
@@ -195,7 +200,8 @@
         "vram_used_mib": 18844.0,
         "vram_total_mib": 23034.0,
         "gpu_util_pct": 93.0,
-        "resolution": "768x768"
+        "resolution": "768x768",
+        "avg_output_tokens": 96.0
       },
       {
         "stage": "resolution_1280p",
@@ -219,7 +225,8 @@
         "vram_used_mib": 18844.0,
         "vram_total_mib": 23034.0,
         "gpu_util_pct": 100.0,
-        "resolution": "1280x1280"
+        "resolution": "1280x1280",
+        "avg_output_tokens": 96.0
       },
       {
         "stage": "prefix_cache_cold_turn1",
@@ -243,7 +250,8 @@
         "vram_used_mib": 18844.0,
         "vram_total_mib": 23034.0,
         "gpu_util_pct": 100.0,
-        "resolution": "1024x1024"
+        "resolution": "1024x1024",
+        "avg_output_tokens": 15.3
       },
       {
         "stage": "prefix_cache_warm_turns2_4",
@@ -267,7 +275,8 @@
         "vram_used_mib": 18844.0,
         "vram_total_mib": 23034.0,
         "gpu_util_pct": 100.0,
-        "resolution": "1024x1024"
+        "resolution": "1024x1024",
+        "avg_output_tokens": 13.1
       }
     ]
   },
