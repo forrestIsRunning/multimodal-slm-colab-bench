@@ -369,32 +369,32 @@ MULTISCALE_DIAGNOSTIC_SPECS: dict[str, ServingSpec] = {
 
 EVAL_DIMENSIONS: dict[str, dict[str, str]] = {
     "mmmu_stem": {
-        "title": "跨学科大学推理 (MMMU)",
+        "title": "College-Level Cross-Disciplinary Reasoning (MMMU)",
         "dataset": "MMMU/MMMU (validation)",
         "metric": "Accuracy (%)",
     },
     "math_vista": {
-        "title": "视觉数学思维链 (MathVista)",
+        "title": "Visual Mathematical Reasoning (MathVista)",
         "dataset": "AI4Math/MathVista (testmini)",
         "metric": "Accuracy (%)",
     },
     "ocr_chart": {
-        "title": "高密度 OCR 与图表 (OCRBench)",
+        "title": "Dense OCR & Document Parsing (OCRBench)",
         "dataset": "echo840/OCRBench (test)",
         "metric": "Accuracy (%)",
     },
     "gui_grounding": {
-        "title": "GUI 屏幕元素定位 (ScreenSpot)",
+        "title": "GUI Screen Element Grounding (ScreenSpot)",
         "dataset": "rootsautomation/ScreenSpot (test)",
         "metric": "Point-in-BBox (%)",
     },
     "video_understanding": {
-        "title": "多帧时序视频理解 (TaskMeAnything-VideoQA)",
+        "title": "Multi-Frame Temporal Video QA (TaskMeAnything-VideoQA)",
         "dataset": "weikaih/TaskMeAnything-v1-videoqa-2024",
         "metric": "Accuracy (%)",
     },
     "audio_multimodal": {
-        "title": "音频多模态理解 (MMAU + VoiceBench)",
+        "title": "Audio Multimodal Understanding (MMAU + VoiceBench)",
         "dataset": "gamma-lab-umd/MMAU-test-mini + hlt-lab/voicebench",
         "metric": "Accuracy (%)",
     },

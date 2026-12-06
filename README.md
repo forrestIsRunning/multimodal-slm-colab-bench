@@ -3,28 +3,28 @@
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/forrestIsRunning/multimodal-slm-colab-bench/blob/main/notebooks/Colab_Multimodal_SLM_Unified_Bench.ipynb)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
-在 Google Colab 上实测开源多模态模型，使用 SGLang / vLLM 比较服务性能与六维能力。完整方法与数据表见 [科学报告](./REPORT.md)。
+Empirical multi-scale benchmark of open-source multimodal models on Google Colab using SGLang / vLLM, comparing serving throughput/latency and 6-dimension multimodal capabilities. See the full [Scientific Report](./REPORT.md) for methodology, confidence intervals, and ablations.
 
-## 核心特性
+## Highlights
 
-- **Colab 实测配置**覆盖 12 组 `NVIDIA L4`、4 组 `Tesla T4`。原始汇总与逐题输出保存在 [results](./results/)。
-- **推理加速正交消融（Track A）**：统一 SSE 流式接口实测 `TTFT (P50/P95/P99)`、`TPOT`、`c=1..16` 并发吞吐，涵盖 **`SGLang` vs. `vLLM` 引擎对决**、**`BF16` vs. `FP8` vs. `AWQ-INT4` 量化对比**、**`384p/768p/1280p` 视觉分辨率预算** 与 **多轮看图前缀缓存复用（RadixAttention / APC）**。
-- **统一六维全模态评测（Track B，150 题冻结基准 + 95% Bootstrap CI）**：
-  1. `MMMU`（跨学科大学原理图推理）
-  2. `MathVista`（视觉数学与几何思维链）
-  3. `OCRBench`（高密度文档、票据 KIE 与图表识别）
-  4. **`ScreenSpot`（GUI 屏幕元素定位 — 必测 Agent 项：Icon vs Text 落框率 + 中心 L2 误差）**
-  5. **`TaskMeAnything-VideoQA`（多帧时序视频动作与空间关系推理 — 必测视频项）**
-  6. **`MMAU + VoiceBench`（原生端到端音频理解 vs `Whisper-tiny + VLM` 级联对照 — 必测音频项）**
+- **Live Colab Coverage**: 12 × `NVIDIA L4`, 4 × `Tesla T4` (16 end-to-end runs). Raw summaries and per-item logs are stored in [`results/`](./results/).
+- **Track A — Serving Acceleration Ablations**: Unified SSE streaming measurements of `TTFT (P50/P95/P99)`, `TPOT`, `c=1..16` concurrency scaling, **`SGLang` vs. `vLLM` engine comparisons**, **`BF16` vs. `FP8` vs. `AWQ/GPTQ INT4` quantization**, **`384p/768p/1280p` resolution budgeting**, and **multi-turn prefix caching (`RadixAttention` / `APC`)**.
+- **Track B — Unified 6-Dimension Evaluation (150 frozen items + 95% Bootstrap CI)**:
+  1. `MMMU` (College-level STEM & humanities diagrams)
+  2. `MathVista` (Visual mathematical reasoning)
+  3. `OCRBench` (Dense OCR, document KIE & charts)
+  4. **`ScreenSpot` (GUI Screen Element Grounding — Mandatory Agent Metric: Icon vs. Text Point-in-BBox + Center L2 Error)**
+  5. **`TaskMeAnything-VideoQA` (Multi-frame temporal video understanding — Mandatory Video Metric)**
+  6. **`MMAU + VoiceBench` (Native end-to-end audio understanding vs. `Whisper-tiny + VLM` cascade — Mandatory Audio Metric)**
 
-## 实测总览榜单
+## Leaderboard Overview
 
-- **Qwen4-35B-A3B (vLLM W4A16 · L4)** 使用 149 题评测包修订版（MMMU 24 题）。与原始 150 题归档相比，共有 20 条同 ID 的 MMMU 清单记录和 25 个同名媒体文件内容不同。图表保留该组实测结果，能力分数仅供描述性比较，逐题配对比较限于同一归档。
-- **gemma-4-E4B-it (vllm W4A16-AWQ · T4)** 为 T4 兼容性实验。原生音频编码器遇到 BF16/FP16 类型不匹配，随后 ASR 级联请求也未成功。该行保留已测服务性能与视觉得分。
+- **Qwen4-35B-A3B (vLLM W4A16 · L4)** used the 149-item bundle revision (24 MMMU items). Compared with the original 150-item archive, 20 MMMU manifest entries sharing the same IDs and 25 same-named media files differ. Charts retain this measured run, while capability scores are presented for descriptive reference only; item-level paired comparisons are restricted to the identical archive.
+- **gemma-4-E4B-it (vllm W4A16-AWQ · T4)** is a T4 compatibility diagnostic run. Its native audio encoder hit a BF16/FP16 dtype mismatch on Turing SM75, and subsequent ASR-cascade requests also failed. This row retains its measured serving performance and vision capability scores.
 
 ![Pareto Frontier](./assets/pareto_frontier.svg)
 
-| 模型与引擎配置 | GPU | 峰值输出吞吐 (tok/s) | 单流 TTFT P50 (ms) | GUI 屏幕定位 | 视频时序理解 | 原生音频理解 | **五维视觉+视频+GUI均分** | **六维全模态均分** |
+| Model & Engine Config | GPU | Peak Throughput (tok/s) | c=1 TTFT P50 (ms) | GUI Grounding | Video Temporal | Native Audio | **5-Dim Vision+Video+GUI Avg** | **6-Dim Full Omni Avg** |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **Qwen4-35B-A3B (vLLM W4A16 · L4)** | L4 | `24.5` (c=16) | `2606.9` | 96.0% | 88.0% | 0.0% *(N/A)* | **78.80%** | **65.67%** |
 | **Kimi-VL-A3B-16B (vLLM FP8 · L4)** | L4 | `202.9` (c=16) | `275.4` | 92.0% | 56.0% | 0.0% *(N/A)* | **72.00%** | **60.00%** |
@@ -49,16 +49,16 @@
 
 ![Ablation Speedup](./assets/ablation_speedup.svg)
 
-## 仓库目录结构
+## Repository Structure
 
-- [`REPORT.md`](./REPORT.md)：完整科学评测报告（实验方法论、全量性能/能力子表、置信区间与选型结论）
-- [`src/mm_colab_bench/`](./src/mm_colab_bench/)：核心评测框架（`datasets.py`, `perf_bench.py`, `evaluator.py`, `scoring.py`, `runner.py`, `orchestrator.py`, `report_gen.py`）
-- [`scripts/`](./scripts/)：Colab 多卡并发编排器与远端单节点批处理脚本
-- [`notebooks/Colab_Multimodal_SLM_Unified_Bench.ipynb`](./notebooks/Colab_Multimodal_SLM_Unified_Bench.ipynb)：Colab 单机一键复现实验 Notebook
-- [`results/`](./results/)：实测产出的全部 `<run_id>.json` 汇总与 `<run_id>_items.jsonl` 逐题原始输出日志
-- [`tests/`](./tests/)：评分器、坐标尺度自适应解析器、流式指标统计与报表生成单元测试
+- [`REPORT.md`](./REPORT.md): Complete scientific benchmark report (methodology, serving/capability tables, 95% CIs, and engineering recommendations)
+- [`src/mm_colab_bench/`](./src/mm_colab_bench/): Core evaluation framework (`datasets.py`, `perf_bench.py`, `evaluator.py`, `scoring.py`, `runner.py`, `orchestrator.py`, `report_gen.py`)
+- [`scripts/`](./scripts/): Multi-node Colab orchestrators and remote node setup/batch scripts
+- [`notebooks/Colab_Multimodal_SLM_Unified_Bench.ipynb`](./notebooks/Colab_Multimodal_SLM_Unified_Bench.ipynb): Standalone Colab reproduction notebook
+- [`results/`](./results/): Measured `<run_id>.json` summaries and `<run_id>_items.jsonl` per-item outputs
+- [`tests/`](./tests/): Unit tests for scoring, GUI coordinate parsing, SSE metrics, SVG geometry, and report generation
 
-## 快速复现
+## Quick Reproduction
 
 ```bash
 pip install -e .

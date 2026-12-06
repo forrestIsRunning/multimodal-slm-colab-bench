@@ -152,8 +152,8 @@ class TestReportGeneration(unittest.TestCase):
                 content = file.read_text(encoding="utf-8")
                 for tier in ("<7B", "7B–21B", "24B–35B"):
                     self.assertIn(tier, content.splitlines()[0])
-                self.assertIn("6 组 `NVIDIA A100-SXM4-80GB`", content)
-                self.assertIn("6 组 `NVIDIA H100 80GB HBM3`", content)
+                self.assertIn("6 × `NVIDIA A100-SXM4-80GB`", content)
+                self.assertIn("6 × `NVIDIA H100 80GB HBM3`", content)
 
     def _assert_chart_geometry(self, out_root: Path, names: list[str] | None = None) -> None:
         for svg_name in (
@@ -264,10 +264,10 @@ class TestReportGeneration(unittest.TestCase):
             rpt = generate_scientific_report(res_copy, out_root)
             rpt_txt = rpt.read_text(encoding="utf-8")
             self.assertIn("Qwen4-35B-A3B", rpt_txt)
-            self.assertIn('q4bundle["149题评测包"]', rpt_txt)
-            self.assertIn('q4["Qwen4 L4节点"]', rpt_txt)
-            self.assertIn("149 题评测包修订版", rpt_txt)
-            self.assertIn("25 个同名媒体文件内容不同", rpt_txt)
+            self.assertIn('q4bundle["149-Item Bundle"]', rpt_txt)
+            self.assertIn('q4["Qwen4 L4 Node"]', rpt_txt)
+            self.assertIn("149-item bundle revision", rpt_txt)
+            self.assertIn("25 same-named media files differ", rpt_txt)
             self.assertIn("† Different capability bundle revision", (out_root / "assets" / "pareto_frontier.svg").read_text(encoding="utf-8"))
             chk = subprocess.run(
                 ["python3", "/Users/xiaoxia/.gemini/config/scripts/check_mermaid.py", str(rpt)],

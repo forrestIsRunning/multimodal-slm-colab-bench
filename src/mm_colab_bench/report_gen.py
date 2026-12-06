@@ -467,15 +467,15 @@ def _build_dynamic_insights(records: list[dict[str, Any]]) -> list[str]:
         best6 = max(comparable, key=_effective_omni6_score)
         b5_sc = best5["capability_evaluation"]["macro_avg_5dim_vision_video_gui"]
         b6_sc = _effective_omni6_score(best6)
-        b5_names = "、".join(
+        b5_names = ", ".join(
             f"`{_run_label(r)}`" for r in comparable
             if r["capability_evaluation"].get("macro_avg_5dim_vision_video_gui") == b5_sc
         )
-        b6_names = "、".join(f"`{_run_label(r)}`" for r in comparable if _effective_omni6_score(r) == b6_sc)
+        b6_names = ", ".join(f"`{_run_label(r)}`" for r in comparable if _effective_omni6_score(r) == b6_sc)
         bullets.append(
-            f"1. **150 题基准的能力得分**\n"
-            f"   - **五维视觉+视频+GUI 最高分为 `{b5_sc:.2f}%`**，配置为 {b5_names}。\n"
-            f"   - **六维全模态（含原生音频）最高分为 `{b6_sc:.2f}%`**，配置为 {b6_names}。"
+            f"1. **Capability Leaders on the Frozen 150-Item Benchmark**\n"
+            f"   - **Highest 5-dim (Vision + Video + GUI) average: `{b5_sc:.2f}%`**, achieved by {b5_names}.\n"
+            f"   - **Highest 6-dim full omni-modal average (including native audio): `{b6_sc:.2f}%`**, achieved by {b6_names}."
         )
 
     kimi_r = by_id.get("kimi_vl_a3b_vllm_fp8")
@@ -487,16 +487,16 @@ def _build_dynamic_insights(records: list[dict[str, Any]]) -> list[str]:
             k_tpot = _get_stage(kimi_r, "concurrency_c1").get("tpot_p50_ms", 0.0)
             k_mv = kimi_r.get("capability_evaluation", {}).get("dimensions", {}).get("math_vista", {}).get("score_pct", 0.0)
             arch_parts.append(
-                f"**稀疏 MoE 架构红利（`Kimi-VL-A3B-16B`，16.4B 总参 / 2.8B 激活）**：单流解码延迟低至 **`{k_tpot:.2f} ms/tok`**（比同卡 8B–12B Dense 模型快 `2.6×–3.8×`），c={k_c} 并发吞吐冲上 **`{k_tput:.1f} tok/s`**，`MathVista` 得分为 `{k_mv:.1f}%`。其原生高分辨率 `MoonViT` 在 `1280×1280` 无裁剪输入下视觉 Token 突破 `8,192` 上限（且个别超高分辨率截图达 `2,070` 视觉嵌入 Token 触及 vLLM 默认 `2,048` 编码器缓存预算），生产部署建议配置 `--max-model-len 16384` 或约束输入边长 `<=1024p`"
+                f"**Sparse MoE Dividend (`Kimi-VL-A3B-16B`, 16.4B total / 2.8B active)**: single-stream decode latency drops to **`{k_tpot:.2f} ms/tok`** (`2.6×–3.8×` faster than 8B–12B dense models on the same L4 GPU), c={k_c} concurrent throughput reaches **`{k_tput:.1f} tok/s`**, and `MathVista` scores `{k_mv:.1f}%`. Note that uncropped `1280×1280` inputs via native-resolution `MoonViT` exceed the `8,192`-token context ceiling (and ultra-high-res screenshots can emit `2,070` vision embedding tokens against vLLM's default `2,048` encoder cache budget); production deployments should set `--max-model-len 16384` or cap longest image side at `<=1024p`"
             )
         if mcpm_v:
             mv_vid = mcpm_v.get("capability_evaluation", {}).get("dimensions", {}).get("video_understanding", {}).get("score_pct", 0.0)
             mv_gui = mcpm_v.get("capability_evaluation", {}).get("dimensions", {}).get("gui_grounding", {}).get("score_pct", 0.0)
             mv_5d = mcpm_v.get("capability_evaluation", {}).get("macro_avg_5dim_vision_video_gui", 0.0)
             arch_parts.append(
-                f"**高倍率视觉压缩红利（`MiniCPM-V-4.5-8B` 3D-Resampler）**：即使在免费档 `T4 AWQ-INT4` 下，凭借 3D-Resampler 对多帧时序特征的高保真融合，仍在 `TaskMeAnything` 多帧视频理解上取得 **`{mv_vid:.1f}%`**，同时在 `ScreenSpot` GUI 定位上达 **`{mv_gui:.1f}%`**（五维均分 **`{mv_5d:.2f}%`**）"
+                f"**High-Ratio Vision Token Compression (`MiniCPM-V-4.5-8B` 3D-Resampler)**: even on a free-tier `T4 AWQ-INT4` node, 3D-Resampler temporal fusion achieves **`{mv_vid:.1f}%`** on `TaskMeAnything` multi-frame video QA and **`{mv_gui:.1f}%`** on `ScreenSpot` GUI grounding (`{mv_5d:.2f}%` 5-dim avg)"
             )
-        bullets.append(f"{len(bullets) + 1}. **稀疏 MoE 与 3D-Resampler 实测**\n   - " + "；\n   - ".join(arch_parts) + "。")
+        bullets.append(f"{len(bullets) + 1}. **Sparse MoE & 3D-Resampler Architectural Findings**\n   - " + ";\n   - ".join(arch_parts) + ".")
 
     # Engine Duel: SGLang vs vLLM on Qwen3-VL-8B FP8
     vllm_q = by_id.get("qwen3_vl_8b_vllm_fp8")
@@ -509,9 +509,9 @@ def _build_dynamic_insights(records: list[dict[str, Any]]) -> list[str]:
         v_sc = (vllm_q.get("capability_evaluation") or {}).get("macro_avg_5dim_vision_video_gui", 0.0)
         s_sc = (sgl_q.get("capability_evaluation") or {}).get("macro_avg_5dim_vision_video_gui", 0.0)
         bullets.append(
-            f"{len(bullets) + 1}. **同卡同权重推理引擎对决（`SGLang` vs. `vLLM` on `Qwen3-VL-8B-FP8` · L4）**：\n"
-            f"   - 峰值并发输出吞吐：`vLLM` 达到 **`{v_tput:.1f} tok/s` (c={v_c})**，`SGLang` 达到 **`{s_tput:.1f} tok/s` (c={s_c})**；\n"
-            f"   - 多轮看图热轮首字延迟（Turns 2–4 Warm P50 TTFT）：`vLLM APC` 为 **`{v_warm:.1f} ms`**，`SGLang RadixAttention` 为 **`{s_warm:.1f} ms`**。两组五维能力均分分别为 `{v_sc:.2f}%` 和 `{s_sc:.2f}%`。该 SGLang 配置接收了音频请求，原生音频分仍按模型声明计为不可用。"
+            f"{len(bullets) + 1}. **Same-GPU Same-Checkpoint Engine Comparison (`SGLang` vs. `vLLM` on `Qwen3-VL-8B-FP8` · L4)**:\n"
+            f"   - Peak concurrent output throughput: `vLLM` reaches **`{v_tput:.1f} tok/s` (c={v_c})** vs. `SGLang` at **`{s_tput:.1f} tok/s` (c={s_c})**;\n"
+            f"   - Warm multi-turn image cache latency (Turns 2–4 Warm P50 TTFT): `vLLM APC` records **`{v_warm:.1f} ms`** vs. `SGLang RadixAttention` at **`{s_warm:.1f} ms`**, with 5-dim capability scores of `{v_sc:.2f}%` vs. `{s_sc:.2f}%`. Note that this SGLang build accepted audio payloads without raising HTTP 400, so native audio remains scored as unavailable per model modality support."
         )
 
     # Precision & Cross-Hardware Ablation (BF16 vs FP8 on L4, FP8 L4 vs AWQ-INT4 T4)
@@ -526,16 +526,16 @@ def _build_dynamic_insights(records: list[dict[str, Any]]) -> list[str]:
             b_sc = (bf16_q.get("capability_evaluation") or {}).get("macro_avg_5dim_vision_video_gui", 0.0)
             gain = (v_tput / b_tput) if b_tput > 0 else 1.0
             parts.append(
-                f"在 `L4 (sm_89)` 上将 `Qwen3-VL-8B` 从 `BF16` 切换至原生 `FP8 + FP8 KV Cache`，峰值吞吐从 `{b_tput:.1f}` 提升至 **`{v_tput:.1f} tok/s`（`{gain:.2f}×`）**，五维精度为 `{b_sc:.2f}%` → `{v_sc:.2f}%`"
+                f"Switching `Qwen3-VL-8B` on `L4 (sm_89)` from `BF16` to native `FP8 + FP8 KV Cache` raises peak throughput from `{b_tput:.1f}` to **`{v_tput:.1f} tok/s` (`{gain:.2f}×`)**, with 5-dim accuracy shifting from `{b_sc:.2f}%` to `{v_sc:.2f}%`"
             )
         if t4_q:
             t_tput, _ = _peak_throughput(t4_q)
             t_sc = (t4_q.get("capability_evaluation") or {}).get("macro_avg_5dim_vision_video_gui", 0.0)
             l4_gain = (v_tput / t_tput) if t_tput > 0 else 1.0
             parts.append(
-                f"跨档位对比免费档 `T4 AWQ-INT4 (float16)`（峰值 `{t_tput:.1f} tok/s`，五维 `{t_sc:.2f}%`），`L4 FP8` 提供 **`{l4_gain:.2f}×` 吞吐加速**，而 `T4 AWQ-INT4` 仍保留了可观的离线跑分可用性（精度差 `{v_sc - t_sc:+.2f}` 个百分点）"
+                f"Comparing against free-tier `T4 AWQ-INT4 (float16)` (`{t_tput:.1f} tok/s` peak, `{t_sc:.2f}%` 5-dim), `L4 FP8` delivers a **`{l4_gain:.2f}×` throughput speedup** while `T4 AWQ-INT4` preserves solid offline evaluation fidelity (`{v_sc - t_sc:+.2f}` pp delta)"
             )
-        bullets.append(f"{len(bullets) + 1}. **量化精度与 Colab 跨档位硬件消融（`BF16` vs `L4 FP8` vs `T4 AWQ-INT4`）**：\n   - " + "；\n   - ".join(parts) + "。")
+        bullets.append(f"{len(bullets) + 1}. **Quantization Precision & Cross-Tier Hardware Ablation (`BF16` vs. `L4 FP8` vs. `T4 AWQ-INT4`)**:\n   - " + ";\n   - ".join(parts) + ".")
 
     # Prefix Cache & Resolution Budget Lever
     speedups = []
@@ -550,16 +550,16 @@ def _build_dynamic_insights(records: list[dict[str, Any]]) -> list[str]:
         if r1280 > 0 and r768 > 0:
             res_drops.append((1.0 - r768 / r1280) * 100.0)
     if speedups or res_drops:
-        parts = [f"{len(bullets) + 1}. **视觉分辨率与多轮前缀缓存**"]
+        parts = [f"{len(bullets) + 1}. **Visual Resolution Budgeting & Multi-Turn Prefix Caching**"]
         if res_drops:
             avg_drop = sum(res_drops) / len(res_drops)
             parts.append(
-                f"   - 分辨率由 `1280×1280` 降至 `768×768` 时，"
-                f"{len(res_drops)} 组具备完整对照的配置平均首字延迟变化为 **`{-avg_drop:+.1f}%`**。"
+                f"   - Reducing input resolution from `1280×1280` to `768×768` across "
+                f"{len(res_drops)} complete configurations yields an average P50 TTFT change of **`{-avg_drop:+.1f}%`**."
             )
         if speedups:
             max_sp, sp_lbl = max(speedups, key=lambda x: x[0])
-            parts.append(f"   - 在 `1024×1024` 多轮评测中，首轮与第 2–4 轮首字延迟的最大比值为 **`{max_sp:.2f}×`**（`{sp_lbl}`）。")
+            parts.append(f"   - On `1024×1024` multi-turn queries, prefix-cache reuse reaches a peak cold-vs-warm TTFT speedup of **`{max_sp:.2f}×`** (`{sp_lbl}`).")
         bullets.append("\n".join(parts))
 
     # Sparse MoE & GUI Grounding Icon vs Text insight
@@ -571,8 +571,8 @@ def _build_dynamic_insights(records: list[dict[str, Any]]) -> list[str]:
     if gui_recs:
         best_gui_lbl, best_gui = max(gui_recs, key=lambda x: float(x[1].get("score_pct", 0.0)))
         bullets.append(
-            f"{len(bullets) + 1}. **GUI 屏幕元素定位**\n"
-            f"   - 最佳 GUI 定位模型为 **`{best_gui_lbl}`（总命中率 `{best_gui.get('score_pct', 0):.1f}%`，Text 控件 `{best_gui.get('text_acc_pct', 0):.1f}%` vs Icon 图标 `{best_gui.get('icon_acc_pct', 0):.1f}%`，归一化中心 L2 误差 `{best_gui.get('mean_center_l2_error', 0):.4f}`）**。"
+            f"{len(bullets) + 1}. **GUI Screen Element Grounding (Agent Dimension)**\n"
+            f"   - Top GUI grounding run on the 150-item archive: **`{best_gui_lbl}` (`{best_gui.get('score_pct', 0):.1f}%` overall Point-in-BBox, Text `{best_gui.get('text_acc_pct', 0):.1f}%` vs. Icon `{best_gui.get('icon_acc_pct', 0):.1f}%`, mean normalized center L2 error `{best_gui.get('mean_center_l2_error', 0):.4f}`)**."
         )
 
     # Qwen4-35B-A3B Frontier MoE (35B Total / 3B Active + 20B Engram Offload) analysis
@@ -596,20 +596,20 @@ def _build_dynamic_insights(records: list[dict[str, Any]]) -> list[str]:
             q_ocr = float(q_dims.get("ocr_chart", {}).get("score_pct", 0.0))
             q_gui = float(q_dims.get("gui_grounding", {}).get("score_pct", 0.0))
             q_vid = float(q_dims.get("video_understanding", {}).get("score_pct", 0.0))
-            sla_note = f"。MMMU 有效返回 {q_mmmu_ok}/{q_mmmu_n} 题" if "ok" in q_mmmu_d else ""
+            sla_note = f" (MMMU valid responses: {q_mmmu_ok}/{q_mmmu_n})" if "ok" in q_mmmu_d else ""
             q4_parts.append(
-                f"**`{q_lbl}`**：结束时显存为 **`{q_vram:.0f} MiB`**，"
-                f"单流首字延迟 `{q_ttft:.1f} ms`、单流 TPOT `{q_tpot:.2f} ms/tok`、并发峰值吞吐 **`{q_tput:.1f} tok/s` (c={q_c})**，"
-                f"五维视觉+视频+GUI 均分达 **`{q_5d:.2f}%`**（MMMU `{q_mmmu:.1f}%` / MathVista `{q_mv:.1f}%` / OCRBench `{q_ocr:.1f}%` / GUI 定位 `{q_gui:.1f}%` / 视频理解 `{q_vid:.1f}%`）{sla_note}"
+                f"**`{q_lbl}`**: peak VRAM **`{q_vram:.0f} MiB`**, "
+                f"c=1 P50 TTFT `{q_ttft:.1f} ms`, c=1 TPOT `{q_tpot:.2f} ms/tok`, peak throughput **`{q_tput:.1f} tok/s` (c={q_c})**, "
+                f"and 5-dim Vision+Video+GUI average **`{q_5d:.2f}%`** (MMMU `{q_mmmu:.1f}%` / MathVista `{q_mv:.1f}%` / OCRBench `{q_ocr:.1f}%` / GUI `{q_gui:.1f}%` / Video `{q_vid:.1f}%`){sla_note}"
             )
         n_b = len(bullets) + 1
         bullets.append(
-            f"{n_b}. **`Qwen4-35B-A3B` 的双轨实测**\n"
-            "   - " + "。\n   - ".join(q4_parts) + "。"
+            f"{n_b}. **`Qwen4-35B-A3B` Dual-Track Measurement**\n"
+            "   - " + ".\n   - ".join(q4_parts) + "."
         )
 
     if not bullets:
-        bullets.append("1. **实测汇总完成**：详见上方性能与六维能力对比矩阵。")
+        bullets.append("1. **Summary Complete**: See the serving performance and 6-dimension capability matrices above.")
     return bullets
 
 
@@ -643,8 +643,8 @@ def generate_scientific_report(
     render_concurrency_svg(records, assets_dir / "concurrency_scaling.svg")
     render_ablation_svg(records, assets_dir / "ablation_speedup.svg")
 
-    gpu_counts = Counter(r.get("hardware", {}).get("gpu_name", "GPU 未记录") for r in records)
-    gpu_summary = "、".join(f"{count} 组 `{gpu}`" for gpu, count in sorted(gpu_counts.items()))
+    gpu_counts = Counter(r.get("hardware", {}).get("gpu_name", "Unknown GPU") for r in records)
+    gpu_summary = ", ".join(f"{count} × `{gpu}`" for gpu, count in sorted(gpu_counts.items()))
     engines = {"vllm": "vLLM", "sglang": "SGLang"}
     engine_names = sorted({
         engines.get(engine, engine)
@@ -667,26 +667,29 @@ def generate_scientific_report(
         elif 24 <= params <= 35:
             tier_counts["24B–35B"] += 1
         else:
-            tier_counts["其他参数规模"] += 1
-    reported_tiers = [tier for tier in ("<7B", "7B–21B", "24B–35B", "其他参数规模") if tier_counts[tier]]
+            tier_counts["Other Scales"] += 1
+    reported_tiers = [tier for tier in ("<7B", "7B–21B", "24B–35B", "Other Scales") if tier_counts[tier]]
     scope = " / ".join(reported_tiers)
-    tier_summary = "、".join(f"`{tier}` {tier_counts[tier]} 组" for tier in reported_tiers)
+    tier_summary = ", ".join(
+        f"`{tier}` ({tier_counts[tier]} {'run' if tier_counts[tier] == 1 else 'runs'})"
+        for tier in reported_tiers
+    )
 
     mermaid_block = [
         "```mermaid",
         "flowchart TD",
-        '    orch["本地并发编排器"] --> bundle["六维冻结评测集"]',
+        '    orch["Local Orchestrator"] --> bundle["6-Dim Eval Bundle"]',
     ]
     for i, gpu in enumerate(sorted(gpu_counts)):
         mermaid_label = gpu.replace('"', "'")
-        mermaid_block.extend([f'    bundle --> gpu{i}["{mermaid_label}"]', f'    gpu{i} --> eval["双轨压测与评测"]'])
+        mermaid_block.extend([f'    bundle --> gpu{i}["{mermaid_label}"]', f'    gpu{i} --> eval["Dual-Track Bench"]'])
     if any(_uses_qwen4_bundle_revision(r) for r in records):
         mermaid_block.extend([
-            '    orch --> q4bundle["149题评测包"]',
-            '    q4bundle --> q4["Qwen4 L4节点"]',
+            '    orch --> q4bundle["149-Item Bundle"]',
+            '    q4bundle --> q4["Qwen4 L4 Node"]',
             '    q4 --> eval',
         ])
-    mermaid_block.extend(['    eval --> out["帕累托科学报表"]', "```"])
+    mermaid_block.extend(['    eval --> out["Pareto Report"]', "```"])
 
     coverage_notes = []
     for r in cap_records:
@@ -694,45 +697,45 @@ def generate_scientific_report(
         counts = [dims.get(dim, {}).get("n") for dim in CORE_DIMENSIONS]
         if _uses_qwen4_bundle_revision(r):
             coverage_notes.append(
-                f"- **{_run_label(r)}** 使用 149 题评测包修订版（MMMU 24 题）。"
-                "与原始 150 题归档相比，共有 20 条同 ID 的 MMMU 清单记录和 25 个同名媒体文件内容不同。"
-                "图表保留该组实测结果，能力分数仅供描述性比较，逐题配对比较限于同一归档。"
+                f"- **{_run_label(r)}** used the 149-item bundle revision (24 MMMU items). "
+                "Compared with the original 150-item archive, 20 MMMU manifest entries sharing the same IDs and 25 same-named media files differ. "
+                "Charts retain this measured run, while capability scores are presented for descriptive reference only; item-level paired comparisons are restricted to the identical archive."
             )
         elif all(count is not None for count in counts) and sum(counts) != n_items:
-            coverage_notes.append(f"- **{_run_label(r)}** 共纳入 {sum(counts)} 题（MMMU {counts[0]} 题）。")
+            coverage_notes.append(f"- **{_run_label(r)}** evaluated {sum(counts)} items total ({counts[0]} MMMU items).")
         if r["run_id"] == "gemma4_e4b_vllm_w4a16_t4" and not _has_native_audio(r):
             coverage_notes.append(
-                f"- **{_run_label(r)}** 为 T4 兼容性实验。"
-                "原生音频编码器遇到 BF16/FP16 类型不匹配，随后 ASR 级联请求也未成功。"
-                "该行保留已测服务性能与视觉得分。"
+                f"- **{_run_label(r)}** is a T4 compatibility diagnostic run. "
+                "Its native audio encoder hit a BF16/FP16 dtype mismatch on Turing SM75, and subsequent ASR-cascade requests also failed. "
+                "This row retains its measured serving performance and vision capability scores."
             )
 
     report_lines: list[str] = [
-        f"# Colab 多规模多模态模型双轨基准（{scope}）" if scope else "# Colab 多模态模型双轨基准",
+        f"# Multi-Scale Multimodal Benchmark on Colab ({scope})" if scope else "# Multimodal Benchmark on Colab",
         "",
-        f"> **实验性质声明**：本报告共涵盖 **{len(records)} 组真实端到端模型部署与评测实验**（{gpu_summary}）。延迟（TTFT / TPOT）、并发吞吐（tok/s）、显存水位（MiB）与六维能力得分采集自 Google Colab 实测。六维目标样本量为 {n_items} 题，评分附 95% Bootstrap 置信区间（$B=1000$）。原始逐题日志保存在 [`results/`](./results/) 目录中可供复核。",
+        f"> **Experimental Scope**: This report covers **{len(records)} end-to-end model deployments and evaluations** ({gpu_summary}) executed on live Google Colab GPUs. Serving latency (`TTFT` / `TPOT`), concurrent throughput (`tok/s`), VRAM footprints (`MiB`), and 6-dimension capability scores (150 target items with 95% Bootstrap CIs, $B=1000$) were measured via local `/v1/chat/completions` endpoints. Raw per-item inference logs are archived under [`results/`](./results/).",
         "",
         "---",
         "",
-        "## 1. 实验拓扑与 Colab 多实例并发编排架构",
+        "## 1. Experimental Topology & Concurrent Colab Orchestration",
         "",
-        f"通过 `google-colab-cli` 的会话隔离在 Colab GPU 节点部署 {engine_summary} 并运行双轨评测。",
+        f"Models are deployed across isolated Colab GPU sessions via `google-colab-cli` running {engine_summary}, followed by unified dual-track benchmarking.",
         "",
         *mermaid_block,
         "",
-        "### 参数规模、GPU 与冻结评测包",
+        "### Parameter Scales, GPUs & Frozen Evaluation Bundle",
         "",
-        f"- **实测规模分布**按总参数量统计为 {tier_summary}。" if tier_summary else "- **参数规模**见运行配置表。",
-        f"- **GPU 配置分布**为 {gpu_summary}。同档 GPU 可以执行多组配置。",
-        f"- **冻结评测包**的目标为 {n_items} 题，采用 `seed=42` 分层抽样，包含静态图片、6 帧视频序列、16kHz 单声道 WAV 音频及 `openai/whisper-tiny` 转写稿。",
+        f"- **Parameter Scale Coverage**: {tier_summary}." if tier_summary else "- **Parameter Scales**: see run configuration matrix below.",
+        f"- **GPU Fleet Distribution**: {gpu_summary} (multiple model runs may be scheduled sequentially per GPU tier).",
+        f"- **Frozen Evaluation Bundle**: {n_items} stratified items (`seed=42`) spanning static images, 6-frame temporal video sequences, 16kHz mono WAV audio clips, and `openai/whisper-tiny` ASR transcripts.",
         "",
         "![Pareto Frontier](./assets/pareto_frontier.svg)",
         "",
         "---",
         "",
-        "## 2. 参评模型矩阵与实测资源画像",
+        "## 2. Evaluated Model Matrix & Measured Resource Footprint",
         "",
-        "| 实验 Run ID | 家族 | 模型 Checkpoint | 架构范式 (总参 / 激活) | 引擎 & 精度 | GPU 卡型 | 启动耗时 | 就绪 / 结束时显存 (MiB) |",
+        "| Run ID | Family | Model Checkpoint | Architecture (Total / Active) | Engine & Precision | GPU | Cold Start | Ready / Peak VRAM (MiB) |",
         "| :--- | :--- | :--- | :--- | :--- | :--- | ---: | ---: |",
     ]
 
@@ -752,17 +755,17 @@ def generate_scientific_report(
             "",
             "---",
             "",
-            "## 3. Track A：系统推理性能实测（TTFT / TPOT / 并发吞吐）",
+            "## 3. Track A: Serving Performance (TTFT / TPOT / Concurrent Throughput)",
             "",
-            "表中 `—` 表示阶段缺失或无有效测量。",
+            "`—` indicates a missing or uncompleted stage.",
             "",
-            "测试负载：统一走 `/v1/chat/completions` SSE 流式协议，输入 `768×768` 高频结构化图文（每次请求独立生成图像以规避假性缓存命中），统计客户端实测首字延迟 `TTFT`、每输出 Token 解码延迟 `TPOT` 及不同并发度（`c = 1, 4, 8, 16`）下的输出吞吐。",
+            "Workload: unified `/v1/chat/completions` SSE streaming protocol with unique `768×768` structured image-text inputs (generated per request to prevent spurious cache hits), measuring client-side `TTFT`, per-token decode latency `TPOT`, and output throughput across concurrency levels `c = 1, 4, 8, 16`.",
             "",
             "![Concurrency Scaling](./assets/concurrency_scaling.svg)",
             "",
-            "### 3.1 核心服务性能对比表",
+            "### 3.1 Core Serving Performance Comparison",
             "",
-            "| 模型与引擎配置 | GPU | 单流 TTFT P50 / P95 (ms) | 单流 TPOT P50 (ms/tok) | c=1 吞吐 (tok/s) | c=4 吞吐 (tok/s) | c=8 吞吐 (tok/s) | c=16 吞吐 (tok/s) | 峰值请求率 (req/s) |",
+            "| Model & Engine Config | GPU | c=1 TTFT P50 / P95 (ms) | c=1 TPOT P50 (ms/tok) | c=1 (tok/s) | c=4 (tok/s) | c=8 (tok/s) | c=16 (tok/s) | Peak Req Rate (req/s) |",
             "| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
         ]
     )
@@ -791,11 +794,11 @@ def generate_scientific_report(
     report_lines.extend(
         [
             "",
-            "### 3.2 视觉分辨率预算与多轮前缀缓存（Prefix Cache / RadixAttention）消融实测",
+            "### 3.2 Visual Resolution Budgeting & Multi-Turn Prefix Cache Ablations",
             "",
             "![Ablation Speedup](./assets/ablation_speedup.svg)",
             "",
-            "| 模型与引擎配置 | 384p TTFT P50 (ms) | 768p TTFT P50 (ms) | 1280p TTFT P50 (ms) | 1024p 首轮冷启动 TTFT (ms) | 第 2–4 轮缓存命中 TTFT (ms) | 缓存加速比 |",
+            "| Model & Engine Config | 384p TTFT P50 (ms) | 768p TTFT P50 (ms) | 1280p TTFT P50 (ms) | 1024p Cold Turn-1 TTFT (ms) | Turns 2–4 Cached TTFT (ms) | Cache Speedup |",
             "| :--- | ---: | ---: | ---: | ---: | ---: | ---: |",
         ]
     )
@@ -819,23 +822,23 @@ def generate_scientific_report(
             "",
             "---",
             "",
-            "## 4. Track B：统一六维多模态能力评测（含视频理解、原生音频、GUI 屏幕定位）",
+            "## 4. Track B: Unified 6-Dimension Multimodal Capability Evaluation",
             "",
-            f"评测目标为 **{n_items} 道冻结题目**（每维度 25 题）。统一温度 `temperature=0.0`，报告均值与 `[95% Bootstrap CI]`。",
-            "1. **跨学科综合推理 (`MMMU`)**：`MMMU/MMMU` 验证集（计算机、数学、物理、生物、经济、电子工程原理图与多选推理）。",
-            "2. **视觉数学思维链 (`MathVista`)**：`AI4Math/MathVista` (`testmini`，几何证明、函数曲线与数值计算)。",
-            "3. **高密度文字与图表 (`OCRBench`)**：`echo840/OCRBench`（自然场景文字、财报票据 KIE、手写与公式识别）。",
-            "4. **GUI 屏幕元素定位 (`ScreenSpot` — 必测 Agent 项)**：`rootsautomation/ScreenSpot`（Windows/macOS/Web/iOS/Android 真实截图，同时考察 **Icon 图标控件** 与 **Text 文本按钮** 的归一化 `[0,1000]` 点击坐标落框率 `Point-in-BBox`）。",
-            "5. **多帧时序视频理解 (`TaskMeAnything-VideoQA` — 必测视频项)**：`weikaih/TaskMeAnything-v1-videoqa-2024`（真实内嵌 MP4 视频均匀抽帧时序推理，覆盖人物并发动作识别、空间位移方向、3D 旋转与动态关系变化）。",
-            "6. **音频多模态理解 (`MMAU + VoiceBench` — 必测音频项)**：`gamma-lab-umd/MMAU-test-mini`（声学事件、音乐结构与副语言推理）+ `hlt-lab/voicebench`（语音 STEM 问答）。原生支持 `input_audio` 的全模态模型（如 `Gemma-4-12B-it`、`MiniCPM-o-2.6`）直接端到端输入 16kHz WAV 波形；仅视觉语言架构的模型记原生得分为 `0.0% (N/A)`，并在 4.3 节单独列出 `Whisper-tiny + VLM` 级联流水线对照分。",
+            f"Target benchmark: **{n_items} frozen items** (25 items per dimension), evaluated deterministically at `temperature=0.0` with `[95% Bootstrap CI]` bounds.",
+            "1. **College-Level STEM & Humanities (`MMMU`)**: `MMMU/MMMU` validation split (diagrams, schematics, and multi-step multiple-choice reasoning across CS, math, physics, biology, economics, and EE).",
+            "2. **Visual Mathematical Reasoning (`MathVista`)**: `AI4Math/MathVista` (`testmini`: geometry proofs, function plots, and numeric calculation).",
+            "3. **Dense OCR & Charts (`OCRBench`)**: `echo840/OCRBench` (scene text, document KIE, handwritten text, and mathematical formulas).",
+            "4. **GUI Screen Element Grounding (`ScreenSpot` — Mandatory Agent Metric)**: `rootsautomation/ScreenSpot` (Windows/macOS/Web/iOS/Android screenshots evaluating `Point-in-BBox` hit rate on `[0,1000]` normalized coordinates across **Icon** and **Text** widgets).",
+            "5. **Multi-Frame Temporal Video QA (`TaskMeAnything-VideoQA` — Mandatory Video Metric)**: `weikaih/TaskMeAnything-v1-videoqa-2024` (6 uniformly sampled frames from real embedded MP4 clips testing concurrent actions, spatial motion, 3D rotation, and dynamic object relations).",
+            "6. **Audio Multimodal Understanding (`MMAU + VoiceBench` — Mandatory Audio Metric)**: `gamma-lab-umd/MMAU-test-mini` (acoustic events, music structure, paralinguistics) + `hlt-lab/voicebench` (spoken STEM QA). Native `input_audio` omni models (`Gemma-4-12B-it`, `Gemma-4-E4B-it`, `MiniCPM-o-2.6`) receive 16kHz WAV waveforms end-to-end; vision-only models score `0.0% (N/A)` natively and are benchmarked with `Whisper-tiny + VLM` cascade in Section 4.3.",
             "",
             *coverage_notes,
             "",
             "![6-Dim Capability](./assets/capability_6dim_grouped.svg)",
             "",
-            "### 4.1 六维能力总榜（Accuracy % 及 95% Bootstrap 置信区间）",
+            "### 4.1 6-Dimension Capability Leaderboard (Accuracy % & 95% Bootstrap CI)",
             "",
-            "| 模型与引擎配置 | MMMU | MathVista | OCRBench | GUI 屏幕定位 | 视频时序理解 | 原生音频理解 | **五维视觉+视频+GUI均分** | **六维全模态均分** |",
+            "| Model & Engine Config | MMMU | MathVista | OCRBench | GUI Grounding | Video Temporal | Native Audio | **5-Dim Vision+Video+GUI Avg** | **6-Dim Full Omni Avg** |",
             "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
         ]
     )
@@ -850,7 +853,7 @@ def generate_scientific_report(
 
         def _fmt(dk: str) -> str:
             if dk == "audio_multimodal" and not has_aud:
-                return "0.0% *(非原生)*"
+                return "0.0% *(N/A)*"
             d = dims.get(dk, {})
             return f"{d.get('score_pct', 0):.1f}% `[{d.get('ci95_low', 0):.0f},{d.get('ci95_high', 0):.0f}]`"
 
@@ -864,9 +867,9 @@ def generate_scientific_report(
     report_lines.extend(
         [
             "",
-            "### 4.2 必测专项深潜 A：GUI 屏幕元素定位细粒度拆解（Icon 图标 vs. Text 文本 & 归一化中心误差）",
+            "### 4.2 Deep Dive A: GUI Screen Grounding Breakdown (Icon vs. Text & Center L2 Error)",
             "",
-            "| 模型与引擎配置 | 总体命中率 (Point-in-BBox) | Text 文本组件命中率 | Icon 图标控件命中率 | 预测点距真值中心平均 L2 误差 (归一化屏幕占比) | 平均生成 Tokens |",
+            "| Model & Engine Config | Overall Hit Rate (Point-in-BBox) | Text Widget Hit Rate | Icon Widget Hit Rate | Mean Center L2 Error (Normalized Screen) | Avg Output Tokens |",
             "| :--- | ---: | ---: | ---: | ---: | ---: |",
         ]
     )
@@ -874,7 +877,7 @@ def generate_scientific_report(
         lbl = r.get("run_config", {}).get("display_name") or r["run_id"]
         g = r["capability_evaluation"]["dimensions"].get("gui_grounding", {})
         l2 = g.get("mean_center_l2_error")
-        l2_str = f"{l2:.4f} (~{l2*100:.1f}% 屏宽)" if l2 is not None else "—"
+        l2_str = f"{l2:.4f} (~{l2*100:.1f}% screen)" if l2 is not None else "—"
         report_lines.append(
             f"| **{lbl}** | **{g.get('score_pct', 0):.1f}%** | {g.get('text_acc_pct', 0):.1f}% | "
             f"{g.get('icon_acc_pct', 0):.1f}% | {l2_str} | {g.get('avg_completion_tokens', 0):.1f} |"
@@ -883,9 +886,9 @@ def generate_scientific_report(
     report_lines.extend(
         [
             "",
-            "### 4.3 必测专项深潜 B：音频多模态范式对比（原生端到端 Omni vs. `Whisper + VLM` 级联转写）",
+            "### 4.3 Deep Dive B: Audio Multimodality Paradigm (Native Omni vs. `Whisper + VLM` Cascade)",
             "",
-            "| 模型配置 | 音频接入模式 | 原生 `input_audio` 得分 | `Whisper-tiny` 级联转写得分 | 架构洞察 |",
+            "| Model Config | Audio Mode | Native `input_audio` Score | `Whisper-tiny` Cascade Score | Architectural Insight |",
             "| :--- | :--- | ---: | ---: | :--- |",
         ]
     )
@@ -896,17 +899,17 @@ def generate_scientific_report(
         if _has_native_audio(r):
             nat = dims.get("audio_multimodal", {})
             report_lines.append(
-                f"| **{lbl}** | **原生端到端音频编码器** | **{nat.get('score_pct', 0):.1f}%** `[{nat.get('ci95_low', 0):.0f},{nat.get('ci95_high', 0):.0f}]` | — | 直接感知声学事件、乐器、说话人特征与语音语义，零外部 ASR 级联损耗 |"
+                f"| **{lbl}** | **Native End-to-End Audio Encoder** | **{nat.get('score_pct', 0):.1f}%** `[{nat.get('ci95_low', 0):.0f},{nat.get('ci95_high', 0):.0f}]` | — | Directly perceives acoustic events, instruments, speaker traits, and speech semantics without ASR bottleneck |"
             )
         elif r.get("run_config", {}).get("supports_native_audio"):
             native = dims.get("audio_multimodal", {})
             cascade = dims.get("audio_asr_cascade", {})
-            limit = f"{native.get('ok', 0)}/{native.get('n', 0)} 成功"
+            limit = f"{native.get('ok', 0)}/{native.get('n', 0)} ok"
             cascade_cell = (
-                f"{cascade['score_pct']:.1f}%（{cascade['ok']}/{cascade['n']} 成功）" if cascade else "—"
+                f"{cascade['score_pct']:.1f}% ({cascade['ok']}/{cascade['n']} ok)" if cascade else "—"
             )
             report_lines.append(
-                f"| **{lbl}** | 声明支持原生音频 | 0.0%（{limit}） | {cascade_cell} | 原生音频请求失败 |"
+                f"| **{lbl}** | Declared Native Audio | 0.0% ({limit}) | {cascade_cell} | Native audio requests failed on target hardware |"
             )
         elif (
             cap.get("silent_audio_drop_detected")
@@ -917,13 +920,13 @@ def generate_scientific_report(
             casc = dims.get("audio_asr_cascade", {})
             casc_str = f"{casc.get('score_pct', 0):.1f}% `[{casc.get('ci95_low', 0):.0f},{casc.get('ci95_high', 0):.0f}]`" if casc else "—"
             report_lines.append(
-                f"| **{lbl}** | 部署未提供可用的原生音频评测 | 0.0% *(接口返回时的分数 {blind.get('score_pct', 0):.1f}%)* | {casc_str} | 音频请求返回了文本，原生分以模型模态声明和探测结果为准 |"
+                f"| **{lbl}** | Vision-Only (Silent Audio Drop) | 0.0% *(text-only blind guess {blind.get('score_pct', 0):.1f}%)* | {casc_str} | Server accepted audio payload without HTTP 400; native score remains N/A per model modality support |"
             )
         else:
             casc = dims.get("audio_asr_cascade", {})
             casc_str = f"{casc.get('score_pct', 0):.1f}% `[{casc.get('ci95_low', 0):.0f},{casc.get('ci95_high', 0):.0f}]`" if casc else "—"
             report_lines.append(
-                f"| **{lbl}** | 仅视觉文本底座 + ASR 级联 | 0.0% *(原生音频不可用)* | {casc_str} | 语音学科问答（VoiceBench）可由 ASR 挽回，但声学/环境音/副语言题（MMAU）因转写丢失非文本声学特征而失分 |"
+                f"| **{lbl}** | Vision-Text Backbone + ASR Cascade | 0.0% *(N/A)* | {casc_str} | ASR recovers spoken STEM QA (VoiceBench), while acoustic/music/paralinguistic tasks (MMAU) fail due to lost audio cues |"
             )
 
     report_lines.extend(
@@ -931,40 +934,39 @@ def generate_scientific_report(
             "",
             "---",
             "",
-            "## 5. 核心科学发现与工程选型建议",
+            "## 5. Key Scientific Findings & Engineering Recommendations",
             "",
             "\n\n".join(_build_dynamic_insights(records)),
             "",
             "---",
             "",
-            "## 6. 一键复现指南",
+            "## 6. Reproduction Guide",
             "",
-            "复跑本次多规模实验需要保留的原始 150 题归档 `eval_bundle.tar.gz`。"
-            "归档 SHA-256 为 `6a94f04d75d70b29332728bee7bc13e9cab282e5e96b2fed434ab5441b92090a`。"
-            "`scripts/build_bundle_remote.py` 可用于构建新评测包。"
-            "重新构建产生新的归档版本，复跑前应记录新版本及其校验值。",
+            "Reproducing the exact paired multi-scale benchmark requires the frozen 150-item archive `eval_bundle.tar.gz` "
+            "(SHA-256: `6a94f04d75d70b29332728bee7bc13e9cab282e5e96b2fed434ab5441b92090a`). "
+            "Running `scripts/build_bundle_remote.py` creates a fresh bundle revision; record the new manifest checksum before comparing runs.",
             "",
             "```bash",
-            "# 1. 本地运行单元测试验证评分器、GUI 坐标解析器、流式指标计算与 Mermaid 门禁",
+            "# 1. Run local unit tests (scoring, GUI coordinate parsing, SSE metrics, SVG geometry, Mermaid gate)",
             "PYTHONPATH=src python3 -m unittest discover -s tests -v",
             "",
-            "# 2. 将同一份原始归档与源码复制到每个已分配的 Colab 节点",
+            "# 2. Upload the identical frozen archive and source package to each allocated Colab node",
             "tar -czf /tmp/mm-colab-src.tar.gz src",
             "colab upload -s l4 eval_bundle.tar.gz /content/eval_bundle.tar.gz",
             "colab upload -s l4 /tmp/mm-colab-src.tar.gz /content/src_pkg.tar.gz",
             "colab exec -s l4 -f scripts/unpack_remote.py",
             "",
-            "# 3. 安装对应引擎，各节点使用一个 --worker 参数",
+            "# 3. Provision inference engine and execute one --worker assignment per node",
             "colab exec -s l4 -f scripts/setup_sglang_venv.py --timeout 0",
             "PYTHONPATH=src python3 scripts/run_multiscale_experiments.py --worker l4=qwen3_vl_4b_sglang_bf16",
-            "# Gemma 4 E4B 的 T4 配置在 vLLM 0.34.0 上还需应用注意力内核设置",
+            "# For Gemma 4 E4B on T4 with vLLM 0.34.0, also apply the SM75 attention patch",
             "colab exec -s t4 -f scripts/setup_vllm_node.py --timeout 0",
             "colab exec -s t4 -f scripts/setup_gemma4_t4_attention.py",
-            "# 已收齐产物后，释放本轮 Colab 会话并核对",
+            "# Release all Colab sessions once artifacts are downloaded and verify cleanup",
             "colab stop --all",
             "colab sessions",
             "",
-            "# 4. 从 results/*.json 自动重绘全部 SVG 图表、REPORT.md 与 README.md",
+            "# 4. Regenerate all SVG charts, REPORT.md, and README.md from results/*.json",
             "PYTHONPATH=src python3 scripts/generate_report.py",
             "```",
             "",
@@ -977,8 +979,9 @@ def generate_scientific_report(
     # Also generate repository README.md summarizing results & linking to REPORT.md + Notebook
     readme_heading = f"# Multi-Scale Multimodal Colab Benchmark ({scope})" if scope else "# Multimodal Colab Benchmark"
     readme_intro = (
-        f"在 Google Colab 上实测开源多模态模型，使用 {engine_summary} 比较服务性能与六维能力。"
-        "完整方法与数据表见 [科学报告](./REPORT.md)。"
+        f"Empirical multi-scale benchmark of open-source multimodal models on Google Colab using {engine_summary}, "
+        "comparing serving throughput/latency and 6-dimension multimodal capabilities. "
+        "See the full [Scientific Report](./REPORT.md) for methodology, confidence intervals, and ablations."
     )
     readme_lines: list[str] = [
         readme_heading,
@@ -988,25 +991,25 @@ def generate_scientific_report(
         "",
         readme_intro,
         "",
-        "## 核心特性",
+        "## Highlights",
         "",
-        f"- **Colab 实测配置**覆盖 {gpu_summary}。原始汇总与逐题输出保存在 [results](./results/)。",
-        "- **推理加速正交消融（Track A）**：统一 SSE 流式接口实测 `TTFT (P50/P95/P99)`、`TPOT`、`c=1..16` 并发吞吐，涵盖 **`SGLang` vs. `vLLM` 引擎对决**、**`BF16` vs. `FP8` vs. `AWQ-INT4` 量化对比**、**`384p/768p/1280p` 视觉分辨率预算** 与 **多轮看图前缀缓存复用（RadixAttention / APC）**。",
-        f"- **统一六维全模态评测（Track B，{n_items} 题冻结基准 + 95% Bootstrap CI）**：",
-        "  1. `MMMU`（跨学科大学原理图推理）",
-        "  2. `MathVista`（视觉数学与几何思维链）",
-        "  3. `OCRBench`（高密度文档、票据 KIE 与图表识别）",
-        "  4. **`ScreenSpot`（GUI 屏幕元素定位 — 必测 Agent 项：Icon vs Text 落框率 + 中心 L2 误差）**",
-        "  5. **`TaskMeAnything-VideoQA`（多帧时序视频动作与空间关系推理 — 必测视频项）**",
-        "  6. **`MMAU + VoiceBench`（原生端到端音频理解 vs `Whisper-tiny + VLM` 级联对照 — 必测音频项）**",
+        f"- **Live Colab Coverage**: {gpu_summary} ({len(records)} end-to-end runs). Raw summaries and per-item logs are stored in [`results/`](./results/).",
+        "- **Track A — Serving Acceleration Ablations**: Unified SSE streaming measurements of `TTFT (P50/P95/P99)`, `TPOT`, `c=1..16` concurrency scaling, **`SGLang` vs. `vLLM` engine comparisons**, **`BF16` vs. `FP8` vs. `AWQ/GPTQ INT4` quantization**, **`384p/768p/1280p` resolution budgeting**, and **multi-turn prefix caching (`RadixAttention` / `APC`)**.",
+        f"- **Track B — Unified 6-Dimension Evaluation ({n_items} frozen items + 95% Bootstrap CI)**:",
+        "  1. `MMMU` (College-level STEM & humanities diagrams)",
+        "  2. `MathVista` (Visual mathematical reasoning)",
+        "  3. `OCRBench` (Dense OCR, document KIE & charts)",
+        "  4. **`ScreenSpot` (GUI Screen Element Grounding — Mandatory Agent Metric: Icon vs. Text Point-in-BBox + Center L2 Error)**",
+        "  5. **`TaskMeAnything-VideoQA` (Multi-frame temporal video understanding — Mandatory Video Metric)**",
+        "  6. **`MMAU + VoiceBench` (Native end-to-end audio understanding vs. `Whisper-tiny + VLM` cascade — Mandatory Audio Metric)**",
         "",
-        "## 实测总览榜单",
+        "## Leaderboard Overview",
         "",
         *coverage_notes,
         "",
         "![Pareto Frontier](./assets/pareto_frontier.svg)",
         "",
-        "| 模型与引擎配置 | GPU | 峰值输出吞吐 (tok/s) | 单流 TTFT P50 (ms) | GUI 屏幕定位 | 视频时序理解 | 原生音频理解 | **五维视觉+视频+GUI均分** | **六维全模态均分** |",
+        "| Model & Engine Config | GPU | Peak Throughput (tok/s) | c=1 TTFT P50 (ms) | GUI Grounding | Video Temporal | Native Audio | **5-Dim Vision+Video+GUI Avg** | **6-Dim Full Omni Avg** |",
         "| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
 
@@ -1041,16 +1044,16 @@ def generate_scientific_report(
             "",
             "![Ablation Speedup](./assets/ablation_speedup.svg)",
             "",
-            "## 仓库目录结构",
+            "## Repository Structure",
             "",
-            "- [`REPORT.md`](./REPORT.md)：完整科学评测报告（实验方法论、全量性能/能力子表、置信区间与选型结论）",
-            "- [`src/mm_colab_bench/`](./src/mm_colab_bench/)：核心评测框架（`datasets.py`, `perf_bench.py`, `evaluator.py`, `scoring.py`, `runner.py`, `orchestrator.py`, `report_gen.py`）",
-            "- [`scripts/`](./scripts/)：Colab 多卡并发编排器与远端单节点批处理脚本",
-            "- [`notebooks/Colab_Multimodal_SLM_Unified_Bench.ipynb`](./notebooks/Colab_Multimodal_SLM_Unified_Bench.ipynb)：Colab 单机一键复现实验 Notebook",
-            "- [`results/`](./results/)：实测产出的全部 `<run_id>.json` 汇总与 `<run_id>_items.jsonl` 逐题原始输出日志",
-            "- [`tests/`](./tests/)：评分器、坐标尺度自适应解析器、流式指标统计与报表生成单元测试",
+            "- [`REPORT.md`](./REPORT.md): Complete scientific benchmark report (methodology, serving/capability tables, 95% CIs, and engineering recommendations)",
+            "- [`src/mm_colab_bench/`](./src/mm_colab_bench/): Core evaluation framework (`datasets.py`, `perf_bench.py`, `evaluator.py`, `scoring.py`, `runner.py`, `orchestrator.py`, `report_gen.py`)",
+            "- [`scripts/`](./scripts/): Multi-node Colab orchestrators and remote node setup/batch scripts",
+            "- [`notebooks/Colab_Multimodal_SLM_Unified_Bench.ipynb`](./notebooks/Colab_Multimodal_SLM_Unified_Bench.ipynb): Standalone Colab reproduction notebook",
+            "- [`results/`](./results/): Measured `<run_id>.json` summaries and `<run_id>_items.jsonl` per-item outputs",
+            "- [`tests/`](./tests/): Unit tests for scoring, GUI coordinate parsing, SSE metrics, SVG geometry, and report generation",
             "",
-            "## 快速复现",
+            "## Quick Reproduction",
             "",
             "```bash",
             "pip install -e .",
