@@ -145,6 +145,7 @@ async def evaluate_model_on_bundle(
     extra_body: dict[str, Any] | None = None,
     whisper_transcripts: dict[str, str] | None = None,
     supports_native_audio: bool | None = None,
+    request_timeout_s: int = 420,
 ) -> dict[str, Any]:
     """Run concurrent capability evaluation across all 6 dimensions and return summary with 95% CIs."""
     import aiohttp
@@ -154,7 +155,7 @@ async def evaluate_model_on_bundle(
     audio_items = [it for it in items if it["modality"] == "audio"]
 
     sem = asyncio.Semaphore(concurrency)
-    timeout = aiohttp.ClientTimeout(total=180)
+    timeout = aiohttp.ClientTimeout(total=request_timeout_s)
     connector = aiohttp.TCPConnector(limit=max(16, concurrency * 2))
     records: list[dict[str, Any]] = []
 
@@ -219,6 +220,7 @@ async def evaluate_model_on_bundle(
                         **scored,
                     }
             except Exception as exc:
+                err_msg = str(exc).strip() or repr(exc)
                 return {
                     "id": item["id"],
                     "dimension": item["dimension"],
@@ -226,7 +228,7 @@ async def evaluate_model_on_bundle(
                     "ok": False,
                     "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
                     "score": 0.0,
-                    "error": str(exc)[:300],
+                    "error": err_msg[:300],
                 }
 
     t_suite = time.perf_counter()

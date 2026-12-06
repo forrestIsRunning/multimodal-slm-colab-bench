@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import subprocess
 import tempfile
@@ -9,7 +10,17 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from mm_colab_bench.report_gen import _boxes_overlap, _effective_omni6_score, _is_valid_stage, generate_scientific_report
+from mm_colab_bench.report_gen import (
+    PALETTE,
+    _effective_omni6_score,
+    _is_valid_stage,
+    generate_scientific_report,
+)
+
+
+def _boxes_overlap(a: tuple[float, float, float, float], b: tuple[float, float, float, float]) -> bool:
+    return not (a[2] + 0.5 < b[0] or b[2] + 0.5 < a[0] or a[3] + 0.5 < b[1] or b[3] + 0.5 < a[1])
+
 
 
 class TestReportGeneration(unittest.TestCase):
@@ -104,66 +115,166 @@ class TestReportGeneration(unittest.TestCase):
         }
         self.assertEqual(_effective_omni6_score(sgl_rec), 60.0)
 
-    def test_real_9model_svg_geometry_no_truncation_overflow_or_overlap(self) -> None:
+    def test_real_svg_geometry(self) -> None:
         repo_root = Path(__file__).resolve().parent.parent
         real_results = repo_root / "results"
         with tempfile.TemporaryDirectory() as tmp:
             out_root = Path(tmp)
             generate_scientific_report(real_results, out_root)
+            self._assert_chart_geometry(out_root)
 
-            for svg_name in (
-                "pareto_frontier.svg",
-                "capability_6dim_grouped.svg",
-                "concurrency_scaling.svg",
-                "ablation_speedup.svg",
-            ):
-                svg_path = out_root / "assets" / svg_name
-                tree = ET.parse(svg_path)
-                root = tree.getroot()
-                vb = [float(x) for x in root.attrib["viewBox"].split()]
-                vb_w, vb_h = vb[2], vb[3]
+    def test_eighteen_run_svg_geometry_and_scope(self) -> None:
+        repo_root = Path(__file__).resolve().parent.parent
+        sample_payload = (repo_root / "results" / "qwen3_vl_8b_vllm_fp8.json").read_text(encoding="utf-8")
+        base = json.loads(sample_payload)
+        names = []
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            res = root / "results"
+            res.mkdir()
+            for i in range(18):
+                record = copy.deepcopy(base)
+                label = f"Multimodal Model {i:02d} (Matched Engine and Model Precision · Colab GPU)"
+                record["run_id"] = f"cluster_{i:02d}"
+                record["run_config"]["display_name"] = label
+                record["run_config"]["total_params_b"] = [4.0, 10.0, 30.0][i % 3]
+                record["hardware"]["gpu_name"] = ["NVIDIA L4", "NVIDIA A100-SXM4-80GB", "NVIDIA H100 80GB HBM3"][i % 3]
+                record["capability_evaluation"]["macro_avg_5dim_vision_video_gui"] = 100.0
+                for dimension in record["capability_evaluation"]["dimensions"].values():
+                    dimension["score_pct"] = 100.0
+                (res / f"cluster_{i:02d}.json").write_text(json.dumps(record), encoding="utf-8")
+                names.append(label)
+            report = generate_scientific_report(res, root)
+            self.assertEqual(len(set(PALETTE)), len(PALETTE))
+            self.assertGreaterEqual(len(PALETTE), len(names))
+            self._assert_chart_geometry(root, names)
+            for file in (report, root / "README.md"):
+                content = file.read_text(encoding="utf-8")
+                for tier in ("<7B", "7B–21B", "24B–35B"):
+                    self.assertIn(tier, content.splitlines()[0])
+                self.assertIn("6 组 `NVIDIA A100-SXM4-80GB`", content)
+                self.assertIn("6 组 `NVIDIA H100 80GB HBM3`", content)
 
-                text_boxes: list[tuple[str, tuple[float, float, float, float]]] = []
-                for elem in root.iter():
-                    if not elem.tag.endswith("text"):
-                        continue
-                    txt = "".join(elem.itertext())
-                    # Assert zero mid-word chopped parentheses (e.g. "(vLLM AWQ-I")
-                    self.assertEqual(
-                        txt.count("("),
-                        txt.count(")"),
-                        msg=f"Unbalanced/truncated parentheses in {svg_name}: {txt!r}",
+    def _assert_chart_geometry(self, out_root: Path, names: list[str] | None = None) -> None:
+        for svg_name in (
+            "pareto_frontier.svg",
+            "capability_6dim_grouped.svg",
+            "concurrency_scaling.svg",
+            "ablation_speedup.svg",
+        ):
+            root = ET.parse(out_root / "assets" / svg_name).getroot()
+            _, _, width, height = map(float, root.attrib["viewBox"].split())
+            text_boxes: list[tuple[str, tuple[float, float, float, float]]] = []
+            for elem in root.iter():
+                if elem.tag.endswith("rect") and "%" not in elem.attrib["width"]:
+                    x, y, w, h = (float(elem.attrib[v]) for v in ("x", "y", "width", "height"))
+                    self.assertGreaterEqual(x, 0, svg_name)
+                    self.assertGreaterEqual(y, 0, svg_name)
+                    self.assertLessEqual(x + w, width, svg_name)
+                    self.assertLessEqual(y + h, height, svg_name)
+                if not elem.tag.endswith("text"):
+                    continue
+                txt = "".join(elem.itertext())
+                self.assertEqual(txt.count("("), txt.count(")"), msg=f"Truncation in {svg_name}: {txt!r}")
+                x = float(elem.attrib["x"])
+                y = float(elem.attrib["y"])
+                fs = float(elem.attrib.get("font-size", "11"))
+                anchor = elem.attrib.get("text-anchor", "start")
+                est_w = len(txt) * fs * 0.54
+                x0 = x - {"start": 0.0, "middle": est_w / 2.0, "end": est_w}[anchor]
+                x1 = x0 + est_w
+                y0, y1 = y - fs * 0.9, y + fs * 0.25
+                if elem.attrib.get("transform", "").startswith("rotate(-90 "):
+                    x0, y0, x1, y1 = x + y0 - y, y - x1 + x, x + y1 - y, y - x0 + x
+                self.assertGreaterEqual(x0, 0.0, msg=f"Left overflow in {svg_name}: {txt!r}")
+                self.assertLessEqual(x1, width, msg=f"Right overflow in {svg_name}: {txt!r}")
+                self.assertGreaterEqual(y0, 0.0, msg=f"Top overflow in {svg_name}: {txt!r}")
+                self.assertLessEqual(y1, height, msg=f"Bottom overflow in {svg_name}: {txt!r}")
+                text_boxes.append((txt, (x0, y0, x1, y1)))
+
+            for i, (t1, b1) in enumerate(text_boxes):
+                for t2, b2 in text_boxes[i + 1:]:
+                    self.assertFalse(
+                        _boxes_overlap(b1, b2),
+                        msg=f"Overlapping SVG text in {svg_name}: {t1!r} {b1} and {t2!r} {b2}",
                     )
-                    if "transform" in elem.attrib:
-                        continue
-                    x = float(elem.attrib["x"])
-                    y = float(elem.attrib["y"])
-                    fs = float(elem.attrib.get("font-size", "11"))
-                    anchor = elem.attrib.get("text-anchor", "start")
-                    est_w = len(txt) * fs * 0.54
-                    if anchor == "middle":
-                        x0, x1 = x - est_w / 2.0, x + est_w / 2.0
-                    elif anchor == "end":
-                        x0, x1 = x - est_w, x
+            if names:
+                chart_texts = [txt for txt, _ in text_boxes]
+                for name in names:
+                    if svg_name == "pareto_frontier.svg":
+                        self.assertEqual(sum(txt.startswith(f"{name} (") for txt in chart_texts), 1)
                     else:
-                        x0, x1 = x, x + est_w
-                    y0, y1 = y - fs * 0.9, y + fs * 0.25
-                    self.assertGreaterEqual(x0, -2.0, msg=f"Left overflow in {svg_name}: {txt!r} x0={x0}")
-                    self.assertLessEqual(x1, vb_w + 4.0, msg=f"Right overflow in {svg_name}: {txt!r} x1={x1} > {vb_w}")
-                    self.assertGreaterEqual(y0, 0.0, msg=f"Top overflow in {svg_name}: {txt!r} y0={y0}")
-                    self.assertLessEqual(y1, vb_h + 2.0, msg=f"Bottom overflow in {svg_name}: {txt!r} y1={y1} > {vb_h}")
-                    if svg_name in ("pareto_frontier.svg", "ablation_speedup.svg"):
-                        text_boxes.append((txt, (x0, y0, x1, y1)))
+                        self.assertEqual(chart_texts.count(name), 1)
 
-                if svg_name in ("pareto_frontier.svg", "ablation_speedup.svg"):
-                    for i in range(len(text_boxes)):
-                        for j in range(i + 1, len(text_boxes)):
-                            t1, b1 = text_boxes[i]
-                            t2, b2 = text_boxes[j]
-                            self.assertFalse(
-                                _boxes_overlap(b1, b2, pad=0.5),
-                                msg=f"Overlapping SVG text in {svg_name}: {t1!r} {b1} vs {t2!r} {b2}",
-                            )
+    def test_qwen4_dynamic_narrative_and_mermaid_gate(self) -> None:
+        repo_root = Path(__file__).resolve().parent.parent
+        real_results = repo_root / "results"
+        with tempfile.TemporaryDirectory() as tmp:
+            out_root = Path(tmp)
+            res_copy = out_root / "results"
+            res_copy.mkdir(parents=True, exist_ok=True)
+            for jf in real_results.glob("*.json"):
+                (res_copy / jf.name).write_text(jf.read_text(encoding="utf-8"), encoding="utf-8")
+
+            synthetic_q4 = {
+                "run_id": "qwen4_35b_a3b_vllm_w4a16",
+                "run_config": {
+                    "display_name": "Qwen4-35B-A3B (vLLM W4A16 · L4)",
+                    "family": "Qwen",
+                    "model_id": "JRamirez-UAB/Qwen4-35B-A3B-GPTQ-W4A16-g64-MTP-32-48GB",
+                    "arch_paradigm": "Hybrid GDN+QSA MoE + 20B Disk-Engram",
+                    "total_params_b": 35.0,
+                    "active_params_b": 3.0,
+                    "engine": "vllm",
+                    "precision_label": "W4A16-GPTQ",
+                    "supports_native_audio": False,
+                },
+                "hardware": {"gpu_name": "NVIDIA L4", "vram_total_mib": 23034.0},
+                "cold_start_seconds": 310.0,
+                "vram_ready_mib": 19500.0,
+                "vram_peak_mib": 21200.0,
+                "serving_performance": {
+                    "stages": [
+                        {"stage": "concurrency_c1", "concurrency": 1, "num_ok": 8, "avg_prompt_tokens": 800.0, "avg_output_tokens": 96.0, "output_tok_per_s": 48.0, "req_per_s": 0.50, "ttft_p50_ms": 280.0, "ttft_p95_ms": 310.0, "tpot_p50_ms": 18.0},
+                        {"stage": "concurrency_c16", "concurrency": 16, "num_ok": 16, "avg_prompt_tokens": 800.0, "avg_output_tokens": 96.0, "output_tok_per_s": 215.0, "req_per_s": 2.24, "ttft_p50_ms": 590.0, "ttft_p95_ms": 640.0, "tpot_p50_ms": 62.0},
+                        {"stage": "resolution_384p", "concurrency": 4, "num_ok": 8, "avg_prompt_tokens": 300.0, "avg_output_tokens": 96.0, "ttft_p50_ms": 290.0},
+                        {"stage": "resolution_768p", "concurrency": 4, "num_ok": 8, "avg_prompt_tokens": 800.0, "avg_output_tokens": 96.0, "ttft_p50_ms": 840.0},
+                        {"stage": "resolution_1280p", "concurrency": 4, "num_ok": 8, "avg_prompt_tokens": 1800.0, "avg_output_tokens": 96.0, "ttft_p50_ms": 1920.0},
+                        {"stage": "prefix_cache_cold_turn1", "concurrency": 1, "num_ok": 3, "avg_prompt_tokens": 1100.0, "avg_output_tokens": 96.0, "ttft_p50_ms": 480.0},
+                        {"stage": "prefix_cache_warm_turns2_4", "concurrency": 1, "num_ok": 9, "avg_prompt_tokens": 1200.0, "avg_output_tokens": 96.0, "ttft_p50_ms": 110.0},
+                    ]
+                },
+                "capability_evaluation": {
+                    "native_audio_supported": False,
+                    "macro_avg_5dim_vision_video_gui": 76.8,
+                    "macro_avg_6dim_full_omni": 64.0,
+                    "dimensions": {
+                        "mmmu_stem": {"n": 24, "score_pct": 64.0, "ci95_low": 44.0, "ci95_high": 84.0},
+                        "math_vista": {"n": 25, "score_pct": 80.0, "ci95_low": 64.0, "ci95_high": 92.0},
+                        "ocr_chart": {"n": 25, "score_pct": 92.0, "ci95_low": 80.0, "ci95_high": 100.0},
+                        "gui_grounding": {"n": 25, "score_pct": 92.0, "ci95_low": 80.0, "ci95_high": 100.0, "text_acc_pct": 91.7, "icon_acc_pct": 92.3, "mean_center_l2_error": 0.032, "avg_completion_tokens": 42.0},
+                        "video_understanding": {"n": 25, "score_pct": 56.0, "ci95_low": 36.0, "ci95_high": 76.0},
+                        "audio_multimodal": {"n": 25, "score_pct": 0.0, "ci95_low": 0.0, "ci95_high": 0.0},
+                        "audio_asr_cascade": {"n": 25, "score_pct": 76.0, "ci95_low": 60.0, "ci95_high": 92.0},
+                    },
+                },
+            }
+            (res_copy / "qwen4_35b_a3b_vllm_w4a16.json").write_text(json.dumps(synthetic_q4), encoding="utf-8")
+
+            rpt = generate_scientific_report(res_copy, out_root)
+            rpt_txt = rpt.read_text(encoding="utf-8")
+            self.assertIn("Qwen4-35B-A3B", rpt_txt)
+            self.assertIn('q4bundle["149题评测包"]', rpt_txt)
+            self.assertIn('q4["Qwen4 L4节点"]', rpt_txt)
+            self.assertIn("149 题评测包修订版", rpt_txt)
+            self.assertIn("25 个同名媒体文件内容不同", rpt_txt)
+            self.assertIn("† Different capability bundle revision", (out_root / "assets" / "pareto_frontier.svg").read_text(encoding="utf-8"))
+            chk = subprocess.run(
+                ["python3", "/Users/xiaoxia/.gemini/config/scripts/check_mermaid.py", str(rpt)],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(chk.returncode, 0, msg=f"Mermaid check failed:\n{chk.stdout}\n{chk.stderr}")
 
 
 if __name__ == "__main__":

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import asyncio
 import concurrent.futures
+import hashlib
 import json
 import os
 import signal
@@ -95,8 +96,9 @@ def build_server_cmd(run_cfg: dict[str, Any], gpu_info: dict[str, Any], port: in
     is_turing_or_older = ccap > 0.0 and ccap < 8.0
 
     if engine == "vllm":
+        vllm_bin = str(run_cfg.get("vllm_bin", "vllm"))
         cmd = [
-            "vllm",
+            vllm_bin,
             "serve",
             model_id,
             "--host",
@@ -117,10 +119,11 @@ def build_server_cmd(run_cfg: dict[str, Any], gpu_info: dict[str, Any], port: in
         if kv_dtype and kv_dtype != "auto" and not is_turing_or_older:
             cmd.extend(["--kv-cache-dtype", str(kv_dtype)])
 
-        mm_limits: dict[str, int] = {"image": int(run_cfg.get("max_images_per_prompt", 6))}
-        if run_cfg.get("supports_native_audio"):
-            mm_limits["audio"] = 1
-        cmd.extend(["--limit-mm-per-prompt", json.dumps(mm_limits)])
+        if not run_cfg.get("omit_limit_mm_per_prompt", False):
+            mm_limits: dict[str, int] = {"image": int(run_cfg.get("max_images_per_prompt", 6))}
+            if run_cfg.get("supports_native_audio"):
+                mm_limits["audio"] = 1
+            cmd.extend(["--limit-mm-per-prompt", json.dumps(mm_limits)])
         cmd.extend([arg for arg in run_cfg.get("extra_server_args", []) if arg != "--trust-remote-code"])
         return cmd
 
@@ -194,6 +197,11 @@ def execute_single_benchmark_run(
     items_jsonl = out_dir / f"{run_id}_items.jsonl"
     log_path = out_dir / f"{run_id}_server.log"
 
+    manifest_path = Path(bundle_dir) / "manifest.json"
+    expected_manifest = run_cfg.get("bundle_manifest_sha256")
+    if expected_manifest and hashlib.sha256(manifest_path.read_bytes()).hexdigest() != expected_manifest:
+        raise ValueError(f"{manifest_path} does not match the frozen benchmark manifest")
+
     cleanup_gpu_processes()
     gpu_info = detect_gpu_info()
     idle_mem = query_gpu_memory_mib()
@@ -203,11 +211,19 @@ def execute_single_benchmark_run(
     print(f"[runner] CMD: {' '.join(cmd)}", flush=True)
 
     log_f = open(log_path, "w", encoding="utf-8")
+    proc_env = os.environ.copy()
+    for ek, ev in (run_cfg.get("server_env") or {}).items():
+        proc_env[str(ek)] = str(ev)
+    server_cwd = run_cfg.get("server_cwd")
+    if server_cwd:
+        Path(server_cwd).mkdir(parents=True, exist_ok=True)
     proc = subprocess.Popen(
         cmd,
         stdout=log_f,
         stderr=subprocess.STDOUT,
         preexec_fn=os.setsid,
+        env=proc_env,
+        cwd=server_cwd,
     )
 
     try:
@@ -237,11 +253,16 @@ def execute_single_benchmark_run(
                 extra_body=extra_body,
             )
         )
+        stages = perf_data.get("stages", [])
+        if stages and all(int(s.get("num_ok", 0)) == 0 for s in stages):
+            tail = "\n".join(log_path.read_text(encoding="utf-8", errors="ignore").splitlines()[-50:])
+            raise RuntimeError(
+                f"Track A had 0 successful requests (server crashed during inference).\n--- server.log tail ---\n{tail}"
+            )
 
         # Track B: 6-Dimension Capability Evaluation
         cap_data: dict[str, Any] | None = None
         if not run_cfg.get("skip_capability_eval", False):
-            manifest_path = Path(bundle_dir) / "manifest.json"
             bundle = json.loads(manifest_path.read_text(encoding="utf-8"))
             wt_path = Path(bundle_dir) / "whisper_transcripts.json"
             whisper_map = (
@@ -266,6 +287,7 @@ def execute_single_benchmark_run(
                     extra_body=extra_body,
                     whisper_transcripts=whisper_map,
                     supports_native_audio=run_cfg.get("supports_native_audio"),
+                    request_timeout_s=int(run_cfg.get("eval_request_timeout_s", 420)),
                 )
             )
             print(

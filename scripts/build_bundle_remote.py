@@ -1,7 +1,7 @@
 """Remote script executed on `probe1` to:
 1. Inspect vLLM `--limit-mm-per-prompt` syntax in vllm 0.34.0
-2. Build the frozen 180-item 6-dimension multimodal bundle (`/content/eval_bundle`)
-3. Transcribe the 30 audio clips once with `openai/whisper-tiny` for deterministic ASR-cascade ablation
+2. Build the frozen 150-item 6-dimension multimodal bundle (`/content/eval_bundle`)
+3. Transcribe the 25 audio clips once with `openai/whisper-tiny` for deterministic ASR-cascade ablation
 4. Compress `/content/eval_bundle.tar.gz` for byte-identical distribution to all Colab GPU nodes
 """
 
@@ -29,6 +29,9 @@ from mm_colab_bench.datasets import build_unified_eval_bundle
 
 t0 = time.time()
 bundle = build_unified_eval_bundle("/content/eval_bundle", items_per_dim=25, seed=42)
+counts = bundle["counts_by_dimension"]
+if bundle["seed"] != 42 or bundle["total_items"] != 150 or len(counts) != 6 or set(counts.values()) != {25}:
+    raise ValueError(f"Expected the 150-item seed-42 bundle with 25 items per dimension, found {counts}")
 print(f"[bundle] Built in {time.time() - t0:.1f}s: {bundle['counts_by_dimension']}", flush=True)
 
 # 3. Generate deterministic Whisper ASR transcripts for the audio items (for Native Omni vs ASR+VLM ablation)

@@ -13,6 +13,10 @@ from pathlib import Path
 if "/content/src" not in sys.path:
     sys.path.insert(0, "/content/src")
 
+import importlib
+
+importlib.invalidate_caches()
+
 # Evict cached modules in persistent IPython kernel so updated src/ always takes effect
 for mod_key in [k for k in list(sys.modules) if k == "mm_colab_bench" or k.startswith("mm_colab_bench.")]:
     del sys.modules[mod_key]
@@ -38,6 +42,8 @@ def main() -> None:
         cleanup_gpu_processes()
         rec = execute_single_benchmark_run(fallback)
 
+    if os.environ.get("BENCH_NO_INLINE_ARTIFACTS") == "1":
+        return
     payload = json.dumps(rec, ensure_ascii=False, separators=(",", ":"))
     print(f"===BEGIN_RESULT_JSON:{run_id}===", flush=True)
     print(payload, flush=True)

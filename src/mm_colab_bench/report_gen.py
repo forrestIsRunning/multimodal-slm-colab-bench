@@ -11,6 +11,8 @@ Generates:
 from __future__ import annotations
 
 import json
+import math
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -28,6 +30,18 @@ PALETTE = [
     "#0d9488",  # Teal
     "#65a30d",  # Lime
     "#475569",  # Slate
+    "#9f1239",  # Rose
+    "#854d0e",  # Ochre
+    "#1e40af",  # Navy
+    "#047857",  # Forest
+    "#a21caf",  # Fuchsia
+    "#a16207",  # Gold
+    "#9a3412",  # Rust
+    "#6d28d9",  # Purple
+    "#0369a1",  # Sky
+    "#3f6212",  # Olive
+    "#be123c",  # Raspberry
+    "#115e59",  # Deep Teal
 ]
 
 
@@ -39,6 +53,34 @@ def _esc(text: str) -> str:
         .replace(">", "&gt;")
         .replace('"', "&quot;")
     )
+
+
+CORE_DIMENSIONS = (
+    "mmmu_stem", "math_vista", "ocr_chart", "gui_grounding", "video_understanding", "audio_multimodal",
+)
+
+
+def _text_width(text: str, font_size: float) -> int:
+    """Reserve horizontal room for system-ui labels across SVG renderers."""
+    return math.ceil(sum(0.7 if char.isascii() else 1.0 for char in text) * font_size)
+
+
+def _run_label(rec: dict[str, Any]) -> str:
+    return rec.get("run_config", {}).get("display_name") or rec["run_id"]
+
+
+def _legend_width(labels: list[str]) -> int:
+    return 30 + max((_text_width(label, 10.5) for label in labels), default=0)
+
+
+def _render_legend(entries: list[tuple[str, str]], left: int, col_width: int) -> list[str]:
+    lines = []
+    for i, (label, color) in enumerate(entries):
+        x = left + (i % 3) * col_width
+        y = 52 + (i // 3) * 20
+        lines.append(f'<rect x="{x}" y="{y-9}" width="12" height="11" rx="2" fill="{color}"/>')
+        lines.append(f'<text x="{x+18}" y="{y}" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">{_esc(label)}</text>')
+    return lines
 
 
 def _is_valid_stage(st: dict[str, Any]) -> bool:
@@ -63,18 +105,22 @@ def _get_stage(rec: dict[str, Any], prefix: str) -> dict[str, Any]:
     return {}
 
 
+def _format_metric(stage: dict[str, Any], field: str, spec: str = ".1f") -> str:
+    value = stage.get(field)
+    return format(value, spec) if value is not None else "—"
+
+
 def _has_native_audio(rec: dict[str, Any]) -> bool:
     cfg = rec.get("run_config", {})
-    if "supports_native_audio" in cfg:
-        return bool(cfg["supports_native_audio"])
-    return bool((rec.get("capability_evaluation") or {}).get("native_audio_supported"))
+    declared = cfg.get("supports_native_audio")
+    reported = (rec.get("capability_evaluation") or {}).get("native_audio_supported", declared)
+    return bool(declared is not False and reported)
 
 
 def _effective_omni6_score(rec: dict[str, Any]) -> float:
     cap = rec.get("capability_evaluation") or {}
     dims = cap.get("dimensions") or {}
-    core5 = ["mmmu_stem", "math_vista", "ocr_chart", "gui_grounding", "video_understanding"]
-    vals = [float(dims.get(d, {}).get("score_pct", 0.0)) for d in core5 if d in dims]
+    vals = [float(dims.get(d, {}).get("score_pct", 0.0)) for d in CORE_DIMENSIONS[:-1] if d in dims]
     aud_val = float(dims.get("audio_multimodal", {}).get("score_pct", 0.0)) if _has_native_audio(rec) else 0.0
     vals.append(aud_val)
     return round(sum(vals) / max(len(vals), 1), 2)
@@ -92,43 +138,46 @@ def _peak_throughput(rec: dict[str, Any]) -> tuple[float, int]:
     return float(best.get("output_tok_per_s", 0.0)), int(best.get("concurrency", 1))
 
 
-def _boxes_overlap(a: tuple[float, float, float, float], b: tuple[float, float, float, float], pad: float = 2.5) -> bool:
-    return not (a[2] + pad < b[0] or b[2] + pad < a[0] or a[3] + pad < b[1] or b[3] + pad < a[1])
+def _uses_qwen4_bundle_revision(rec: dict[str, Any]) -> bool:
+    mmmu = (rec.get("capability_evaluation") or {}).get("dimensions", {}).get("mmmu_stem", {})
+    return rec["run_id"] == "qwen4_35b_a3b_vllm_w4a16" and mmmu.get("n") == 24
 
 
 def render_pareto_svg(records: list[dict[str, Any]], out_path: Path) -> None:
     """Render SVG scatter plot of Peak Output Throughput (tok/s) vs 5-Dim Vision+Video+GUI Score (%)."""
-    width, height = 980, 580
-    pad_l, pad_r, pad_t, pad_b = 85, 50, 70, 75
-    pw = width - pad_l - pad_r
-    ph = height - pad_t - pad_b
-
     pts = []
     for i, rec in enumerate(records):
         cap = rec.get("capability_evaluation")
         if not cap:
             continue
-        tput, best_c = _peak_throughput(rec)
+        tput, _ = _peak_throughput(rec)
+        if tput <= 0:
+            continue
         score5 = float(cap.get("macro_avg_5dim_vision_video_gui", 0.0))
-        score6 = _effective_omni6_score(rec)
-        cfg = rec.get("run_config", {})
-        hw = rec.get("hardware", {}).get("gpu_name", "GPU").replace("NVIDIA ", "").replace("Tesla ", "")
-        label = cfg.get("display_name") or rec["run_id"]
+        different_bundle = _uses_qwen4_bundle_revision(rec)
+        bundle_marker = " †" if different_bundle else ""
         pts.append(
             {
-                "label": label,
+                "label": f"{_run_label(rec)} ({tput:.0f} tok/s, {score5:.1f}%){bundle_marker}",
                 "tput": tput,
-                "best_c": best_c,
                 "score5": score5,
-                "score6": score6,
-                "hw": hw,
                 "color": PALETTE[i % len(PALETTE)],
                 "omni": _has_native_audio(rec),
+                "different_bundle": different_bundle,
             }
         )
 
+    has_different_bundle = any(p["different_bundle"] for p in pts)
+    pad_l, pad_t, pad_b = 85, 86 if has_different_bundle else 70, 75
+    label_gap = 22
+    pw = 720
+    label_x = pad_l + pw + 36
+    width = max(980, label_x + max((_text_width(p["label"], 11) for p in pts), default=0) + 24)
+    height = max(620, pad_t + pad_b + len(pts) * label_gap + 12)
+    ph = height - pad_t - pad_b
+
     max_x = max([p["tput"] for p in pts] + [100.0]) * 1.15
-    min_y = max(0.0, min([p["score5"] for p in pts] + [30.0]) - 10.0)
+    min_y = max(0.0, min((p["score5"] for p in pts), default=30.0) - 10.0)
     max_y = min(100.0, max([p["score5"] for p in pts] + [75.0]) + 10.0)
 
     def sx(v: float) -> float:
@@ -137,12 +186,15 @@ def render_pareto_svg(records: list[dict[str, Any]], out_path: Path) -> None:
     def sy(v: float) -> float:
         return pad_t + ph - ((v - min_y) / max(max_y - min_y, 1e-6)) * ph
 
-    # Compute non-dominated Pareto frontier sorted by throughput
+    # Scan right to left. A point is dominated if at least as fast a run scores higher.
     pareto = []
-    for p in sorted(pts, key=lambda x: (x["tput"], x["score5"])):
-        while pareto and pareto[-1]["score5"] < p["score5"]:
-            pareto.pop()
-        pareto.append(p)
+    best_score = -1.0
+    comparable = [p for p in pts if not p["different_bundle"]]
+    for p in sorted(comparable, key=lambda x: (-x["tput"], -x["score5"])):
+        if p["score5"] > best_score:
+            pareto.append(p)
+            best_score = p["score5"]
+    pareto.reverse()
 
     lines = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}">',
@@ -150,6 +202,11 @@ def render_pareto_svg(records: list[dict[str, Any]], out_path: Path) -> None:
         f'<text x="{width/2}" y="32" text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" font-weight="700" fill="#0f172a">Pareto Frontier: Peak Serving Throughput (tok/s) vs. Multimodal Capability (%)</text>',
         f'<text x="{width/2}" y="52" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#64748b">5-Dim Core Avg (MMMU + MathVista + OCRBench + ScreenSpot GUI + VideoQA) | Outer Ring = Native Audio Omni</text>',
     ]
+
+    if has_different_bundle:
+        lines.append(
+            f'<text x="{width/2}" y="67" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#64748b">† Different capability bundle revision. Dashed frontier uses the original bundle.</text>'
+        )
 
     for gx in range(6):
         xv = (max_x / 5.0) * gx
@@ -175,76 +232,20 @@ def render_pareto_svg(records: list[dict[str, Any]], out_path: Path) -> None:
         px0, py0 = sx(pareto[0]["tput"]), sy(pareto[0]["score5"])
         lines.append(f'<circle cx="{px0:.1f}" cy="{py0:.1f}" r="13" fill="none" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="3,3" opacity="0.6"/>')
 
-    # Pre-register point marker bounding boxes so labels never cover data dots
-    point_boxes: list[tuple[float, float, float, float]] = []
-    for p in pts:
+    # Reserve one row per label and preserve point order at the right edge.
+    # The lower and upper bounds leave room for the other labels in a tight cluster.
+    ordered_pts = sorted(pts, key=lambda p: (sy(p["score5"]), -p["tput"]))
+    labels = []
+    prev_y = pad_t - label_gap + 10
+    for i, p in enumerate(ordered_pts):
         cx, cy = sx(p["tput"]), sy(p["score5"])
-        r_pad = 13.5 if p["omni"] else 9.5
-        point_boxes.append((cx - r_pad, cy - r_pad, cx + r_pad, cy + r_pad))
-
-    placed_boxes: list[tuple[float, float, float, float]] = []
-    dy_candidates = [-14, 18, 5, -26, 30, -38, 42, -50, 54, -62, 66, -74, 78, -86, 90, -98, 102]
-    dx_magnitudes = [12, 22, 36]
-
-    # Place labels from highest-score/rightmost cluster outward for clean leader routing
-    ordered_pts = sorted(enumerate(pts), key=lambda item: (-item[1]["tput"], -item[1]["score5"]))
-    placements: dict[int, tuple[float, float, str, str, tuple[float, float, float, float]]] = {}
-
-    for idx, p in ordered_pts:
-        cx, cy = sx(p["tput"]), sy(p["score5"])
-        txt = f'{p["label"]} ({p["tput"]:.0f} tok/s, {p["score5"]:.1f}%)'
-        est_w = len(txt) * 6.05 + 6.0
-        est_h = 14.5
-
-        prefer_end = cx > pad_l + pw * 0.54
-        anchors = ["end", "start"] if prefer_end else ["start", "end"]
-
-        best_choice: tuple[float, float, float, str, tuple[float, float, float, float]] | None = None
-        for anchor in anchors:
-            for dx_mag in dx_magnitudes:
-                dx = -dx_mag if anchor == "end" else dx_mag
-                tx = cx + dx
-                for dy in dy_candidates:
-                    ty = cy + dy
-                    x0 = (tx - est_w) if anchor == "end" else tx
-                    x1 = tx if anchor == "end" else (tx + est_w)
-                    y0 = ty - 11.0
-                    y1 = y0 + est_h
-                    cand_box = (x0, y0, x1, y1)
-
-                    # Viewport boundary check
-                    out_x = max(0.0, (pad_l + 6.0) - x0) + max(0.0, x1 - (width - 12.0))
-                    out_y = max(0.0, (pad_t + 4.0) - y0) + max(0.0, y1 - (pad_t + ph - 4.0))
-                    if out_x > 0 or out_y > 0:
-                        penalty = 1e6 + (out_x + out_y) * 1000.0
-                    else:
-                        n_pt_hits = sum(1 for pb in point_boxes if _boxes_overlap(cand_box, pb, pad=2.0))
-                        n_lbl_hits = sum(1 for lb in placed_boxes if _boxes_overlap(cand_box, lb, pad=2.5))
-                        anchor_pen = 0.0 if anchor == anchors[0] else 18.0
-                        penalty = n_lbl_hits * 50000.0 + n_pt_hits * 15000.0 + abs(dy) * 2.2 + dx_mag * 0.9 + anchor_pen
-
-                    if best_choice is None or penalty < best_choice[0]:
-                        best_choice = (penalty, tx, ty, anchor, cand_box)
-                if best_choice is not None and best_choice[0] < 35.0:
-                    break
-            if best_choice is not None and best_choice[0] < 35.0:
-                break
-
-        assert best_choice is not None
-        _, tx, ty, anchor, cbox = best_choice
-        placed_boxes.append(cbox)
-        placements[idx] = (tx, ty, anchor, txt, cbox)
-
-    # Render leader lines first, then markers, then crisp text labels on top
-    for idx, p in enumerate(pts):
-        cx, cy = sx(p["tput"]), sy(p["score5"])
-        tx, ty, anchor, _, _ = placements[idx]
-        lx_end = tx + 3.0 if anchor == "end" else tx - 3.0
-        ly_end = ty - 3.5
-        if abs(ty - cy) >= 15.0 or abs(tx - cx) >= 18.0:
-            lines.append(
-                f'<line x1="{cx:.1f}" y1="{cy:.1f}" x2="{lx_end:.1f}" y2="{ly_end:.1f}" stroke="{p["color"]}" stroke-width="1.15" opacity="0.55"/>'
-            )
+        upper_y = pad_t + ph - 8 - (len(ordered_pts) - i - 1) * label_gap
+        ty = max(prev_y + label_gap, min(cy + 4, upper_y))
+        labels.append((ty, p))
+        prev_y = ty
+        lines.append(
+            f'<path d="M {cx:.1f},{cy:.1f} H {pad_l+pw+8} L {label_x-9},{ty-4:.1f}" fill="none" stroke="{p["color"]}" stroke-width="1.1" opacity="0.5"/>'
+        )
 
     for p in pts:
         cx, cy = sx(p["tput"]), sy(p["score5"])
@@ -252,10 +253,9 @@ def render_pareto_svg(records: list[dict[str, Any]], out_path: Path) -> None:
             lines.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="12" fill="none" stroke="{p["color"]}" stroke-width="2.2"/>')
         lines.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="7.5" fill="{p["color"]}" opacity="0.92"/>')
 
-    for idx, p in enumerate(pts):
-        tx, ty, anchor, txt, _ = placements[idx]
+    for ty, p in labels:
         lines.append(
-            f'<text x="{tx:.1f}" y="{ty:.1f}" text-anchor="{anchor}" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">{_esc(txt)}</text>'
+            f'<text x="{label_x}" y="{ty:.1f}" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">{_esc(p["label"])}</text>'
         )
 
     lines.append("</svg>")
@@ -273,13 +273,19 @@ def render_capability_grouped_svg(records: list[dict[str, Any]], out_path: Path)
         ("video_understanding", "Video Temporal"),
         ("audio_multimodal", "Audio Native"),
     ]
-    cap_recs = [r for r in records if r.get("capability_evaluation")]
-    n_cols_legend = 3
-    n_rows_legend = (max(1, len(cap_recs)) + n_cols_legend - 1) // n_cols_legend
+    cap_recs = [(r, PALETTE[i % len(PALETTE)]) for i, r in enumerate(records) if r.get("capability_evaluation")]
+    legend = [(_run_label(r), color) for r, color in cap_recs]
+    n_rows_legend = (len(legend) + 2) // 3
     pad_t = 68 + n_rows_legend * 20
-    width, height = 980, 445 + n_rows_legend * 20
-    pad_l, pad_r, pad_b = 70, 35, 70
-    pw, ph = width - pad_l - pad_r, height - pad_t - pad_b
+    panel_h, panel_gap = 180, 64
+    height = pad_t + 2 * (panel_h + panel_gap)
+    pad_l, pad_r = 70, 35
+    n_m = max(1, len(cap_recs))
+    col_width = _legend_width([label for label, _ in legend])
+    # Two rows keep percentage labels legible when many runs share a dimension.
+    min_bar_step = _text_width("100", 8) + 2
+    group_w = max(290, col_width, math.ceil(n_m * min_bar_step / 0.90))
+    width = pad_l + pad_r + 3 * group_w
 
     lines = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}">',
@@ -287,38 +293,33 @@ def render_capability_grouped_svg(records: list[dict[str, Any]], out_path: Path)
         f'<text x="{width/2}" y="30" text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" font-weight="700" fill="#0f172a">Unified 6-Dimension Multimodal Capability Benchmark (Accuracy %)</text>',
     ]
 
-    n_m = max(1, len(cap_recs))
-    col_span = (width - pad_l - 20) / n_cols_legend
-    for i, r in enumerate(cap_recs):
-        lbl = r.get("run_config", {}).get("display_name") or r["run_id"]
-        lx = pad_l + (i % n_cols_legend) * col_span
-        ly = 52 + (i // n_cols_legend) * 20
-        lines.append(f'<rect x="{lx:.1f}" y="{ly-9}" width="11" height="11" rx="2" fill="{PALETTE[i % len(PALETTE)]}"/>')
-        lines.append(f'<text x="{lx+16:.1f}" y="{ly}" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">{_esc(lbl)}</text>')
+    lines.extend(_render_legend(legend, pad_l, col_width))
 
-    for gy in range(6):
-        yv = gy * 20
-        yp = pad_t + ph - (yv / 100.0) * ph
-        lines.append(f'<line x1="{pad_l}" y1="{yp:.1f}" x2="{pad_l+pw}" y2="{yp:.1f}" stroke="#e2e8f0" stroke-dasharray="4,4"/>')
-        lines.append(f'<text x="{pad_l-8}" y="{yp+4:.1f}" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" fill="#475569">{yv}%</text>')
-
-    group_w = pw / len(dims)
-    bar_w = min(20.0, (group_w * 0.80) / n_m)
+    bar_w = min(20.0, (group_w * 0.90) / n_m)
+    for row in range(2):
+        panel_top = pad_t + row * (panel_h + panel_gap)
+        baseline = panel_top + panel_h
+        for val in range(0, 101, 20):
+            y = baseline - val * panel_h / 100
+            lines.append(f'<line x1="{pad_l}" y1="{y:.1f}" x2="{width-pad_r}" y2="{y:.1f}" stroke="#e2e8f0" stroke-dasharray="4,4"/>')
+            lines.append(f'<text x="{pad_l-8}" y="{y+4:.1f}" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" fill="#475569">{val}%</text>')
+        lines.append(f'<line x1="{pad_l}" y1="{baseline}" x2="{width-pad_r}" y2="{baseline}" stroke="#334155" stroke-width="1.5"/>')
 
     for di, (dkey, dtitle) in enumerate(dims):
-        gx0 = pad_l + di * group_w + group_w * 0.10
-        for mi, r in enumerate(cap_recs):
+        baseline = pad_t + (di // 3) * (panel_h + panel_gap) + panel_h
+        panel_left = pad_l + (di % 3) * group_w
+        gx0 = panel_left + (group_w - n_m * bar_w) / 2
+        for mi, (r, color) in enumerate(cap_recs):
             dobj = r["capability_evaluation"]["dimensions"].get(dkey, {})
             val = 0.0 if (dkey == "audio_multimodal" and not _has_native_audio(r)) else float(dobj.get("score_pct", 0.0))
-            bh = (val / 100.0) * ph
+            bh = (val / 100.0) * panel_h
             bx = gx0 + mi * bar_w
-            by = pad_t + ph - bh
-            lines.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="{max(bar_w-1.5, 2.0):.1f}" height="{max(bh, 1.5):.1f}" fill="{PALETTE[mi % len(PALETTE)]}" rx="2"/>')
+            by = baseline - max(1.5, bh)
+            lines.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="{max(bar_w-1.5, 2.0):.1f}" height="{max(bh, 1.5):.1f}" fill="{color}" rx="2"><title>{_esc(_run_label(r))}: {val:.1f}%</title></rect>')
             if val > 0:
                 lines.append(f'<text x="{bx+(bar_w-1.5)/2:.1f}" y="{by-4:.1f}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">{val:.0f}</text>')
-        lines.append(f'<text x="{pad_l + (di+0.5)*group_w:.1f}" y="{pad_t+ph+24}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#0f172a">{_esc(dtitle)}</text>')
+        lines.append(f'<text x="{panel_left+group_w/2:.1f}" y="{baseline+24}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#0f172a">{_esc(dtitle)}</text>')
 
-    lines.append(f'<line x1="{pad_l}" y1="{pad_t+ph}" x2="{pad_l+pw}" y2="{pad_t+ph}" stroke="#334155" stroke-width="1.5"/>')
     lines.append("</svg>")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text("\n".join(lines), encoding="utf-8")
@@ -326,12 +327,7 @@ def render_capability_grouped_svg(records: list[dict[str, Any]], out_path: Path)
 
 def render_concurrency_svg(records: list[dict[str, Any]], out_path: Path) -> None:
     """Render concurrency scaling curves (c=1, 4, 8, 16) -> Output Throughput (tok/s)."""
-    n_cols_legend = 3
-    n_rows_legend = (max(1, len(records)) + n_cols_legend - 1) // n_cols_legend
-    pad_t = 68 + n_rows_legend * 20
-    width, height = 960, 435 + n_rows_legend * 20
     pad_l, pad_r, pad_b = 80, 40, 65
-    pw, ph = width - pad_l - pad_r, height - pad_t - pad_b
     concs = [1, 4, 8, 16]
 
     max_y = 100.0
@@ -345,8 +341,14 @@ def render_concurrency_svg(records: list[dict[str, Any]], out_path: Path) -> Non
                 max_y = max(max_y, val * 1.15)
                 pts.append((c, val))
         if pts:
-            lbl = r.get("run_config", {}).get("display_name") or r["run_id"]
-            series.append((lbl, PALETTE[i % len(PALETTE)], pts))
+            series.append((_run_label(r), PALETTE[i % len(PALETTE)], pts))
+
+    legend = [(label, color) for label, color, _ in series]
+    n_rows_legend = (len(legend) + 2) // 3
+    col_width = _legend_width([label for label, _ in legend])
+    pad_t = 68 + n_rows_legend * 20
+    width, height = max(960, pad_l + 3 * col_width + pad_r), 435 + n_rows_legend * 20
+    pw, ph = width - pad_l - pad_r, height - pad_t - pad_b
 
     def sx(c: int) -> float:
         idx = concs.index(c)
@@ -360,12 +362,7 @@ def render_concurrency_svg(records: list[dict[str, Any]], out_path: Path) -> Non
         '<rect width="100%" height="100%" fill="#ffffff" rx="10"/>',
         f'<text x="{width/2}" y="30" text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" font-weight="700" fill="#0f172a">Multimodal Serving Throughput Scaling Across Concurrency (768x768 Image + Text)</text>',
     ]
-    col_span = (width - pad_l - 20) / n_cols_legend
-    for i, (lbl, col, _) in enumerate(series):
-        lx = pad_l + (i % n_cols_legend) * col_span
-        ly = 52 + (i // n_cols_legend) * 20
-        lines.append(f'<line x1="{lx:.1f}" y1="{ly-4}" x2="{lx+16:.1f}" y2="{ly-4}" stroke="{col}" stroke-width="3"/>')
-        lines.append(f'<text x="{lx+21:.1f}" y="{ly}" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">{_esc(lbl)}</text>')
+    lines.extend(_render_legend(legend, pad_l, col_width))
 
     for gy in range(6):
         yv = (max_y / 5.0) * gy
@@ -378,7 +375,7 @@ def render_concurrency_svg(records: list[dict[str, Any]], out_path: Path) -> Non
         lines.append(f'<line x1="{xp:.1f}" y1="{pad_t}" x2="{xp:.1f}" y2="{pad_t+ph}" stroke="#f1f5f9"/>')
         lines.append(f'<text x="{xp:.1f}" y="{pad_t+ph+22}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#334155">c = {c}</text>')
 
-    for lbl, col, pts in series:
+    for _, col, pts in series:
         d = " L ".join(f"{sx(c):.1f},{sy(v):.1f}" for c, v in pts)
         lines.append(f'<path d="M {d}" fill="none" stroke="{col}" stroke-width="2.8"/>')
         for c, v in pts:
@@ -395,68 +392,64 @@ def render_concurrency_svg(records: list[dict[str, Any]], out_path: Path) -> Non
 
 def render_ablation_svg(records: list[dict[str, Any]], out_path: Path) -> None:
     """Render horizontal two-panel ablation chart: Prefix-Cache TTFT Speedup & Resolution TTFT Scaling."""
-    n = max(1, len(records))
     row_h = 34
-    pad_t, pad_b = 76, 44
-    height = pad_t + pad_b + n * row_h
-    width = 1060
+    pad_t, pad_b = 76, 24
+    height = pad_t + pad_b + max(1, len(records)) * row_h
+    labels = [_run_label(r) for r in records]
+    label_x = max(240, 24 + max((_text_width(label, 11) for label in labels), default=0))
+    bar_width = 240
+    cache_x = label_x + 16
 
-    # Generous left label column + separated Panel A / Panel B gutters so no text truncates or overflows
-    lbl_w = 275
-    p1_x, p1_w = lbl_w + 15, 250
-    p2_x, p2_w = p1_x + p1_w + 125, 250
+    def ttft(rec: dict[str, Any], stage: str) -> float:
+        return float(_get_stage(rec, stage).get("ttft_p50_ms", 0.0))
 
-    max_cache_ms = 100.0
-    max_res_ms = 100.0
-    for r in records:
-        cold = float(_get_stage(r, "prefix_cache_cold_turn1").get("ttft_p50_ms", 0.0))
-        warm = float(_get_stage(r, "prefix_cache_warm_turns2_4").get("ttft_p50_ms", 0.0))
-        r1280 = float(_get_stage(r, "resolution_1280p").get("ttft_p50_ms", 0.0))
-        r768 = float(_get_stage(r, "resolution_768p").get("ttft_p50_ms", 0.0))
-        max_cache_ms = max(max_cache_ms, cold * 1.12, warm * 1.12)
-        max_res_ms = max(max_res_ms, r1280 * 1.12, r768 * 1.12)
+    cache = [(ttft(r, "prefix_cache_cold_turn1"), ttft(r, "prefix_cache_warm_turns2_4")) for r in records]
+    resolution = [
+        tuple(ttft(r, f"resolution_{px}p") for px in (384, 768, 1280))
+        for r in records
+    ]
+    cache_scale = max((ms for row in cache for ms in row), default=0.0) or 1.0
+    res_scale = max((ms for row in resolution for ms in row), default=0.0) or 1.0
+    cache_labels = [
+        f"{cold:.0f} / {warm:.0f} ms ({cold / warm:.2f}×)"
+        if cold > 0 and warm > 0 else " / ".join(f"{ms:.0f}" if ms > 0 else "—" for ms in (cold, warm)) + " ms"
+        for cold, warm in cache
+    ]
+    res_labels = [
+        " / ".join(f"{ms:.0f}" if ms > 0 else "—" for ms in row) + " ms"
+        for row in resolution
+    ]
+    cache_text_x = cache_x + bar_width + 10
+    res_x = cache_text_x + max((_text_width(label, 10) for label in cache_labels), default=0) + 28
+    res_text_x = res_x + bar_width + 10
+    width = max(1060, res_text_x + max((_text_width(label, 10) for label in res_labels), default=0) + 24)
 
     lines = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}">',
         '<rect width="100%" height="100%" fill="#ffffff" rx="10"/>',
         f'<text x="{width/2}" y="28" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16.5" font-weight="700" fill="#0f172a">Multimodal Acceleration Ablations: Prefix-Cache Reuse &amp; Visual Resolution Scaling (P50 TTFT ms)</text>',
-        f'<text x="{p1_x + p1_w/2 + 30:.1f}" y="54" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1e293b">Panel A: 1024p Turn-1 Cold (Slate) vs Cached (Emerald)</text>',
-        f'<text x="{p2_x + p2_w/2 + 35:.1f}" y="54" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1e293b">Panel B: 384p (Blue) / 768p (Amber) / 1280p (Red)</text>',
+        f'<text x="{cache_x}" y="54" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1e293b">1024p Cold (Gray) / Cached (Green)</text>',
+        f'<text x="{res_x}" y="54" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1e293b">384p (Blue) / 768p (Amber) / 1280p (Red)</text>',
     ]
 
-    for idx, r in enumerate(records):
-        lbl = r.get("run_config", {}).get("display_name") or r["run_id"]
+    for idx, (label, cache_row, res_row) in enumerate(zip(labels, cache, resolution, strict=True)):
         y0 = pad_t + idx * row_h
         if idx % 2 == 1:
             lines.append(f'<rect x="12" y="{y0}" width="{width-24}" height="{row_h}" fill="#f8fafc" rx="4"/>')
-        lines.append(f'<text x="{lbl_w}" y="{y0 + row_h*0.64:.1f}" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">{_esc(lbl)}</text>')
+        lines.append(f'<text x="{label_x}" y="{y0+21}" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">{_esc(label)}</text>')
 
-        cold = float(_get_stage(r, "prefix_cache_cold_turn1").get("ttft_p50_ms", 0.0))
-        warm = float(_get_stage(r, "prefix_cache_warm_turns2_4").get("ttft_p50_ms", 0.0))
-        cw = (cold / max_cache_ms) * p1_w
-        ww = (warm / max_cache_ms) * p1_w
-        lines.append(f'<rect x="{p1_x}" y="{y0+6}" width="{max(cw, 2.0):.1f}" height="9" fill="#94a3b8" rx="2"/>')
-        lines.append(f'<rect x="{p1_x}" y="{y0+17}" width="{max(ww, 2.0):.1f}" height="9" fill="#059669" rx="2"/>')
-        if cold > 0 and warm > 0:
-            sp = cold / warm
-            lines.append(f'<text x="{p1_x + max(cw, ww) + 6:.1f}" y="{y0+21:.1f}" font-family="system-ui,sans-serif" font-size="10" font-weight="600" fill="#065f46">{sp:.2f}x ({warm:.0f}ms)</text>')
+        for ms, color, y in zip(cache_row, ("#94a3b8", "#059669"), (y0+6, y0+17), strict=True):
+            if ms > 0:
+                lines.append(f'<rect x="{cache_x}" y="{y}" width="{bar_width * ms / cache_scale:.2f}" height="9" fill="{color}" rx="2"/>')
+        lines.append(f'<text x="{cache_text_x}" y="{y0+21}" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">{cache_labels[idx]}</text>')
 
-        r384 = float(_get_stage(r, "resolution_384p").get("ttft_p50_ms", 0.0))
-        r768 = float(_get_stage(r, "resolution_768p").get("ttft_p50_ms", 0.0))
-        r1280 = float(_get_stage(r, "resolution_1280p").get("ttft_p50_ms", 0.0))
-        w384 = (r384 / max_res_ms) * p2_w
-        w768 = (r768 / max_res_ms) * p2_w
-        w1280 = (r1280 / max_res_ms) * p2_w
-        lines.append(f'<rect x="{p2_x}" y="{y0+4}" width="{max(w384, 2.0):.1f}" height="7" fill="#2563eb" rx="1.5"/>')
-        lines.append(f'<rect x="{p2_x}" y="{y0+13}" width="{max(w768, 2.0):.1f}" height="7" fill="#d97706" rx="1.5"/>')
-        if r1280 > 0:
-            lines.append(f'<rect x="{p2_x}" y="{y0+22}" width="{max(w1280, 2.0):.1f}" height="7" fill="#dc2626" rx="1.5"/>')
-            lines.append(f'<text x="{p2_x + max(w384, w768, w1280) + 6:.1f}" y="{y0+21:.1f}" font-family="system-ui,sans-serif" font-size="9.5" fill="#334155">{r384:.0f}/{r768:.0f}/{r1280:.0f}ms</text>')
-        elif r768 > 0:
-            lines.append(f'<text x="{p2_x + max(w384, w768) + 6:.1f}" y="{y0+21:.1f}" font-family="system-ui,sans-serif" font-size="9.5" fill="#b91c1c">{r384:.0f}/{r768:.0f}ms (&gt;8K ctx)</text>')
+        for ms, color, y in zip(res_row, ("#2563eb", "#d97706", "#dc2626"), (y0+4, y0+13, y0+22), strict=True):
+            if ms > 0:
+                lines.append(f'<rect x="{res_x}" y="{y}" width="{bar_width * ms / res_scale:.2f}" height="7" fill="{color}" rx="1.5"/>')
+        lines.append(f'<text x="{res_text_x}" y="{y0+21}" font-family="system-ui,sans-serif" font-size="10" fill="#334155">{res_labels[idx]}</text>')
 
-    lines.append(f'<line x1="{p1_x}" y1="{pad_t}" x2="{p1_x}" y2="{pad_t + n*row_h}" stroke="#475569" stroke-width="1.2"/>')
-    lines.append(f'<line x1="{p2_x}" y1="{pad_t}" x2="{p2_x}" y2="{pad_t + n*row_h}" stroke="#475569" stroke-width="1.2"/>')
+    for x in (cache_x, res_x):
+        lines.append(f'<line x1="{x}" y1="{pad_t}" x2="{x}" y2="{height-pad_b}" stroke="#475569" stroke-width="1.2"/>')
     lines.append("</svg>")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text("\n".join(lines), encoding="utf-8")
@@ -468,17 +461,21 @@ def _build_dynamic_insights(records: list[dict[str, Any]]) -> list[str]:
     cap_recs = [r for r in records if r.get("capability_evaluation")]
     bullets: list[str] = []
 
-    if cap_recs:
-        best5 = max(cap_recs, key=lambda r: float(r["capability_evaluation"].get("macro_avg_5dim_vision_video_gui", 0.0)))
-        best6 = max(cap_recs, key=_effective_omni6_score)
-        b5_name = best5.get("run_config", {}).get("display_name") or best5["run_id"]
-        b6_name = best6.get("run_config", {}).get("display_name") or best6["run_id"]
+    comparable = [r for r in cap_recs if not _uses_qwen4_bundle_revision(r)]
+    if comparable:
+        best5 = max(comparable, key=lambda r: float(r["capability_evaluation"].get("macro_avg_5dim_vision_video_gui", 0.0)))
+        best6 = max(comparable, key=_effective_omni6_score)
         b5_sc = best5["capability_evaluation"]["macro_avg_5dim_vision_video_gui"]
         b6_sc = _effective_omni6_score(best6)
+        b5_names = "、".join(
+            f"`{_run_label(r)}`" for r in comparable
+            if r["capability_evaluation"].get("macro_avg_5dim_vision_video_gui") == b5_sc
+        )
+        b6_names = "、".join(f"`{_run_label(r)}`" for r in comparable if _effective_omni6_score(r) == b6_sc)
         bullets.append(
-            f"1. **全模态统一底座 vs. 专精视觉/Agent 底座的实测分野**：\n"
-            f"   - **五维视觉+视频+GUI 综合榜首为 `{b5_name}`（`{b5_sc:.2f}%`）**，在跨学科图文推理、高密度 OCR 与 GUI 屏幕元素定位上表现最为均衡；\n"
-            f"   - **六维全模态（含原生音频）榜首为 `{b6_name}`（`{b6_sc:.2f}%`）**：原生支持 `input_audio` 波形输入的统一全模态模型（如 `Gemma-4-12B-it` 与 `MiniCPM-o-2.6`）可在单张 `L4 (24GB)` 上端到端识别声学事件、音乐结构与副语言信息，而纯视觉底座即使外挂 `Whisper-tiny` 级联转写也只能恢复语音语义题（VoiceBench），在环境音/音乐推理题（MMAU）上存在固有模态盲区。"
+            f"1. **150 题基准的能力得分**\n"
+            f"   - **五维视觉+视频+GUI 最高分为 `{b5_sc:.2f}%`**，配置为 {b5_names}。\n"
+            f"   - **六维全模态（含原生音频）最高分为 `{b6_sc:.2f}%`**，配置为 {b6_names}。"
         )
 
     kimi_r = by_id.get("kimi_vl_a3b_vllm_fp8")
@@ -490,16 +487,16 @@ def _build_dynamic_insights(records: list[dict[str, Any]]) -> list[str]:
             k_tpot = _get_stage(kimi_r, "concurrency_c1").get("tpot_p50_ms", 0.0)
             k_mv = kimi_r.get("capability_evaluation", {}).get("dimensions", {}).get("math_vista", {}).get("score_pct", 0.0)
             arch_parts.append(
-                f"**稀疏 MoE 架构红利（`Kimi-VL-A3B-16B`，16.4B 总参 / 2.8B 激活）**：单流解码延迟低至 **`{k_tpot:.2f} ms/tok`**（比同卡 8B–12B Dense 模型快 `2.6×–3.8×`），c={k_c} 并发吞吐冲上 **`{k_tput:.1f} tok/s`**，同时以 `{k_mv:.1f}%` 夺得 `MathVista` 视觉数学单项第一；注意其原生高分辨率 `MoonViT` 在 `1280×1280` 无裁剪输入下视觉 Token 突破 `8,192` 上限（且个别超高分辨率截图达 `2,070` 视觉嵌入 Token 触及 vLLM 默认 `2,048` 编码器缓存预算），生产部署建议配置 `--max-model-len 16384` 或约束输入边长 `<=1024p`"
+                f"**稀疏 MoE 架构红利（`Kimi-VL-A3B-16B`，16.4B 总参 / 2.8B 激活）**：单流解码延迟低至 **`{k_tpot:.2f} ms/tok`**（比同卡 8B–12B Dense 模型快 `2.6×–3.8×`），c={k_c} 并发吞吐冲上 **`{k_tput:.1f} tok/s`**，`MathVista` 得分为 `{k_mv:.1f}%`。其原生高分辨率 `MoonViT` 在 `1280×1280` 无裁剪输入下视觉 Token 突破 `8,192` 上限（且个别超高分辨率截图达 `2,070` 视觉嵌入 Token 触及 vLLM 默认 `2,048` 编码器缓存预算），生产部署建议配置 `--max-model-len 16384` 或约束输入边长 `<=1024p`"
             )
         if mcpm_v:
             mv_vid = mcpm_v.get("capability_evaluation", {}).get("dimensions", {}).get("video_understanding", {}).get("score_pct", 0.0)
             mv_gui = mcpm_v.get("capability_evaluation", {}).get("dimensions", {}).get("gui_grounding", {}).get("score_pct", 0.0)
             mv_5d = mcpm_v.get("capability_evaluation", {}).get("macro_avg_5dim_vision_video_gui", 0.0)
             arch_parts.append(
-                f"**高倍率视觉压缩红利（`MiniCPM-V-4.5-8B` 3D-Resampler）**：即使在免费档 `T4 AWQ-INT4` 下，凭借 3D-Resampler 对多帧时序特征的高保真融合，仍在 `TaskMeAnything` 多帧视频理解上取得 **`{mv_vid:.1f}%`** 全场最高分，同时在 `ScreenSpot` GUI 定位上达 **`{mv_gui:.1f}%`**（五维均分 **`{mv_5d:.2f}%`** 居免费 T4 档首位）"
+                f"**高倍率视觉压缩红利（`MiniCPM-V-4.5-8B` 3D-Resampler）**：即使在免费档 `T4 AWQ-INT4` 下，凭借 3D-Resampler 对多帧时序特征的高保真融合，仍在 `TaskMeAnything` 多帧视频理解上取得 **`{mv_vid:.1f}%`**，同时在 `ScreenSpot` GUI 定位上达 **`{mv_gui:.1f}%`**（五维均分 **`{mv_5d:.2f}%`**）"
             )
-        bullets.append("2. **稀疏 MoE 与 3D-Resampler 视觉压缩的架构级红利**：\n   - " + "；\n   - ".join(arch_parts) + "。")
+        bullets.append(f"{len(bullets) + 1}. **稀疏 MoE 与 3D-Resampler 实测**\n   - " + "；\n   - ".join(arch_parts) + "。")
 
     # Engine Duel: SGLang vs vLLM on Qwen3-VL-8B FP8
     vllm_q = by_id.get("qwen3_vl_8b_vllm_fp8")
@@ -512,9 +509,9 @@ def _build_dynamic_insights(records: list[dict[str, Any]]) -> list[str]:
         v_sc = (vllm_q.get("capability_evaluation") or {}).get("macro_avg_5dim_vision_video_gui", 0.0)
         s_sc = (sgl_q.get("capability_evaluation") or {}).get("macro_avg_5dim_vision_video_gui", 0.0)
         bullets.append(
-            f"3. **同卡同权重推理引擎对决（`SGLang` vs. `vLLM` on `Qwen3-VL-8B-FP8` · L4）**：\n"
+            f"{len(bullets) + 1}. **同卡同权重推理引擎对决（`SGLang` vs. `vLLM` on `Qwen3-VL-8B-FP8` · L4）**：\n"
             f"   - 峰值并发输出吞吐：`vLLM` 达到 **`{v_tput:.1f} tok/s` (c={v_c})**，`SGLang` 达到 **`{s_tput:.1f} tok/s` (c={s_c})**；\n"
-            f"   - 多轮看图缓存命中首字延迟（Turns 2–4 Warm P50 TTFT）：`vLLM APC` 为 **`{v_warm:.1f} ms`**，`SGLang RadixAttention` 为 **`{s_warm:.1f} ms`**；两者五维能力均分分别为 `{v_sc:.2f}%` vs `{s_sc:.2f}%`，验证了本地 OpenAI 接口评测下跨引擎数值精度的一致性（注：SGLang 对不支持的 `input_audio` 模态静默忽略而不返回 HTTP 400，生产多模态网关需前置校验模态能力声明）。"
+            f"   - 多轮看图热轮首字延迟（Turns 2–4 Warm P50 TTFT）：`vLLM APC` 为 **`{v_warm:.1f} ms`**，`SGLang RadixAttention` 为 **`{s_warm:.1f} ms`**。两组五维能力均分分别为 `{v_sc:.2f}%` 和 `{s_sc:.2f}%`。该 SGLang 配置接收了音频请求，原生音频分仍按模型声明计为不可用。"
         )
 
     # Precision & Cross-Hardware Ablation (BF16 vs FP8 on L4, FP8 L4 vs AWQ-INT4 T4)
@@ -538,7 +535,7 @@ def _build_dynamic_insights(records: list[dict[str, Any]]) -> list[str]:
             parts.append(
                 f"跨档位对比免费档 `T4 AWQ-INT4 (float16)`（峰值 `{t_tput:.1f} tok/s`，五维 `{t_sc:.2f}%`），`L4 FP8` 提供 **`{l4_gain:.2f}×` 吞吐加速**，而 `T4 AWQ-INT4` 仍保留了可观的离线跑分可用性（精度差 `{v_sc - t_sc:+.2f}` 个百分点）"
             )
-        bullets.append("4. **量化精度与 Colab 跨档位硬件消融（`BF16` vs `L4 FP8` vs `T4 AWQ-INT4`）**：\n   - " + "；\n   - ".join(parts) + "。")
+        bullets.append(f"{len(bullets) + 1}. **量化精度与 Colab 跨档位硬件消融（`BF16` vs `L4 FP8` vs `T4 AWQ-INT4`）**：\n   - " + "；\n   - ".join(parts) + "。")
 
     # Prefix Cache & Resolution Budget Lever
     speedups = []
@@ -553,25 +550,62 @@ def _build_dynamic_insights(records: list[dict[str, Any]]) -> list[str]:
         if r1280 > 0 and r768 > 0:
             res_drops.append((1.0 - r768 / r1280) * 100.0)
     if speedups or res_drops:
-        max_sp, sp_lbl = max(speedups, key=lambda x: x[0]) if speedups else (1.0, "")
-        avg_drop = sum(res_drops) / max(len(res_drops), 1) if res_drops else 0.0
-        bullets.append(
-            f"5. **多模态两大头号加速杠杆（视觉分辨率预算 & 多轮前缀缓存）**：\n"
-            f"   - 将单图分辨率从 `1280×1280` 收敛至 `768×768` 等效像素预算，全模型平均首字延迟 `TTFT` 直接下降 **`{avg_drop:.1f}%`**；\n"
-            f"   - 在 `1024×1024` 多轮连续追问/Agent 屏幕交互场景下，前缀缓存复用最高实现 **`{max_sp:.2f}×` 首字延迟加速**（`{sp_lbl}`），彻底省去重复的 ViT 视觉编码与长视觉 Token Prefill。"
-        )
+        parts = [f"{len(bullets) + 1}. **视觉分辨率与多轮前缀缓存**"]
+        if res_drops:
+            avg_drop = sum(res_drops) / len(res_drops)
+            parts.append(
+                f"   - 分辨率由 `1280×1280` 降至 `768×768` 时，"
+                f"{len(res_drops)} 组具备完整对照的配置平均首字延迟变化为 **`{-avg_drop:+.1f}%`**。"
+            )
+        if speedups:
+            max_sp, sp_lbl = max(speedups, key=lambda x: x[0])
+            parts.append(f"   - 在 `1024×1024` 多轮评测中，首轮与第 2–4 轮首字延迟的最大比值为 **`{max_sp:.2f}×`**（`{sp_lbl}`）。")
+        bullets.append("\n".join(parts))
 
     # Sparse MoE & GUI Grounding Icon vs Text insight
     gui_recs = [
         (r.get("run_config", {}).get("display_name") or r["run_id"], r["capability_evaluation"]["dimensions"]["gui_grounding"])
-        for r in cap_recs
+        for r in comparable
         if "gui_grounding" in r["capability_evaluation"]["dimensions"]
     ]
     if gui_recs:
         best_gui_lbl, best_gui = max(gui_recs, key=lambda x: float(x[1].get("score_pct", 0.0)))
         bullets.append(
-            f"6. **GUI 屏幕元素定位（Agent 必测项）结构性特征**：\n"
-            f"   - 最佳 GUI 定位模型为 **`{best_gui_lbl}`（总命中率 `{best_gui.get('score_pct', 0):.1f}%`，Text 控件 `{best_gui.get('text_acc_pct', 0):.1f}%` vs Icon 图标 `{best_gui.get('icon_acc_pct', 0):.1f}%`，归一化中心 L2 误差 `{best_gui.get('mean_center_l2_error', 0):.4f}`）**；`Qwen3-VL` / `Qwen3.5` / `Kimi-VL` 在图标与文本控件上均达到 `>91%` 落框率，而未针对 GUI Grounding 专项强化训练的模型在无文字纯图标（Icon）上准确率明显低于文本按钮（Text）。"
+            f"{len(bullets) + 1}. **GUI 屏幕元素定位**\n"
+            f"   - 最佳 GUI 定位模型为 **`{best_gui_lbl}`（总命中率 `{best_gui.get('score_pct', 0):.1f}%`，Text 控件 `{best_gui.get('text_acc_pct', 0):.1f}%` vs Icon 图标 `{best_gui.get('icon_acc_pct', 0):.1f}%`，归一化中心 L2 误差 `{best_gui.get('mean_center_l2_error', 0):.4f}`）**。"
+        )
+
+    # Qwen4-35B-A3B Frontier MoE (35B Total / 3B Active + 20B Engram Offload) analysis
+    qwen4_recs = [r for r in cap_recs if "qwen4" in r["run_id"]]
+    if qwen4_recs:
+        q4_parts = []
+        for qr in qwen4_recs:
+            q_lbl = qr.get("run_config", {}).get("display_name") or qr["run_id"]
+            q_tput, q_c = _peak_throughput(qr)
+            q_c1 = _get_stage(qr, "concurrency_c1")
+            q_ttft = float(q_c1.get("ttft_p50_ms", 0.0))
+            q_tpot = float(q_c1.get("tpot_p50_ms", 0.0))
+            q_5d = float(qr["capability_evaluation"].get("macro_avg_5dim_vision_video_gui", 0.0))
+            q_vram = float(qr.get("vram_peak_mib", 0.0))
+            q_dims = qr["capability_evaluation"].get("dimensions", {})
+            q_mmmu_d = q_dims.get("mmmu_stem", {})
+            q_mmmu = float(q_mmmu_d.get("score_pct", 0.0))
+            q_mmmu_ok = int(q_mmmu_d.get("ok", 0))
+            q_mmmu_n = int(q_mmmu_d.get("n", 0))
+            q_mv = float(q_dims.get("math_vista", {}).get("score_pct", 0.0))
+            q_ocr = float(q_dims.get("ocr_chart", {}).get("score_pct", 0.0))
+            q_gui = float(q_dims.get("gui_grounding", {}).get("score_pct", 0.0))
+            q_vid = float(q_dims.get("video_understanding", {}).get("score_pct", 0.0))
+            sla_note = f"。MMMU 有效返回 {q_mmmu_ok}/{q_mmmu_n} 题" if "ok" in q_mmmu_d else ""
+            q4_parts.append(
+                f"**`{q_lbl}`**：结束时显存为 **`{q_vram:.0f} MiB`**，"
+                f"单流首字延迟 `{q_ttft:.1f} ms`、单流 TPOT `{q_tpot:.2f} ms/tok`、并发峰值吞吐 **`{q_tput:.1f} tok/s` (c={q_c})**，"
+                f"五维视觉+视频+GUI 均分达 **`{q_5d:.2f}%`**（MMMU `{q_mmmu:.1f}%` / MathVista `{q_mv:.1f}%` / OCRBench `{q_ocr:.1f}%` / GUI 定位 `{q_gui:.1f}%` / 视频理解 `{q_vid:.1f}%`）{sla_note}"
+            )
+        n_b = len(bullets) + 1
+        bullets.append(
+            f"{n_b}. **`Qwen4-35B-A3B` 的双轨实测**\n"
+            "   - " + "。\n   - ".join(q4_parts) + "。"
         )
 
     if not bullets:
@@ -594,10 +628,10 @@ def generate_scientific_report(
     if not records:
         raise ValueError(f"No benchmark JSON records found in {results_dir}")
 
-    # Stable ordering: L4 runs first, then T4 runs, sorted by 5-dim score descending
+    # Group runs by GPU and order each group by measured accuracy, then throughput.
     records.sort(
         key=lambda r: (
-            0 if "L4" in r.get("hardware", {}).get("gpu_name", "") else 1,
+            r.get("hardware", {}).get("gpu_name", ""),
             -float((r.get("capability_evaluation") or {}).get("macro_avg_5dim_vision_video_gui", 0.0)),
             -_peak_throughput(r)[0],
         )
@@ -609,57 +643,96 @@ def generate_scientific_report(
     render_concurrency_svg(records, assets_dir / "concurrency_scaling.svg")
     render_ablation_svg(records, assets_dir / "ablation_speedup.svg")
 
-    n_l4 = sum(1 for r in records if "L4" in r.get("hardware", {}).get("gpu_name", ""))
-    n_t4 = len(records) - n_l4
+    gpu_counts = Counter(r.get("hardware", {}).get("gpu_name", "GPU 未记录") for r in records)
+    gpu_summary = "、".join(f"{count} 组 `{gpu}`" for gpu, count in sorted(gpu_counts.items()))
+    engines = {"vllm": "vLLM", "sglang": "SGLang"}
+    engine_names = sorted({
+        engines.get(engine, engine)
+        for r in records
+        if (engine := r.get("run_config", {}).get("engine"))
+    })
+    engine_summary = " / ".join(engine_names)
     cap_records = [r for r in records if r.get("capability_evaluation")]
     n_items = 150
-    if cap_records:
-        dims0 = cap_records[0]["capability_evaluation"].get("dimensions", {})
-        core_sum = sum(
-            int(dims0.get(k, {}).get("n", 0))
-            for k in ("mmmu_stem", "math_vista", "ocr_chart", "gui_grounding", "video_understanding", "audio_multimodal")
-        )
-        if core_sum > 0:
-            n_items = core_sum
+    tier_counts = Counter()
+    for r in records:
+        params = r.get("run_config", {}).get("total_params_b")
+        if params is None:
+            continue
+        params = float(params)
+        if params < 7:
+            tier_counts["<7B"] += 1
+        elif params <= 21:
+            tier_counts["7B–21B"] += 1
+        elif 24 <= params <= 35:
+            tier_counts["24B–35B"] += 1
+        else:
+            tier_counts["其他参数规模"] += 1
+    reported_tiers = [tier for tier in ("<7B", "7B–21B", "24B–35B", "其他参数规模") if tier_counts[tier]]
+    scope = " / ".join(reported_tiers)
+    tier_summary = "、".join(f"`{tier}` {tier_counts[tier]} 组" for tier in reported_tiers)
+
+    mermaid_block = [
+        "```mermaid",
+        "flowchart TD",
+        '    orch["本地并发编排器"] --> bundle["六维冻结评测集"]',
+    ]
+    for i, gpu in enumerate(sorted(gpu_counts)):
+        mermaid_label = gpu.replace('"', "'")
+        mermaid_block.extend([f'    bundle --> gpu{i}["{mermaid_label}"]', f'    gpu{i} --> eval["双轨压测与评测"]'])
+    if any(_uses_qwen4_bundle_revision(r) for r in records):
+        mermaid_block.extend([
+            '    orch --> q4bundle["149题评测包"]',
+            '    q4bundle --> q4["Qwen4 L4节点"]',
+            '    q4 --> eval',
+        ])
+    mermaid_block.extend(['    eval --> out["帕累托科学报表"]', "```"])
+
+    coverage_notes = []
+    for r in cap_records:
+        dims = r["capability_evaluation"]["dimensions"]
+        counts = [dims.get(dim, {}).get("n") for dim in CORE_DIMENSIONS]
+        if _uses_qwen4_bundle_revision(r):
+            coverage_notes.append(
+                f"- **{_run_label(r)}** 使用 149 题评测包修订版（MMMU 24 题）。"
+                "与原始 150 题归档相比，共有 20 条同 ID 的 MMMU 清单记录和 25 个同名媒体文件内容不同。"
+                "图表保留该组实测结果，能力分数仅供描述性比较，逐题配对比较限于同一归档。"
+            )
+        elif all(count is not None for count in counts) and sum(counts) != n_items:
+            coverage_notes.append(f"- **{_run_label(r)}** 共纳入 {sum(counts)} 题（MMMU {counts[0]} 题）。")
+        if r["run_id"] == "gemma4_e4b_vllm_w4a16_t4" and not _has_native_audio(r):
+            coverage_notes.append(
+                f"- **{_run_label(r)}** 为 T4 兼容性实验。"
+                "原生音频编码器遇到 BF16/FP16 类型不匹配，随后 ASR 级联请求也未成功。"
+                "该行保留已测服务性能与视觉得分。"
+            )
 
     report_lines: list[str] = [
-        "# 7B–21B 开源多模态模型 Colab 并发部署、推理加速与六维全模态跑分科学报告",
+        f"# Colab 多规模多模态模型双轨基准（{scope}）" if scope else "# Colab 多模态模型双轨基准",
         "",
-        f"> **实验性质声明**：本报告共涵盖 **{len(records)} 组真实端到端模型部署与评测实验**（{n_l4} 组 `NVIDIA L4 24GB Ada` + {n_t4} 组 `NVIDIA T4 16GB Turing`）。所有延迟（TTFT / TPOT）、并发吞吐（tok/s）、显存水位（MiB）与六维能力得分（总计 {n_items} 道真题，含 95% Bootstrap 置信区间，$B=1000$）均在真实 **Google Colab 多卡并发 GPU 实例** 上通过本地 `/v1/chat/completions` 接口实测采集，原始逐题推理日志完整保存在 [`results/`](./results/) 目录中可供复核。",
+        f"> **实验性质声明**：本报告共涵盖 **{len(records)} 组真实端到端模型部署与评测实验**（{gpu_summary}）。延迟（TTFT / TPOT）、并发吞吐（tok/s）、显存水位（MiB）与六维能力得分采集自 Google Colab 实测。六维目标样本量为 {n_items} 题，评分附 95% Bootstrap 置信区间（$B=1000$）。原始逐题日志保存在 [`results/`](./results/) 目录中可供复核。",
         "",
         "---",
         "",
         "## 1. 实验拓扑与 Colab 多实例并发编排架构",
         "",
-        "为突破单卡串行拉取权重与评测的效率瓶颈，本实验通过 `google-colab-cli` 建立 **多节点并发实验编排器（Concurrent Colab Fleet Orchestrator）**，利用会话级状态隔离（`--config`）同时驱动 **3 台并发 Google Colab GPU 实例（2× `NVIDIA L4 24GB` + 1× `NVIDIA T4 16GB`）** 并行部署黄金多模态小模型矩阵：",
+        f"通过 `google-colab-cli` 的会话隔离在 Colab GPU 节点部署 {engine_summary} 并运行双轨评测。",
         "",
-        "```mermaid",
-        "flowchart TD",
-        '    orch["本地并发编排器"] --> bundle["六维冻结评测集"]',
-        '    bundle --> n1["Colab节点1 L4"]',
-        '    bundle --> n2["Colab节点2 L4"]',
-        '    bundle --> n3["Colab节点3 T4"]',
-        '    n1 --> vllm1["vLLM BF16与FP8"]',
-        '    n2 --> sgl["SGLang与vLLM"]',
-        '    n3 --> vllm3["vLLM AWQ量化"]',
-        '    vllm1 --> eval["双轨压测与打榜"]',
-        '    sgl --> eval',
-        '    vllm3 --> eval',
-        '    eval --> out["帕累托科学报表"]',
-        "```",
+        *mermaid_block,
         "",
-        "### 节点分工与硬件微架构对齐",
-        "- **Colab 节点 1 & 节点 2（2× `NVIDIA L4`, 23,034 MiB VRAM, Compute Capability `8.9` Ada Lovelace）**：双卡并行承担原生 `FP8 (W8A8)` 与 `BF16` 基线部署，覆盖四大黄金家族（`Qwen3-VL-8B`、`Qwen3.5-9B`、`Gemma-4-12B-it`、`Kimi-VL-A3B-Thinking-16B`、`MiniCPM-o-2.6-8B`），以及同卡同权重的 **`SGLang (RadixAttention)` vs. `vLLM (APC)` 推理引擎正面对决** 与 **`BF16` vs. `FP8` 量化消融**。",
-        "- **Colab 节点 3（1× `NVIDIA T4`, 15,360 MiB VRAM, Compute Capability `7.5` Turing）**：并发执行 Colab 免费/基础档 `T4` 上的 **`AWQ INT4`（`--dtype float16 --enforce-eager`）** 跨档位量化对照实验（`Qwen3-VL-8B-AWQ`、`MiniCPM-V-4.5-8B-AWQ` 完整跑通；实测 `Qwen3.5-9B-AWQ` 在 T4 上加载占用达 14,721 MiB 触及 V1 EngineCore 显存上限，标定了免费 T4 卡多模态并发服务的 ~9B 临界容量线）。",
-        f"- **字节级一致的冻结评测包（`/content/eval_bundle`）**：全部 6 个维度的真实公开数据集样本（共 {n_items} 题：图像、6 帧时序视频序列、16kHz 单声道 WAV 音频及 `openai/whisper-tiny` 基线转写稿）在主节点一次性分层抽样（`seed=42`）并打包分发至全部 GPU 节点，彻底消除跨节点样本偏差。",
+        "### 参数规模、GPU 与冻结评测包",
+        "",
+        f"- **实测规模分布**按总参数量统计为 {tier_summary}。" if tier_summary else "- **参数规模**见运行配置表。",
+        f"- **GPU 配置分布**为 {gpu_summary}。同档 GPU 可以执行多组配置。",
+        f"- **冻结评测包**的目标为 {n_items} 题，采用 `seed=42` 分层抽样，包含静态图片、6 帧视频序列、16kHz 单声道 WAV 音频及 `openai/whisper-tiny` 转写稿。",
         "",
         "![Pareto Frontier](./assets/pareto_frontier.svg)",
         "",
         "---",
         "",
-        "## 2. 参评黄金模型矩阵与实测资源画像",
+        "## 2. 参评模型矩阵与实测资源画像",
         "",
-        "| 实验 Run ID | 家族 | 模型 Checkpoint | 架构范式 (总参 / 激活) | 引擎 & 精度 | GPU 卡型 | 冷启动耗时 | 加载显存 / 峰值显存 (MiB) |",
+        "| 实验 Run ID | 家族 | 模型 Checkpoint | 架构范式 (总参 / 激活) | 引擎 & 精度 | GPU 卡型 | 启动耗时 | 就绪 / 结束时显存 (MiB) |",
         "| :--- | :--- | :--- | :--- | :--- | :--- | ---: | ---: |",
     ]
 
@@ -680,6 +753,8 @@ def generate_scientific_report(
             "---",
             "",
             "## 3. Track A：系统推理性能实测（TTFT / TPOT / 并发吞吐）",
+            "",
+            "表中 `—` 表示阶段缺失或无有效测量。",
             "",
             "测试负载：统一走 `/v1/chat/completions` SSE 流式协议，输入 `768×768` 高频结构化图文（每次请求独立生成图像以规避假性缓存命中），统计客户端实测首字延迟 `TTFT`、每输出 Token 解码延迟 `TPOT` 及不同并发度（`c = 1, 4, 8, 16`）下的输出吞吐。",
             "",
@@ -705,16 +780,13 @@ def generate_scientific_report(
             for s in [c1, c4, c8, c16]
             if s
         ) if any([c1, c4, c8, c16]) else 0.0
-        c16_str = f"{c16.get('output_tok_per_s', 0):.1f}" if c16 else "—"
-        report_lines.append(
-            f"| **{lbl}** | {hw_short} | "
-            f"{c1.get('ttft_p50_ms', 0):.1f} / {c1.get('ttft_p95_ms', 0):.1f} | "
-            f"{c1.get('tpot_p50_ms', 0):.2f} | "
-            f"{c1.get('output_tok_per_s', 0):.1f} | "
-            f"{c4.get('output_tok_per_s', 0):.1f} | "
-            f"{c8.get('output_tok_per_s', 0):.1f} | "
-            f"{c16_str} | {peak_reqs:.2f} |"
-        )
+        cells = [
+            _format_metric(c1, "ttft_p50_ms") + " / " + _format_metric(c1, "ttft_p95_ms"),
+            _format_metric(c1, "tpot_p50_ms", ".2f"),
+            *(_format_metric(stage, "output_tok_per_s") for stage in (c1, c4, c8, c16)),
+            f"{peak_reqs:.2f}" if any((c1, c4, c8, c16)) else "—",
+        ]
+        report_lines.append(f"| **{lbl}** | {hw_short} | " + " | ".join(cells) + " |")
 
     report_lines.extend(
         [
@@ -739,14 +811,8 @@ def generate_scientific_report(
         cold_ttft = float(cold.get("ttft_p50_ms", 0.0))
         warm_ttft = float(warm.get("ttft_p50_ms", 0.0))
         speedup = f"{cold_ttft / warm_ttft:.2f}×" if warm_ttft > 0 and cold_ttft > 0 else "—"
-        r1280_str = f"{r1280.get('ttft_p50_ms', 0):.1f}" if r1280 else "*(>8K ctx 溢出)*"
-        report_lines.append(
-            f"| **{lbl}** | "
-            f"{r384.get('ttft_p50_ms', 0):.1f} | "
-            f"{r768.get('ttft_p50_ms', 0):.1f} | "
-            f"{r1280_str} | "
-            f"{cold_ttft:.1f} | {warm_ttft:.1f} | **{speedup}** |"
-        )
+        ttft_cells = " | ".join(_format_metric(stage, "ttft_p50_ms") for stage in (r384, r768, r1280, cold, warm))
+        report_lines.append(f"| **{lbl}** | {ttft_cells} | **{speedup}** |")
 
     report_lines.extend(
         [
@@ -755,13 +821,15 @@ def generate_scientific_report(
             "",
             "## 4. Track B：统一六维多模态能力评测（含视频理解、原生音频、GUI 屏幕定位）",
             "",
-            f"评测集构成（总计 **{n_items} 道冻结真题**，每维度 $N=25$，统一温度 `temperature=0.0`，报告均值与 `[95% Bootstrap CI]`）：",
+            f"评测目标为 **{n_items} 道冻结题目**（每维度 25 题）。统一温度 `temperature=0.0`，报告均值与 `[95% Bootstrap CI]`。",
             "1. **跨学科综合推理 (`MMMU`)**：`MMMU/MMMU` 验证集（计算机、数学、物理、生物、经济、电子工程原理图与多选推理）。",
             "2. **视觉数学思维链 (`MathVista`)**：`AI4Math/MathVista` (`testmini`，几何证明、函数曲线与数值计算)。",
             "3. **高密度文字与图表 (`OCRBench`)**：`echo840/OCRBench`（自然场景文字、财报票据 KIE、手写与公式识别）。",
             "4. **GUI 屏幕元素定位 (`ScreenSpot` — 必测 Agent 项)**：`rootsautomation/ScreenSpot`（Windows/macOS/Web/iOS/Android 真实截图，同时考察 **Icon 图标控件** 与 **Text 文本按钮** 的归一化 `[0,1000]` 点击坐标落框率 `Point-in-BBox`）。",
             "5. **多帧时序视频理解 (`TaskMeAnything-VideoQA` — 必测视频项)**：`weikaih/TaskMeAnything-v1-videoqa-2024`（真实内嵌 MP4 视频均匀抽帧时序推理，覆盖人物并发动作识别、空间位移方向、3D 旋转与动态关系变化）。",
             "6. **音频多模态理解 (`MMAU + VoiceBench` — 必测音频项)**：`gamma-lab-umd/MMAU-test-mini`（声学事件、音乐结构与副语言推理）+ `hlt-lab/voicebench`（语音 STEM 问答）。原生支持 `input_audio` 的全模态模型（如 `Gemma-4-12B-it`、`MiniCPM-o-2.6`）直接端到端输入 16kHz WAV 波形；仅视觉语言架构的模型记原生得分为 `0.0% (N/A)`，并在 4.3 节单独列出 `Whisper-tiny + VLM` 级联流水线对照分。",
+            "",
+            *coverage_notes,
             "",
             "![6-Dim Capability](./assets/capability_6dim_grouped.svg)",
             "",
@@ -830,6 +898,16 @@ def generate_scientific_report(
             report_lines.append(
                 f"| **{lbl}** | **原生端到端音频编码器** | **{nat.get('score_pct', 0):.1f}%** `[{nat.get('ci95_low', 0):.0f},{nat.get('ci95_high', 0):.0f}]` | — | 直接感知声学事件、乐器、说话人特征与语音语义，零外部 ASR 级联损耗 |"
             )
+        elif r.get("run_config", {}).get("supports_native_audio"):
+            native = dims.get("audio_multimodal", {})
+            cascade = dims.get("audio_asr_cascade", {})
+            limit = f"{native.get('ok', 0)}/{native.get('n', 0)} 成功"
+            cascade_cell = (
+                f"{cascade['score_pct']:.1f}%（{cascade['ok']}/{cascade['n']} 成功）" if cascade else "—"
+            )
+            report_lines.append(
+                f"| **{lbl}** | 声明支持原生音频 | 0.0%（{limit}） | {cascade_cell} | 原生音频请求失败 |"
+            )
         elif (
             cap.get("silent_audio_drop_detected")
             or cap.get("native_audio_supported")
@@ -837,15 +915,15 @@ def generate_scientific_report(
         ):
             blind = dims.get("audio_multimodal", {})
             casc = dims.get("audio_asr_cascade", {})
-            casc_str = f"{casc.get('score_pct', 0):.1f}% `[{casc.get('ci95_low', 0):.0f},{casc.get('ci95_high', 0):.0f}]`" if casc else "*(见同模型 vLLM 级联)*"
+            casc_str = f"{casc.get('score_pct', 0):.1f}% `[{casc.get('ci95_low', 0):.0f},{casc.get('ci95_high', 0):.0f}]`" if casc else "—"
             report_lines.append(
-                f"| **{lbl}** | 仅视觉文本底座（SGLang 静默忽略音频块） | 0.0% *(盲猜文本先验 {blind.get('score_pct', 0):.1f}%)* | {casc_str} | SGLang OpenAI 接口对未支持模态不抛 HTTP 400 而静默丢弃 `input_audio`，纯凭选项文本盲猜接近随机概率（25%） |"
+                f"| **{lbl}** | 部署未提供可用的原生音频评测 | 0.0% *(接口返回时的分数 {blind.get('score_pct', 0):.1f}%)* | {casc_str} | 音频请求返回了文本，原生分以模型模态声明和探测结果为准 |"
             )
         else:
             casc = dims.get("audio_asr_cascade", {})
             casc_str = f"{casc.get('score_pct', 0):.1f}% `[{casc.get('ci95_low', 0):.0f},{casc.get('ci95_high', 0):.0f}]`" if casc else "—"
             report_lines.append(
-                f"| **{lbl}** | 仅视觉文本底座 + ASR 级联 | 0.0% *(HTTP 400 不支持音频)* | {casc_str} | 语音学科问答（VoiceBench）可由 ASR 挽回，但声学/环境音/副语言题（MMAU）因转写丢失非文本声学特征而失分 |"
+                f"| **{lbl}** | 仅视觉文本底座 + ASR 级联 | 0.0% *(原生音频不可用)* | {casc_str} | 语音学科问答（VoiceBench）可由 ASR 挽回，但声学/环境音/副语言题（MMAU）因转写丢失非文本声学特征而失分 |"
             )
 
     report_lines.extend(
@@ -861,15 +939,30 @@ def generate_scientific_report(
             "",
             "## 6. 一键复现指南",
             "",
+            "复跑本次多规模实验需要保留的原始 150 题归档 `eval_bundle.tar.gz`。"
+            "归档 SHA-256 为 `6a94f04d75d70b29332728bee7bc13e9cab282e5e96b2fed434ab5441b92090a`。"
+            "`scripts/build_bundle_remote.py` 可用于构建新评测包。"
+            "重新构建产生新的归档版本，复跑前应记录新版本及其校验值。",
+            "",
             "```bash",
             "# 1. 本地运行单元测试验证评分器、GUI 坐标解析器、流式指标计算与 Mermaid 门禁",
             "PYTHONPATH=src python3 -m unittest discover -s tests -v",
             "",
-            "# 2. 在 Google Colab (L4 / A100 / T4) 构建字节级一致的六维评测包",
-            "colab exec -s <session> -f scripts/build_bundle_remote.py --timeout 0",
+            "# 2. 将同一份原始归档与源码复制到每个已分配的 Colab 节点",
+            "tar -czf /tmp/mm-colab-src.tar.gz src",
+            "colab upload -s l4 eval_bundle.tar.gz /content/eval_bundle.tar.gz",
+            "colab upload -s l4 /tmp/mm-colab-src.tar.gz /content/src_pkg.tar.gz",
+            "colab exec -s l4 -f scripts/unpack_remote.py",
             "",
-            "# 3. 启动多卡并发部署 + 双轨压测与六维打榜流水线",
-            "PYTHONPATH=src python3 scripts/run_concurrent_experiments.py",
+            "# 3. 安装对应引擎，各节点使用一个 --worker 参数",
+            "colab exec -s l4 -f scripts/setup_sglang_venv.py --timeout 0",
+            "PYTHONPATH=src python3 scripts/run_multiscale_experiments.py --worker l4=qwen3_vl_4b_sglang_bf16",
+            "# Gemma 4 E4B 的 T4 配置在 vLLM 0.34.0 上还需应用注意力内核设置",
+            "colab exec -s t4 -f scripts/setup_vllm_node.py --timeout 0",
+            "colab exec -s t4 -f scripts/setup_gemma4_t4_attention.py",
+            "# 已收齐产物后，释放本轮 Colab 会话并核对",
+            "colab stop --all",
+            "colab sessions",
             "",
             "# 4. 从 results/*.json 自动重绘全部 SVG 图表、REPORT.md 与 README.md",
             "PYTHONPATH=src python3 scripts/generate_report.py",
@@ -882,17 +975,22 @@ def generate_scientific_report(
     report_path.write_text("\n".join(report_lines), encoding="utf-8")
 
     # Also generate repository README.md summarizing results & linking to REPORT.md + Notebook
+    readme_heading = f"# Multi-Scale Multimodal Colab Benchmark ({scope})" if scope else "# Multimodal Colab Benchmark"
+    readme_intro = (
+        f"在 Google Colab 上实测开源多模态模型，使用 {engine_summary} 比较服务性能与六维能力。"
+        "完整方法与数据表见 [科学报告](./REPORT.md)。"
+    )
     readme_lines: list[str] = [
-        "# Multimodal SLM Colab Benchmark (`7B–21B` · `SGLang` & `vLLM`)",
+        readme_heading,
         "",
         "[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/forrestIsRunning/multimodal-slm-colab-bench/blob/main/notebooks/Colab_Multimodal_SLM_Unified_Bench.ipynb)",
         "[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)",
         "",
-        "面向 **7B–21B 开源多模态黄金小模型（Qwen / Gemma / Kimi / MiniCPM）** 的 **Google Colab 多卡并发部署、推理加速消融与统一六维评测套件**（完整科学报告见 [**`REPORT.md`**](./REPORT.md)）。",
+        readme_intro,
         "",
         "## 核心特性",
         "",
-        "- **多实例并发部署编排（`2× NVIDIA L4 24GB` + `1× NVIDIA T4 16GB`）**：基于 `google-colab-cli` 会话隔离并发拉起 `vLLM` 与 `SGLang`，自动完成环境构建、服务健康探测、压测打榜、原始 JSONL 回收与算力释放。",
+        f"- **Colab 实测配置**覆盖 {gpu_summary}。原始汇总与逐题输出保存在 [results](./results/)。",
         "- **推理加速正交消融（Track A）**：统一 SSE 流式接口实测 `TTFT (P50/P95/P99)`、`TPOT`、`c=1..16` 并发吞吐，涵盖 **`SGLang` vs. `vLLM` 引擎对决**、**`BF16` vs. `FP8` vs. `AWQ-INT4` 量化对比**、**`384p/768p/1280p` 视觉分辨率预算** 与 **多轮看图前缀缓存复用（RadixAttention / APC）**。",
         f"- **统一六维全模态评测（Track B，{n_items} 题冻结基准 + 95% Bootstrap CI）**：",
         "  1. `MMMU`（跨学科大学原理图推理）",
@@ -903,6 +1001,8 @@ def generate_scientific_report(
         "  6. **`MMAU + VoiceBench`（原生端到端音频理解 vs `Whisper-tiny + VLM` 级联对照 — 必测音频项）**",
         "",
         "## 实测总览榜单",
+        "",
+        *coverage_notes,
         "",
         "![Pareto Frontier](./assets/pareto_frontier.svg)",
         "",
@@ -915,7 +1015,7 @@ def generate_scientific_report(
         lbl = cfg.get("display_name") or r["run_id"]
         hw_short = r.get("hardware", {}).get("gpu_name", "").replace("NVIDIA ", "").replace("Tesla ", "")
         tput, best_c = _peak_throughput(r)
-        c1_ttft = _get_stage(r, "concurrency_c1").get("ttft_p50_ms", 0.0)
+        c1_ttft = _format_metric(_get_stage(r, "concurrency_c1"), "ttft_p50_ms")
         cap = r.get("capability_evaluation") or {}
         dims = cap.get("dimensions") or {}
         gui_s = f"{dims.get('gui_grounding', {}).get('score_pct', 0):.1f}%"
@@ -926,7 +1026,7 @@ def generate_scientific_report(
             else "0.0% *(N/A)*"
         )
         readme_lines.append(
-            f"| **{lbl}** | {hw_short} | `{tput:.1f}` (c={best_c}) | `{c1_ttft:.1f}` | "
+            f"| **{lbl}** | {hw_short} | `{tput:.1f}` (c={best_c}) | `{c1_ttft}` | "
             f"{gui_s} | {vid_s} | {aud_s} | "
             f"**{cap.get('macro_avg_5dim_vision_video_gui', 0):.2f}%** | "
             f"**{_effective_omni6_score(r):.2f}%** |"

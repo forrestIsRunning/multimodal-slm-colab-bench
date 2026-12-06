@@ -1,89 +1,138 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 495" width="960" height="495">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1479 555" width="1479" height="555">
 <rect width="100%" height="100%" fill="#ffffff" rx="10"/>
-<text x="480.0" y="30" text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" font-weight="700" fill="#0f172a">Multimodal Serving Throughput Scaling Across Concurrency (768x768 Image + Text)</text>
-<line x1="80.0" y1="48" x2="96.0" y2="48" stroke="#2563eb" stroke-width="3"/>
-<text x="101.0" y="52" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">Kimi-VL-A3B-16B (vLLM FP8 · L4)</text>
-<line x1="366.7" y1="48" x2="382.7" y2="48" stroke="#059669" stroke-width="3"/>
-<text x="387.7" y="52" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">Qwen3.5-9B (vLLM FP8 · L4)</text>
-<line x1="653.3" y1="48" x2="669.3" y2="48" stroke="#d97706" stroke-width="3"/>
-<text x="674.3" y="52" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">Qwen3-VL-8B (SGLang FP8 · L4)</text>
-<line x1="80.0" y1="68" x2="96.0" y2="68" stroke="#dc2626" stroke-width="3"/>
-<text x="101.0" y="72" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">Qwen3-VL-8B (vLLM FP8 · L4)</text>
-<line x1="366.7" y1="68" x2="382.7" y2="68" stroke="#7c3aed" stroke-width="3"/>
-<text x="387.7" y="72" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">Qwen3-VL-8B (vLLM BF16 · L4)</text>
-<line x1="653.3" y1="68" x2="669.3" y2="68" stroke="#0891b2" stroke-width="3"/>
-<text x="674.3" y="72" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">Gemma-4-12B-it (vLLM FP8 · L4)</text>
-<line x1="80.0" y1="88" x2="96.0" y2="88" stroke="#db2777" stroke-width="3"/>
-<text x="101.0" y="92" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">MiniCPM-o-2.6-8B (vLLM BF16 · L4)</text>
-<line x1="366.7" y1="88" x2="382.7" y2="88" stroke="#4f46e5" stroke-width="3"/>
-<text x="387.7" y="92" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">MiniCPM-V-4.5-8B (vLLM AWQ-INT4 · T4)</text>
-<line x1="653.3" y1="88" x2="669.3" y2="88" stroke="#ea580c" stroke-width="3"/>
-<text x="674.3" y="92" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">Qwen3-VL-8B (vLLM AWQ-INT4 · T4)</text>
-<line x1="80" y1="430.0" x2="920" y2="430.0" stroke="#e2e8f0" stroke-dasharray="4,4"/>
-<text x="70" y="434.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" fill="#475569">0</text>
-<line x1="80" y1="369.6" x2="920" y2="369.6" stroke="#e2e8f0" stroke-dasharray="4,4"/>
-<text x="70" y="373.6" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" fill="#475569">47</text>
-<line x1="80" y1="309.2" x2="920" y2="309.2" stroke="#e2e8f0" stroke-dasharray="4,4"/>
-<text x="70" y="313.2" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" fill="#475569">93</text>
-<line x1="80" y1="248.8" x2="920" y2="248.8" stroke="#e2e8f0" stroke-dasharray="4,4"/>
-<text x="70" y="252.8" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" fill="#475569">140</text>
-<line x1="80" y1="188.4" x2="920" y2="188.4" stroke="#e2e8f0" stroke-dasharray="4,4"/>
-<text x="70" y="192.4" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" fill="#475569">187</text>
-<line x1="80" y1="128.0" x2="920" y2="128.0" stroke="#e2e8f0" stroke-dasharray="4,4"/>
-<text x="70" y="132.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" fill="#475569">233</text>
-<line x1="80.0" y1="128" x2="80.0" y2="430" stroke="#f1f5f9"/>
-<text x="80.0" y="452" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#334155">c = 1</text>
-<line x1="360.0" y1="128" x2="360.0" y2="430" stroke="#f1f5f9"/>
-<text x="360.0" y="452" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#334155">c = 4</text>
-<line x1="640.0" y1="128" x2="640.0" y2="430" stroke="#f1f5f9"/>
-<text x="640.0" y="452" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#334155">c = 8</text>
-<line x1="920.0" y1="128" x2="920.0" y2="430" stroke="#f1f5f9"/>
-<text x="920.0" y="452" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#334155">c = 16</text>
-<path d="M 80.0,364.8 L 360.0,286.7 L 640.0,230.5 L 920.0,167.4" fill="none" stroke="#2563eb" stroke-width="2.8"/>
-<circle cx="80.0" cy="364.8" r="5" fill="#2563eb"/>
-<circle cx="360.0" cy="286.7" r="5" fill="#2563eb"/>
-<circle cx="640.0" cy="230.5" r="5" fill="#2563eb"/>
-<circle cx="920.0" cy="167.4" r="5" fill="#2563eb"/>
-<path d="M 80.0,403.5 L 360.0,339.5 L 640.0,278.8 L 920.0,201.7" fill="none" stroke="#059669" stroke-width="2.8"/>
-<circle cx="80.0" cy="403.5" r="5" fill="#059669"/>
-<circle cx="360.0" cy="339.5" r="5" fill="#059669"/>
-<circle cx="640.0" cy="278.8" r="5" fill="#059669"/>
-<circle cx="920.0" cy="201.7" r="5" fill="#059669"/>
-<path d="M 80.0,398.8 L 360.0,328.8 L 640.0,270.8 L 920.0,201.9" fill="none" stroke="#d97706" stroke-width="2.8"/>
-<circle cx="80.0" cy="398.8" r="5" fill="#d97706"/>
-<circle cx="360.0" cy="328.8" r="5" fill="#d97706"/>
-<circle cx="640.0" cy="270.8" r="5" fill="#d97706"/>
-<circle cx="920.0" cy="201.9" r="5" fill="#d97706"/>
-<path d="M 80.0,395.0 L 360.0,320.4 L 640.0,260.1 L 920.0,195.1" fill="none" stroke="#dc2626" stroke-width="2.8"/>
-<circle cx="80.0" cy="395.0" r="5" fill="#dc2626"/>
-<circle cx="360.0" cy="320.4" r="5" fill="#dc2626"/>
-<circle cx="640.0" cy="260.1" r="5" fill="#dc2626"/>
-<circle cx="920.0" cy="195.1" r="5" fill="#dc2626"/>
-<path d="M 80.0,409.7 L 360.0,362.1 L 640.0,313.5 L 920.0,288.8" fill="none" stroke="#7c3aed" stroke-width="2.8"/>
-<circle cx="80.0" cy="409.7" r="5" fill="#7c3aed"/>
-<circle cx="360.0" cy="362.1" r="5" fill="#7c3aed"/>
-<circle cx="640.0" cy="313.5" r="5" fill="#7c3aed"/>
-<circle cx="920.0" cy="288.8" r="5" fill="#7c3aed"/>
-<path d="M 80.0,408.5 L 360.0,356.2 L 640.0,285.6 L 920.0,196.3" fill="none" stroke="#0891b2" stroke-width="2.8"/>
-<circle cx="80.0" cy="408.5" r="5" fill="#0891b2"/>
-<circle cx="360.0" cy="356.2" r="5" fill="#0891b2"/>
-<circle cx="640.0" cy="285.6" r="5" fill="#0891b2"/>
-<circle cx="920.0" cy="196.3" r="5" fill="#0891b2"/>
-<path d="M 80.0,408.4 L 360.0,356.3 L 640.0,304.3 L 920.0,233.8" fill="none" stroke="#db2777" stroke-width="2.8"/>
-<circle cx="80.0" cy="408.4" r="5" fill="#db2777"/>
-<circle cx="360.0" cy="356.3" r="5" fill="#db2777"/>
-<circle cx="640.0" cy="304.3" r="5" fill="#db2777"/>
-<circle cx="920.0" cy="233.8" r="5" fill="#db2777"/>
-<path d="M 80.0,412.0 L 360.0,374.7 L 640.0,347.9" fill="none" stroke="#4f46e5" stroke-width="2.8"/>
-<circle cx="80.0" cy="412.0" r="5" fill="#4f46e5"/>
-<circle cx="360.0" cy="374.7" r="5" fill="#4f46e5"/>
-<circle cx="640.0" cy="347.9" r="5" fill="#4f46e5"/>
-<path d="M 80.0,411.5 L 360.0,376.3 L 640.0,355.1" fill="none" stroke="#ea580c" stroke-width="2.8"/>
-<circle cx="80.0" cy="411.5" r="5" fill="#ea580c"/>
-<circle cx="360.0" cy="376.3" r="5" fill="#ea580c"/>
-<circle cx="640.0" cy="355.1" r="5" fill="#ea580c"/>
-<line x1="80" y1="430" x2="920" y2="430" stroke="#334155" stroke-width="1.5"/>
-<line x1="80" y1="128" x2="80" y2="430" stroke="#334155" stroke-width="1.5"/>
-<text x="500.0" y="479" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="#1e293b">Concurrent In-Flight Multimodal Requests</text>
-<text x="22" y="279.0" text-anchor="middle" transform="rotate(-90 22 279.0)" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="#1e293b">Output Throughput (tokens / s)</text>
+<text x="739.5" y="30" text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" font-weight="700" fill="#0f172a">Multimodal Serving Throughput Scaling Across Concurrency (768x768 Image + Text)</text>
+<rect x="80" y="43" width="12" height="11" rx="2" fill="#2563eb"/>
+<text x="98" y="52" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">Qwen4-35B-A3B (vLLM W4A16 · L4)</text>
+<rect x="533" y="43" width="12" height="11" rx="2" fill="#059669"/>
+<text x="551" y="52" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">Kimi-VL-A3B-16B (vLLM FP8 · L4)</text>
+<rect x="986" y="43" width="12" height="11" rx="2" fill="#d97706"/>
+<text x="1004" y="52" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">Qwen3.5-9B (vLLM FP8 · L4)</text>
+<rect x="80" y="63" width="12" height="11" rx="2" fill="#dc2626"/>
+<text x="98" y="72" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">Qwen3-VL-8B (SGLang FP8 · L4)</text>
+<rect x="533" y="63" width="12" height="11" rx="2" fill="#7c3aed"/>
+<text x="551" y="72" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">Qwen3-VL-8B (vLLM FP8 · L4)</text>
+<rect x="986" y="63" width="12" height="11" rx="2" fill="#0891b2"/>
+<text x="1004" y="72" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">Qwen3-VL-4B-Instruct (sglang BF16 · L4)</text>
+<rect x="80" y="83" width="12" height="11" rx="2" fill="#db2777"/>
+<text x="98" y="92" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">Qwen3-VL-8B (vLLM BF16 · L4)</text>
+<rect x="533" y="83" width="12" height="11" rx="2" fill="#4f46e5"/>
+<text x="551" y="92" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">Gemma-4-12B-it (vLLM FP8 · L4)</text>
+<rect x="986" y="83" width="12" height="11" rx="2" fill="#ea580c"/>
+<text x="1004" y="92" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">gemma-4-26B-A4B-it (vllm W4A16-AWQ · L4)</text>
+<rect x="80" y="103" width="12" height="11" rx="2" fill="#0d9488"/>
+<text x="98" y="112" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">Mistral-Small-3.2-24B-Instruct-2506 (vllm W4A16-AWQ · L4)</text>
+<rect x="533" y="103" width="12" height="11" rx="2" fill="#65a30d"/>
+<text x="551" y="112" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">MiniCPM-o-2.6-8B (vLLM BF16 · L4)</text>
+<rect x="986" y="103" width="12" height="11" rx="2" fill="#475569"/>
+<text x="1004" y="112" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">gemma-4-E4B-it (vllm W4A16-AWQ · L4)</text>
+<rect x="80" y="123" width="12" height="11" rx="2" fill="#9f1239"/>
+<text x="98" y="132" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">GLM-4.6V-Flash (vllm W4A16-AWQ · T4)</text>
+<rect x="533" y="123" width="12" height="11" rx="2" fill="#854d0e"/>
+<text x="551" y="132" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">MiniCPM-V-4.5-8B (vLLM AWQ-INT4 · T4)</text>
+<rect x="986" y="123" width="12" height="11" rx="2" fill="#1e40af"/>
+<text x="1004" y="132" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">Qwen3-VL-8B (vLLM AWQ-INT4 · T4)</text>
+<rect x="80" y="143" width="12" height="11" rx="2" fill="#047857"/>
+<text x="98" y="152" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">gemma-4-E4B-it (vllm W4A16-AWQ · T4)</text>
+<line x1="80" y1="490.0" x2="1439" y2="490.0" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+<text x="70" y="494.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" fill="#475569">0</text>
+<line x1="80" y1="429.6" x2="1439" y2="429.6" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+<text x="70" y="433.6" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" fill="#475569">53</text>
+<line x1="80" y1="369.2" x2="1439" y2="369.2" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+<text x="70" y="373.2" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" fill="#475569">105</text>
+<line x1="80" y1="308.8" x2="1439" y2="308.8" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+<text x="70" y="312.8" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" fill="#475569">158</text>
+<line x1="80" y1="248.4" x2="1439" y2="248.4" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+<text x="70" y="252.4" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" fill="#475569">211</text>
+<line x1="80" y1="188.0" x2="1439" y2="188.0" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+<text x="70" y="192.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" fill="#475569">264</text>
+<line x1="80.0" y1="188" x2="80.0" y2="490" stroke="#f1f5f9"/>
+<text x="80.0" y="512" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#334155">c = 1</text>
+<line x1="533.0" y1="188" x2="533.0" y2="490" stroke="#f1f5f9"/>
+<text x="533.0" y="512" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#334155">c = 4</text>
+<line x1="986.0" y1="188" x2="986.0" y2="490" stroke="#f1f5f9"/>
+<text x="986.0" y="512" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#334155">c = 8</text>
+<line x1="1439.0" y1="188" x2="1439.0" y2="490" stroke="#f1f5f9"/>
+<text x="1439.0" y="512" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#334155">c = 16</text>
+<path d="M 80.0,482.8 L 533.0,470.4 L 986.0,462.1 L 1439.0,461.9" fill="none" stroke="#2563eb" stroke-width="2.8"/>
+<circle cx="80.0" cy="482.8" r="5" fill="#2563eb"/>
+<circle cx="533.0" cy="470.4" r="5" fill="#2563eb"/>
+<circle cx="986.0" cy="462.1" r="5" fill="#2563eb"/>
+<circle cx="1439.0" cy="461.9" r="5" fill="#2563eb"/>
+<path d="M 80.0,432.3 L 533.0,363.2 L 986.0,313.4 L 1439.0,257.5" fill="none" stroke="#059669" stroke-width="2.8"/>
+<circle cx="80.0" cy="432.3" r="5" fill="#059669"/>
+<circle cx="533.0" cy="363.2" r="5" fill="#059669"/>
+<circle cx="986.0" cy="313.4" r="5" fill="#059669"/>
+<circle cx="1439.0" cy="257.5" r="5" fill="#059669"/>
+<path d="M 80.0,466.5 L 533.0,409.9 L 986.0,356.2 L 1439.0,287.9" fill="none" stroke="#d97706" stroke-width="2.8"/>
+<circle cx="80.0" cy="466.5" r="5" fill="#d97706"/>
+<circle cx="533.0" cy="409.9" r="5" fill="#d97706"/>
+<circle cx="986.0" cy="356.2" r="5" fill="#d97706"/>
+<circle cx="1439.0" cy="287.9" r="5" fill="#d97706"/>
+<path d="M 80.0,462.4 L 533.0,400.5 L 986.0,349.1 L 1439.0,288.1" fill="none" stroke="#dc2626" stroke-width="2.8"/>
+<circle cx="80.0" cy="462.4" r="5" fill="#dc2626"/>
+<circle cx="533.0" cy="400.5" r="5" fill="#dc2626"/>
+<circle cx="986.0" cy="349.1" r="5" fill="#dc2626"/>
+<circle cx="1439.0" cy="288.1" r="5" fill="#dc2626"/>
+<path d="M 80.0,459.1 L 533.0,393.0 L 986.0,339.6 L 1439.0,282.1" fill="none" stroke="#7c3aed" stroke-width="2.8"/>
+<circle cx="80.0" cy="459.1" r="5" fill="#7c3aed"/>
+<circle cx="533.0" cy="393.0" r="5" fill="#7c3aed"/>
+<circle cx="986.0" cy="339.6" r="5" fill="#7c3aed"/>
+<circle cx="1439.0" cy="282.1" r="5" fill="#7c3aed"/>
+<path d="M 80.0,457.0 L 533.0,383.0 L 986.0,310.3 L 1439.0,227.4" fill="none" stroke="#0891b2" stroke-width="2.8"/>
+<circle cx="80.0" cy="457.0" r="5" fill="#0891b2"/>
+<circle cx="533.0" cy="383.0" r="5" fill="#0891b2"/>
+<circle cx="986.0" cy="310.3" r="5" fill="#0891b2"/>
+<circle cx="1439.0" cy="227.4" r="5" fill="#0891b2"/>
+<path d="M 80.0,472.0 L 533.0,429.9 L 986.0,386.8 L 1439.0,365.0" fill="none" stroke="#db2777" stroke-width="2.8"/>
+<circle cx="80.0" cy="472.0" r="5" fill="#db2777"/>
+<circle cx="533.0" cy="429.9" r="5" fill="#db2777"/>
+<circle cx="986.0" cy="386.8" r="5" fill="#db2777"/>
+<circle cx="1439.0" cy="365.0" r="5" fill="#db2777"/>
+<path d="M 80.0,471.0 L 533.0,424.6 L 986.0,362.2 L 1439.0,283.1" fill="none" stroke="#4f46e5" stroke-width="2.8"/>
+<circle cx="80.0" cy="471.0" r="5" fill="#4f46e5"/>
+<circle cx="533.0" cy="424.6" r="5" fill="#4f46e5"/>
+<circle cx="986.0" cy="362.2" r="5" fill="#4f46e5"/>
+<circle cx="1439.0" cy="283.1" r="5" fill="#4f46e5"/>
+<path d="M 80.0,476.1 L 533.0,444.1 L 986.0,397.3 L 1439.0,397.3" fill="none" stroke="#ea580c" stroke-width="2.8"/>
+<circle cx="80.0" cy="476.1" r="5" fill="#ea580c"/>
+<circle cx="533.0" cy="444.1" r="5" fill="#ea580c"/>
+<circle cx="986.0" cy="397.3" r="5" fill="#ea580c"/>
+<circle cx="1439.0" cy="397.3" r="5" fill="#ea580c"/>
+<path d="M 80.0,472.1 L 533.0,446.9 L 986.0,428.3 L 1439.0,428.8" fill="none" stroke="#0d9488" stroke-width="2.8"/>
+<circle cx="80.0" cy="472.1" r="5" fill="#0d9488"/>
+<circle cx="533.0" cy="446.9" r="5" fill="#0d9488"/>
+<circle cx="986.0" cy="428.3" r="5" fill="#0d9488"/>
+<circle cx="1439.0" cy="428.8" r="5" fill="#0d9488"/>
+<path d="M 80.0,470.9 L 533.0,424.8 L 986.0,378.7 L 1439.0,316.4" fill="none" stroke="#65a30d" stroke-width="2.8"/>
+<circle cx="80.0" cy="470.9" r="5" fill="#65a30d"/>
+<circle cx="533.0" cy="424.8" r="5" fill="#65a30d"/>
+<circle cx="986.0" cy="378.7" r="5" fill="#65a30d"/>
+<circle cx="1439.0" cy="316.4" r="5" fill="#65a30d"/>
+<path d="M 80.0,475.9 L 533.0,436.1 L 986.0,388.2 L 1439.0,388.0" fill="none" stroke="#475569" stroke-width="2.8"/>
+<circle cx="80.0" cy="475.9" r="5" fill="#475569"/>
+<circle cx="533.0" cy="436.1" r="5" fill="#475569"/>
+<circle cx="986.0" cy="388.2" r="5" fill="#475569"/>
+<circle cx="1439.0" cy="388.0" r="5" fill="#475569"/>
+<path d="M 80.0,477.4 L 533.0,454.2 L 986.0,442.5 L 1439.0,442.5" fill="none" stroke="#9f1239" stroke-width="2.8"/>
+<circle cx="80.0" cy="477.4" r="5" fill="#9f1239"/>
+<circle cx="533.0" cy="454.2" r="5" fill="#9f1239"/>
+<circle cx="986.0" cy="442.5" r="5" fill="#9f1239"/>
+<circle cx="1439.0" cy="442.5" r="5" fill="#9f1239"/>
+<path d="M 80.0,474.0 L 533.0,441.0 L 986.0,417.3" fill="none" stroke="#854d0e" stroke-width="2.8"/>
+<circle cx="80.0" cy="474.0" r="5" fill="#854d0e"/>
+<circle cx="533.0" cy="441.0" r="5" fill="#854d0e"/>
+<circle cx="986.0" cy="417.3" r="5" fill="#854d0e"/>
+<path d="M 80.0,473.6 L 533.0,442.4 L 986.0,423.7" fill="none" stroke="#1e40af" stroke-width="2.8"/>
+<circle cx="80.0" cy="473.6" r="5" fill="#1e40af"/>
+<circle cx="533.0" cy="442.4" r="5" fill="#1e40af"/>
+<circle cx="986.0" cy="423.7" r="5" fill="#1e40af"/>
+<path d="M 80.0,478.1 L 533.0,455.9 L 986.0,415.9 L 1439.0,412.6" fill="none" stroke="#047857" stroke-width="2.8"/>
+<circle cx="80.0" cy="478.1" r="5" fill="#047857"/>
+<circle cx="533.0" cy="455.9" r="5" fill="#047857"/>
+<circle cx="986.0" cy="415.9" r="5" fill="#047857"/>
+<circle cx="1439.0" cy="412.6" r="5" fill="#047857"/>
+<line x1="80" y1="490" x2="1439" y2="490" stroke="#334155" stroke-width="1.5"/>
+<line x1="80" y1="188" x2="80" y2="490" stroke="#334155" stroke-width="1.5"/>
+<text x="759.5" y="539" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="#1e293b">Concurrent In-Flight Multimodal Requests</text>
+<text x="22" y="339.0" text-anchor="middle" transform="rotate(-90 22 339.0)" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="#1e293b">Output Throughput (tokens / s)</text>
 </svg>

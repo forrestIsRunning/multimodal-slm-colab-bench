@@ -17,7 +17,11 @@ for b_cand in ["/content/eval_bundle.tar.gz", "/eval_bundle.tar.gz"]:
 if "/content/src" not in sys.path:
     sys.path.insert(0, "/content/src")
 
-for mod_key in [k for k in sys.modules if k == "mm_colab_bench" or k.startswith("mm_colab_bench.")]:
+import importlib
+
+importlib.invalidate_caches()
+
+for mod_key in [k for k in list(sys.modules) if k == "mm_colab_bench" or k.startswith("mm_colab_bench.")]:
     del sys.modules[mod_key]
 
 from mm_colab_bench import runner

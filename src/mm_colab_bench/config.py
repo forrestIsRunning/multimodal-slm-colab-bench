@@ -1,8 +1,8 @@
-"""Declarative configuration for 7B-21B multimodal SLMs, serving engines, and Colab GPUs."""
+"""Declarative configuration for multi-scale multimodal models, serving engines, and Colab GPUs."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 
@@ -25,6 +25,8 @@ class ServingSpec:
     supports_gui_grounding: bool = True
     extra_server_args: tuple[str, ...] = field(default_factory=tuple)
     extra_chat_body: dict[str, Any] = field(default_factory=dict)
+    precision_label: str | None = None
+    runtime_notes: str | None = None
 
 
 GOLDEN_MODEL_SPECS: dict[str, ServingSpec] = {
@@ -183,6 +185,184 @@ GOLDEN_MODEL_SPECS: dict[str, ServingSpec] = {
         supports_native_video=True,
         supports_gui_grounding=True,
         extra_server_args=("--enforce-eager", "--max-num-seqs", "8"),
+    ),
+}
+
+
+FRONTIER_MOE_SPECS: dict[str, ServingSpec] = {
+    "qwen4_35b_a3b_vllm_w4a16": ServingSpec(
+        run_id="qwen4_35b_a3b_vllm_w4a16",
+        family="Qwen",
+        model_id="JRamirez-UAB/Qwen4-35B-A3B-GPTQ-W4A16-g64-MTP-32-48GB",
+        total_params_b=35.0,
+        active_params_b=3.0,
+        arch_paradigm="Hybrid GDN+QSA MoE + 20B Disk-Engram",
+        engine="vllm",
+        quantization=None,
+        kv_cache_dtype="fp8",
+        gpu_type="L4",
+        max_model_len=8192,
+        gpu_memory_utilization=0.90,
+        supports_native_audio=False,
+        supports_native_video=True,
+        supports_gui_grounding=True,
+        extra_server_args=(
+            "--dtype",
+            "bfloat16",
+            "--cpu-offload-gb",
+            "4",
+            "--enable-prefix-caching",
+            "--disable-flashinfer-autotune",
+            "--attention-config.indexer_kv_dtype",
+            "fp8",
+            "--engram-config",
+            '{"disk_offload":true}',
+            "--reasoning-parser",
+            "qwen4",
+            "--max-num-seqs",
+            "8",
+            "--max-num-batched-tokens",
+            "2048",
+            "--enforce-eager",
+        ),
+        extra_chat_body={"chat_template_kwargs": {"reasoning_effort": "low"}},
+        precision_label="W4A16-GPTQ",
+    ),
+    "qwen4_35b_a3b_sglang_fp8_paged": ServingSpec(
+        run_id="qwen4_35b_a3b_sglang_fp8_paged",
+        family="Qwen",
+        model_id="Qwen/Qwen4-35B-A3B-FP8",
+        total_params_b=35.0,
+        active_params_b=3.0,
+        arch_paradigm="Hybrid GDN+QSA MoE + Paged-Experts + Pinned-PLE",
+        engine="sglang",
+        quantization=None,
+        kv_cache_dtype="fp8_e4m3",
+        gpu_type="L4",
+        max_model_len=8192,
+        gpu_memory_utilization=0.84,
+        supports_native_audio=False,
+        supports_native_video=True,
+        supports_gui_grounding=True,
+        extra_server_args=(
+            "--qsa-indexer-dtype",
+            "bfloat16",
+            "--ple-offload-embedding",
+            "--ple-offload-backend",
+            "pinned",
+            "--enable-paged-experts",
+            "--paged-experts-enable-disk",
+            "--paged-experts-host-memory-gb",
+            "18",
+            "--disable-prefill-cuda-graph",
+            "--max-running-requests",
+            "8",
+            "--reasoning-parser",
+            "qwen4",
+        ),
+        extra_chat_body={"chat_template_kwargs": {"reasoning_effort": "low"}},
+        precision_label="FP8-Paged",
+    ),
+}
+
+
+MULTISCALE_MODEL_SPECS: dict[str, ServingSpec] = {
+    "qwen3_vl_4b_sglang_bf16": ServingSpec(
+        run_id="qwen3_vl_4b_sglang_bf16",
+        family="Qwen",
+        model_id="Qwen/Qwen3-VL-4B-Instruct",
+        total_params_b=4.44,
+        active_params_b=4.44,
+        arch_paradigm="Dense · DeepStack + MRoPE",
+        engine="sglang",
+        quantization=None,
+        gpu_memory_utilization=0.80,
+        precision_label="BF16",
+    ),
+    "gemma4_e4b_vllm_w4a16": ServingSpec(
+        run_id="gemma4_e4b_vllm_w4a16",
+        family="Gemma",
+        model_id="axteam/gemma-4-E4B-it-AWQ-4bit",
+        total_params_b=8.0,
+        active_params_b=4.5,
+        arch_paradigm="Dense omni with per-layer embeddings · 4.5B effective",
+        engine="vllm",
+        quantization=None,
+        gpu_memory_utilization=0.90,
+        supports_native_audio=True,
+        extra_server_args=(
+            "--dtype", "bfloat16", "--enable-prefix-caching", "--enforce-eager",
+            "--max-num-seqs", "8", "--max-num-batched-tokens", "4096",
+        ),
+        precision_label="W4A16-AWQ",
+    ),
+    "glm46v_flash_vllm_w4a16_t4": ServingSpec(
+        run_id="glm46v_flash_vllm_w4a16_t4",
+        family="GLM",
+        model_id="cyankiwi/GLM-4.6V-Flash-AWQ-4bit",
+        total_params_b=10.29,
+        active_params_b=10.29,
+        arch_paradigm="Dense vision-language",
+        engine="vllm",
+        quantization=None,
+        gpu_type="T4",
+        gpu_memory_utilization=0.92,
+        extra_server_args=(
+            "--enable-prefix-caching", "--enforce-eager", "--max-num-seqs", "8",
+            "--max-num-batched-tokens", "4096", "--skip-mm-profiling",
+            "--kv-cache-memory-bytes", "2147483648",
+        ),
+        extra_chat_body={"chat_template_kwargs": {"enable_thinking": False}},
+        precision_label="W4A16-AWQ",
+    ),
+    "gemma4_26b_a4b_vllm_w4a16": ServingSpec(
+        run_id="gemma4_26b_a4b_vllm_w4a16",
+        family="Gemma",
+        model_id="cyankiwi/gemma-4-26B-A4B-it-AWQ-4bit",
+        total_params_b=25.81,
+        active_params_b=3.8,
+        arch_paradigm="Sparse MoE · shared and routed experts",
+        engine="vllm",
+        quantization=None,
+        gpu_memory_utilization=0.93,
+        extra_server_args=(
+            "--enable-prefix-caching", "--enforce-eager", "--max-num-seqs", "8",
+            "--max-num-batched-tokens", "4096",
+        ),
+        precision_label="W4A16-AWQ",
+    ),
+    "mistral_small32_24b_vllm_w4a16": ServingSpec(
+        run_id="mistral_small32_24b_vllm_w4a16",
+        family="Mistral",
+        model_id="jeffcookio/Mistral-Small-3.2-24B-Instruct-2506-awq-sym",
+        total_params_b=24.01,
+        active_params_b=24.01,
+        arch_paradigm="Dense · Pixtral vision encoder",
+        engine="vllm",
+        quantization=None,
+        gpu_memory_utilization=0.93,
+        supports_native_video=False,
+        extra_server_args=(
+            "--enable-prefix-caching", "--enforce-eager", "--max-num-seqs", "8",
+            "--max-num-batched-tokens", "4096", "--tokenizer-mode", "hf",
+        ),
+        precision_label="W4A16-AWQ",
+    ),
+}
+
+
+MULTISCALE_DIAGNOSTIC_SPECS: dict[str, ServingSpec] = {
+    "gemma4_e4b_vllm_w4a16_t4": replace(
+        MULTISCALE_MODEL_SPECS["gemma4_e4b_vllm_w4a16"],
+        run_id="gemma4_e4b_vllm_w4a16_t4",
+        gpu_type="T4",
+        gpu_memory_utilization=0.94,
+        extra_server_args=(
+            "--enable-prefix-caching", "--enforce-eager", "--max-num-seqs", "8",
+            "--max-num-batched-tokens", "4096", "--skip-mm-profiling",
+            "--kv-cache-memory-bytes", "1610612736",
+        ),
+        runtime_notes="vLLM 0.34.0 with 16-token Triton tiles and one pipeline stage for FP16 heads >256 on SM75",
     ),
 }
 
