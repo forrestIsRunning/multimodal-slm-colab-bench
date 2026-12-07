@@ -53,7 +53,7 @@ from pathlib import Path
 ROOT = Path("/content")
 RESULTS = ROOT / "results"
 RESULTS.mkdir(parents=True, exist_ok=True)
-QUEUE = __QUEUE_JSON__
+QUEUE = json.loads(__QUEUE_JSON__)
 ARCHIVE_SHA = "__ARCHIVE_SHA__"
 
 archive = ROOT / "eval_bundle.tar.gz"
@@ -148,7 +148,7 @@ def _launch_one(session: str, run_ids: list[str]) -> str:
 
         queue = [build_run_config(rid) for rid in run_ids]
         sup_code = (
-            REMOTE_SUPERVISOR_TEMPLATE.replace("__QUEUE_JSON__", json.dumps(queue))
+            REMOTE_SUPERVISOR_TEMPLATE.replace("__QUEUE_JSON__", repr(json.dumps(queue)))
             .replace("__ARCHIVE_SHA__", FROZEN_ARCHIVE_SHA256)
         )
         sup_path = tmp / f"sup_{session}.py"

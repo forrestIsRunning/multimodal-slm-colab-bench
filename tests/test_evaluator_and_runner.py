@@ -224,6 +224,25 @@ class TestEvaluatorAndRunner(unittest.TestCase):
                 self.assertIn("--hf-overrides", cmd)
                 self.assertEqual(spec.active_params_b, 1.0)
 
+    def test_batch1_detached_supervisor_template_compiles_cleanly(self) -> None:
+        import ast
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location(
+            "run_batch1_detached",
+            Path(__file__).resolve().parents[1] / "scripts" / "run_batch1_detached.py",
+        )
+        assert spec and spec.loader
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        queue = [mod.build_run_config(rid) for rid in BATCH1_EXPLORATION_SPECS]
+        code = (
+            mod.REMOTE_SUPERVISOR_TEMPLATE
+            .replace("__QUEUE_JSON__", repr(json.dumps(queue)))
+            .replace("__ARCHIVE_SHA__", mod.FROZEN_ARCHIVE_SHA256)
+        )
+        ast.parse(code)
+
 
 if __name__ == "__main__":
     unittest.main()
