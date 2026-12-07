@@ -90,6 +90,10 @@ class TestReportGeneration(unittest.TestCase):
                     text=True,
                 )
                 self.assertEqual(chk.returncode, 0, msg=f"Mermaid check failed on {md_file}:\n{chk.stdout}\n{chk.stderr}")
+            readme_txt = (root / "README.md").read_text(encoding="utf-8")
+            self.assertIn("Colab GPU Hardware Profiles & Model Capacity Guide", readme_txt)
+            self.assertIn("NVIDIA L4", readme_txt)
+            self.assertIn("3,350", readme_txt)
 
     def test_edge_case_guards_overflow_and_silent_audio_drop(self) -> None:
         # 1. Context overflow stage (0 prompt tokens & 1 output token) must be rejected
