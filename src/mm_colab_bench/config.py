@@ -413,8 +413,6 @@ BATCH1_EXPLORATION_SPECS: dict[str, ServingSpec] = {
             "--enable-lora",
             "--max-lora-rank",
             "320",
-            "--lora-extra-vocab-size",
-            "0",
             "--enforce-eager",
             "--max-num-seqs",
             "4",
