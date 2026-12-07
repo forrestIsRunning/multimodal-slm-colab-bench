@@ -681,7 +681,7 @@ def generate_scientific_report(
         '    orch["Local Orchestrator"] --> bundle["6-Dim Eval Bundle"]',
     ]
     for i, gpu in enumerate(sorted(gpu_counts)):
-        mermaid_label = gpu.replace('"', "'")
+        mermaid_label = gpu.replace("NVIDIA ", "").replace("Tesla ", "").replace('"', "'")[:20].strip()
         mermaid_block.extend([f'    bundle --> gpu{i}["{mermaid_label}"]', f'    gpu{i} --> eval["Dual-Track Bench"]'])
     if any(_uses_qwen4_bundle_revision(r) for r in records):
         mermaid_block.extend([

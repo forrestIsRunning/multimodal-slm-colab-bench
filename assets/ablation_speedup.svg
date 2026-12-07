@@ -1,160 +1,192 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1346 712" width="1346" height="712">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1382 848" width="1382" height="848">
 <rect width="100%" height="100%" fill="#ffffff" rx="10"/>
-<text x="673.0" y="28" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16.5" font-weight="700" fill="#0f172a">Multimodal Acceleration Ablations: Prefix-Cache Reuse &amp; Visual Resolution Scaling (P50 TTFT ms)</text>
-<text x="483" y="54" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1e293b">1024p Cold (Gray) / Cached (Green)</text>
-<text x="918" y="54" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1e293b">384p (Blue) / 768p (Amber) / 1280p (Red)</text>
-<text x="467" y="97" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">Qwen4-35B-A3B (vLLM W4A16 · L4)</text>
-<rect x="483" y="82" width="240.00" height="9" fill="#94a3b8" rx="2"/>
-<rect x="483" y="93" width="71.81" height="9" fill="#059669" rx="2"/>
-<text x="733" y="97" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">4155 / 1243 ms (3.34×)</text>
-<rect x="918" y="80" width="42.47" height="7" fill="#2563eb" rx="1.5"/>
-<rect x="918" y="89" width="103.58" height="7" fill="#d97706" rx="1.5"/>
-<rect x="918" y="98" width="207.20" height="7" fill="#dc2626" rx="1.5"/>
-<text x="1168" y="97" font-family="system-ui,sans-serif" font-size="10" fill="#334155">3837 / 9357 / 18718 ms</text>
-<rect x="12" y="110" width="1322" height="34" fill="#f8fafc" rx="4"/>
-<text x="467" y="131" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">Kimi-VL-A3B-16B (vLLM FP8 · L4)</text>
-<rect x="483" y="116" width="25.83" height="9" fill="#94a3b8" rx="2"/>
-<rect x="483" y="127" width="5.99" height="9" fill="#059669" rx="2"/>
-<text x="733" y="131" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">447 / 104 ms (4.31×)</text>
-<rect x="918" y="114" width="3.62" height="7" fill="#2563eb" rx="1.5"/>
-<rect x="918" y="123" width="10.58" height="7" fill="#d97706" rx="1.5"/>
-<text x="1168" y="131" font-family="system-ui,sans-serif" font-size="10" fill="#334155">327 / 956 / — ms</text>
-<text x="467" y="165" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">Qwen3.5-9B (vLLM FP8 · L4)</text>
-<rect x="483" y="150" width="27.06" height="9" fill="#94a3b8" rx="2"/>
-<rect x="483" y="161" width="11.59" height="9" fill="#059669" rx="2"/>
-<text x="733" y="165" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">468 / 201 ms (2.34×)</text>
-<rect x="918" y="148" width="3.45" height="7" fill="#2563eb" rx="1.5"/>
-<rect x="918" y="157" width="10.16" height="7" fill="#d97706" rx="1.5"/>
-<rect x="918" y="166" width="22.19" height="7" fill="#dc2626" rx="1.5"/>
-<text x="1168" y="165" font-family="system-ui,sans-serif" font-size="10" fill="#334155">312 / 917 / 2005 ms</text>
-<rect x="12" y="178" width="1322" height="34" fill="#f8fafc" rx="4"/>
-<text x="467" y="199" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">Qwen3-VL-8B (SGLang FP8 · L4)</text>
-<rect x="483" y="184" width="33.18" height="9" fill="#94a3b8" rx="2"/>
-<rect x="483" y="195" width="6.97" height="9" fill="#059669" rx="2"/>
-<text x="733" y="199" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">574 / 121 ms (4.76×)</text>
-<rect x="918" y="182" width="3.39" height="7" fill="#2563eb" rx="1.5"/>
-<rect x="918" y="191" width="11.80" height="7" fill="#d97706" rx="1.5"/>
-<rect x="918" y="200" width="48.78" height="7" fill="#dc2626" rx="1.5"/>
-<text x="1168" y="199" font-family="system-ui,sans-serif" font-size="10" fill="#334155">306 / 1066 / 4406 ms</text>
-<text x="467" y="233" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">Qwen3-VL-8B (vLLM FP8 · L4)</text>
-<rect x="483" y="218" width="34.84" height="9" fill="#94a3b8" rx="2"/>
-<rect x="483" y="229" width="5.82" height="9" fill="#059669" rx="2"/>
-<text x="733" y="233" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">603 / 101 ms (5.98×)</text>
-<rect x="918" y="216" width="4.30" height="7" fill="#2563eb" rx="1.5"/>
-<rect x="918" y="225" width="13.91" height="7" fill="#d97706" rx="1.5"/>
-<rect x="918" y="234" width="31.73" height="7" fill="#dc2626" rx="1.5"/>
-<text x="1168" y="233" font-family="system-ui,sans-serif" font-size="10" fill="#334155">388 / 1257 / 2866 ms</text>
-<rect x="12" y="246" width="1322" height="34" fill="#f8fafc" rx="4"/>
-<text x="467" y="267" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">Qwen3-VL-4B-Instruct (sglang BF16 · L4)</text>
-<rect x="483" y="252" width="19.66" height="9" fill="#94a3b8" rx="2"/>
-<rect x="483" y="263" width="5.09" height="9" fill="#059669" rx="2"/>
-<text x="733" y="267" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">340 / 88 ms (3.86×)</text>
-<rect x="918" y="250" width="2.61" height="7" fill="#2563eb" rx="1.5"/>
-<rect x="918" y="259" width="6.47" height="7" fill="#d97706" rx="1.5"/>
-<rect x="918" y="268" width="18.75" height="7" fill="#dc2626" rx="1.5"/>
-<text x="1168" y="267" font-family="system-ui,sans-serif" font-size="10" fill="#334155">236 / 584 / 1694 ms</text>
-<text x="467" y="301" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">Qwen3-VL-8B (vLLM BF16 · L4)</text>
-<rect x="483" y="286" width="31.41" height="9" fill="#94a3b8" rx="2"/>
-<rect x="483" y="297" width="8.45" height="9" fill="#059669" rx="2"/>
-<text x="733" y="301" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">544 / 146 ms (3.72×)</text>
-<rect x="918" y="284" width="3.97" height="7" fill="#2563eb" rx="1.5"/>
-<rect x="918" y="293" width="11.97" height="7" fill="#d97706" rx="1.5"/>
-<rect x="918" y="302" width="23.93" height="7" fill="#dc2626" rx="1.5"/>
-<text x="1168" y="301" font-family="system-ui,sans-serif" font-size="10" fill="#334155">359 / 1081 / 2162 ms</text>
-<rect x="12" y="314" width="1322" height="34" fill="#f8fafc" rx="4"/>
-<text x="467" y="335" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">Gemma-4-12B-it (vLLM FP8 · L4)</text>
-<rect x="483" y="320" width="10.05" height="9" fill="#94a3b8" rx="2"/>
-<rect x="483" y="331" width="7.86" height="9" fill="#059669" rx="2"/>
-<text x="733" y="335" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">174 / 136 ms (1.28×)</text>
-<rect x="918" y="318" width="4.70" height="7" fill="#2563eb" rx="1.5"/>
-<rect x="918" y="327" width="4.72" height="7" fill="#d97706" rx="1.5"/>
-<rect x="918" y="336" width="5.23" height="7" fill="#dc2626" rx="1.5"/>
-<text x="1168" y="335" font-family="system-ui,sans-serif" font-size="10" fill="#334155">425 / 427 / 472 ms</text>
-<text x="467" y="369" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">gemma-4-26B-A4B-it (vllm W4A16-AWQ · L4)</text>
-<rect x="483" y="354" width="20.26" height="9" fill="#94a3b8" rx="2"/>
-<rect x="483" y="365" width="10.02" height="9" fill="#059669" rx="2"/>
-<text x="733" y="369" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">351 / 173 ms (2.02×)</text>
-<rect x="918" y="352" width="8.66" height="7" fill="#2563eb" rx="1.5"/>
-<rect x="918" y="361" width="7.70" height="7" fill="#d97706" rx="1.5"/>
-<rect x="918" y="370" width="10.73" height="7" fill="#dc2626" rx="1.5"/>
-<text x="1168" y="369" font-family="system-ui,sans-serif" font-size="10" fill="#334155">782 / 695 / 970 ms</text>
-<rect x="12" y="382" width="1322" height="34" fill="#f8fafc" rx="4"/>
-<text x="467" y="403" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">Step3-VL-10B-FP8 (vllm FP8 · L4)</text>
-<rect x="483" y="388" width="74.46" height="9" fill="#94a3b8" rx="2"/>
-<rect x="483" y="399" width="5.39" height="9" fill="#059669" rx="2"/>
-<text x="733" y="403" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">1289 / 93 ms (13.82×)</text>
-<rect x="918" y="386" width="19.81" height="7" fill="#2563eb" rx="1.5"/>
-<rect x="918" y="395" width="56.29" height="7" fill="#d97706" rx="1.5"/>
-<rect x="918" y="404" width="105.03" height="7" fill="#dc2626" rx="1.5"/>
-<text x="1168" y="403" font-family="system-ui,sans-serif" font-size="10" fill="#334155">1790 / 5085 / 9488 ms</text>
-<text x="467" y="437" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">Mistral-Small-3.2-24B-Instruct-2506 (vllm W4A16-AWQ · L4)</text>
-<rect x="483" y="422" width="102.59" height="9" fill="#94a3b8" rx="2"/>
-<rect x="483" y="433" width="8.43" height="9" fill="#059669" rx="2"/>
-<text x="733" y="437" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">1776 / 146 ms (12.18×)</text>
-<rect x="918" y="420" width="14.09" height="7" fill="#2563eb" rx="1.5"/>
-<rect x="918" y="429" width="45.75" height="7" fill="#d97706" rx="1.5"/>
-<rect x="918" y="438" width="63.37" height="7" fill="#dc2626" rx="1.5"/>
-<text x="1168" y="437" font-family="system-ui,sans-serif" font-size="10" fill="#334155">1273 / 4133 / 5725 ms</text>
-<rect x="12" y="450" width="1322" height="34" fill="#f8fafc" rx="4"/>
-<text x="467" y="471" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">MiniCPM-o-2.6-8B (vLLM BF16 · L4)</text>
-<rect x="483" y="456" width="27.17" height="9" fill="#94a3b8" rx="2"/>
-<rect x="483" y="467" width="7.22" height="9" fill="#059669" rx="2"/>
-<text x="733" y="471" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">470 / 125 ms (3.76×)</text>
-<rect x="918" y="454" width="2.37" height="7" fill="#2563eb" rx="1.5"/>
-<rect x="918" y="463" width="12.33" height="7" fill="#d97706" rx="1.5"/>
-<rect x="918" y="472" width="23.55" height="7" fill="#dc2626" rx="1.5"/>
-<text x="1168" y="471" font-family="system-ui,sans-serif" font-size="10" fill="#334155">214 / 1114 / 2127 ms</text>
-<text x="467" y="505" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">gemma-4-E4B-it (vllm W4A16-AWQ · L4)</text>
-<rect x="483" y="490" width="14.26" height="9" fill="#94a3b8" rx="2"/>
-<rect x="483" y="501" width="10.06" height="9" fill="#059669" rx="2"/>
-<text x="733" y="505" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">247 / 174 ms (1.42×)</text>
-<rect x="918" y="488" width="5.58" height="7" fill="#2563eb" rx="1.5"/>
-<rect x="918" y="497" width="5.58" height="7" fill="#d97706" rx="1.5"/>
-<rect x="918" y="506" width="5.81" height="7" fill="#dc2626" rx="1.5"/>
-<text x="1168" y="505" font-family="system-ui,sans-serif" font-size="10" fill="#334155">504 / 504 / 524 ms</text>
-<rect x="12" y="518" width="1322" height="34" fill="#f8fafc" rx="4"/>
-<text x="467" y="539" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">GLM-4.6V-Flash (vllm W4A16-AWQ · T4)</text>
-<rect x="483" y="524" width="184.25" height="9" fill="#94a3b8" rx="2"/>
-<rect x="483" y="535" width="9.66" height="9" fill="#059669" rx="2"/>
-<text x="733" y="539" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">3190 / 167 ms (19.07×)</text>
-<rect x="918" y="522" width="14.72" height="7" fill="#2563eb" rx="1.5"/>
-<rect x="918" y="531" width="60.05" height="7" fill="#d97706" rx="1.5"/>
-<rect x="918" y="540" width="240.00" height="7" fill="#dc2626" rx="1.5"/>
-<text x="1168" y="539" font-family="system-ui,sans-serif" font-size="10" fill="#334155">1330 / 5425 / 21682 ms</text>
-<text x="467" y="573" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">MiniCPM-V-4.5-8B (vLLM AWQ-INT4 · T4)</text>
-<rect x="483" y="558" width="61.13" height="9" fill="#94a3b8" rx="2"/>
-<rect x="483" y="569" width="8.14" height="9" fill="#059669" rx="2"/>
-<text x="733" y="573" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">1058 / 141 ms (7.51×)</text>
-<rect x="918" y="556" width="6.92" height="7" fill="#2563eb" rx="1.5"/>
-<rect x="918" y="565" width="29.22" height="7" fill="#d97706" rx="1.5"/>
-<rect x="918" y="574" width="63.36" height="7" fill="#dc2626" rx="1.5"/>
-<text x="1168" y="573" font-family="system-ui,sans-serif" font-size="10" fill="#334155">625 / 2640 / 5724 ms</text>
-<rect x="12" y="586" width="1322" height="34" fill="#f8fafc" rx="4"/>
-<text x="467" y="607" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">Qwen3-VL-8B (vLLM AWQ-INT4 · T4)</text>
-<rect x="483" y="592" width="113.52" height="9" fill="#94a3b8" rx="2"/>
-<rect x="483" y="603" width="14.38" height="9" fill="#059669" rx="2"/>
-<text x="733" y="607" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">1965 / 249 ms (7.89×)</text>
-<rect x="918" y="590" width="12.67" height="7" fill="#2563eb" rx="1.5"/>
-<rect x="918" y="599" width="37.93" height="7" fill="#d97706" rx="1.5"/>
-<rect x="918" y="608" width="99.06" height="7" fill="#dc2626" rx="1.5"/>
-<text x="1168" y="607" font-family="system-ui,sans-serif" font-size="10" fill="#334155">1145 / 3427 / 8949 ms</text>
-<text x="467" y="641" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">gemma-4-E4B-it (vllm W4A16-AWQ · T4)</text>
-<rect x="483" y="626" width="25.03" height="9" fill="#94a3b8" rx="2"/>
-<rect x="483" y="637" width="10.74" height="9" fill="#059669" rx="2"/>
-<text x="733" y="641" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">433 / 186 ms (2.33×)</text>
-<rect x="918" y="624" width="15.01" height="7" fill="#2563eb" rx="1.5"/>
-<rect x="918" y="633" width="15.64" height="7" fill="#d97706" rx="1.5"/>
-<rect x="918" y="642" width="15.62" height="7" fill="#dc2626" rx="1.5"/>
-<text x="1168" y="641" font-family="system-ui,sans-serif" font-size="10" fill="#334155">1356 / 1413 / 1411 ms</text>
-<rect x="12" y="654" width="1322" height="34" fill="#f8fafc" rx="4"/>
-<text x="467" y="675" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">Phi-4-multimodal-instruct (vllm FP16 · T4)</text>
-<rect x="483" y="660" width="216.58" height="9" fill="#94a3b8" rx="2"/>
-<rect x="483" y="671" width="13.88" height="9" fill="#059669" rx="2"/>
-<text x="733" y="675" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">3750 / 240 ms (15.60×)</text>
-<rect x="918" y="658" width="8.52" height="7" fill="#2563eb" rx="1.5"/>
-<rect x="918" y="667" width="25.73" height="7" fill="#d97706" rx="1.5"/>
-<rect x="918" y="676" width="111.51" height="7" fill="#dc2626" rx="1.5"/>
-<text x="1168" y="675" font-family="system-ui,sans-serif" font-size="10" fill="#334155">770 / 2324 / 10074 ms</text>
-<line x1="483" y1="76" x2="483" y2="688" stroke="#475569" stroke-width="1.2"/>
-<line x1="918" y1="76" x2="918" y2="688" stroke="#475569" stroke-width="1.2"/>
+<text x="691.0" y="28" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16.5" font-weight="700" fill="#0f172a">Multimodal Acceleration Ablations: Prefix-Cache Reuse &amp; Visual Resolution Scaling (P50 TTFT ms)</text>
+<text x="498" y="54" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1e293b">1024p Cold (Gray) / Cached (Green)</text>
+<text x="940" y="54" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1e293b">384p (Blue) / 768p (Amber) / 1280p (Red)</text>
+<text x="482" y="97" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">Molmo2-8B (vllm BF16 · A100)</text>
+<text x="748" y="97" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">— / — ms</text>
+<rect x="940" y="80" width="1.70" height="7" fill="#2563eb" rx="1.5"/>
+<rect x="940" y="89" width="1.60" height="7" fill="#d97706" rx="1.5"/>
+<rect x="940" y="98" width="1.52" height="7" fill="#dc2626" rx="1.5"/>
+<text x="1190" y="97" font-family="system-ui,sans-serif" font-size="10" fill="#334155">270 / 255 / 241 ms</text>
+<rect x="12" y="110" width="1358" height="34" fill="#f8fafc" rx="4"/>
+<text x="482" y="131" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">UI-TARS-1.5-7B (vllm BF16 · A100)</text>
+<rect x="498" y="116" width="2.36" height="9" fill="#94a3b8" rx="2"/>
+<rect x="498" y="127" width="0.97" height="9" fill="#059669" rx="2"/>
+<text x="748" y="131" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">187 / 77 ms (2.44×)</text>
+<rect x="940" y="114" width="1.02" height="7" fill="#2563eb" rx="1.5"/>
+<rect x="940" y="123" width="1.46" height="7" fill="#d97706" rx="1.5"/>
+<rect x="940" y="132" width="2.42" height="7" fill="#dc2626" rx="1.5"/>
+<text x="1190" y="131" font-family="system-ui,sans-serif" font-size="10" fill="#334155">162 / 233 / 385 ms</text>
+<text x="482" y="165" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">Qwen4-35B-A3B (vLLM W4A16 · L4)</text>
+<rect x="498" y="150" width="52.45" height="9" fill="#94a3b8" rx="2"/>
+<rect x="498" y="161" width="15.69" height="9" fill="#059669" rx="2"/>
+<text x="748" y="165" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">4155 / 1243 ms (3.34×)</text>
+<rect x="940" y="148" width="24.16" height="7" fill="#2563eb" rx="1.5"/>
+<rect x="940" y="157" width="58.91" height="7" fill="#d97706" rx="1.5"/>
+<rect x="940" y="166" width="117.85" height="7" fill="#dc2626" rx="1.5"/>
+<text x="1190" y="165" font-family="system-ui,sans-serif" font-size="10" fill="#334155">3837 / 9357 / 18718 ms</text>
+<rect x="12" y="178" width="1358" height="34" fill="#f8fafc" rx="4"/>
+<text x="482" y="199" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">Kimi-VL-A3B-16B (vLLM FP8 · L4)</text>
+<rect x="498" y="184" width="5.64" height="9" fill="#94a3b8" rx="2"/>
+<rect x="498" y="195" width="1.31" height="9" fill="#059669" rx="2"/>
+<text x="748" y="199" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">447 / 104 ms (4.31×)</text>
+<rect x="940" y="182" width="2.06" height="7" fill="#2563eb" rx="1.5"/>
+<rect x="940" y="191" width="6.02" height="7" fill="#d97706" rx="1.5"/>
+<text x="1190" y="199" font-family="system-ui,sans-serif" font-size="10" fill="#334155">327 / 956 / — ms</text>
+<text x="482" y="233" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">Qwen3.5-9B (vLLM FP8 · L4)</text>
+<rect x="498" y="218" width="5.91" height="9" fill="#94a3b8" rx="2"/>
+<rect x="498" y="229" width="2.53" height="9" fill="#059669" rx="2"/>
+<text x="748" y="233" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">468 / 201 ms (2.34×)</text>
+<rect x="940" y="216" width="1.97" height="7" fill="#2563eb" rx="1.5"/>
+<rect x="940" y="225" width="5.78" height="7" fill="#d97706" rx="1.5"/>
+<rect x="940" y="234" width="12.62" height="7" fill="#dc2626" rx="1.5"/>
+<text x="1190" y="233" font-family="system-ui,sans-serif" font-size="10" fill="#334155">312 / 917 / 2005 ms</text>
+<rect x="12" y="246" width="1358" height="34" fill="#f8fafc" rx="4"/>
+<text x="482" y="267" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">Qwen3-VL-8B (SGLang FP8 · L4)</text>
+<rect x="498" y="252" width="7.25" height="9" fill="#94a3b8" rx="2"/>
+<rect x="498" y="263" width="1.52" height="9" fill="#059669" rx="2"/>
+<text x="748" y="267" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">574 / 121 ms (4.76×)</text>
+<rect x="940" y="250" width="1.93" height="7" fill="#2563eb" rx="1.5"/>
+<rect x="940" y="259" width="6.71" height="7" fill="#d97706" rx="1.5"/>
+<rect x="940" y="268" width="27.74" height="7" fill="#dc2626" rx="1.5"/>
+<text x="1190" y="267" font-family="system-ui,sans-serif" font-size="10" fill="#334155">306 / 1066 / 4406 ms</text>
+<text x="482" y="301" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">Qwen3-VL-8B (vLLM FP8 · L4)</text>
+<rect x="498" y="286" width="7.61" height="9" fill="#94a3b8" rx="2"/>
+<rect x="498" y="297" width="1.27" height="9" fill="#059669" rx="2"/>
+<text x="748" y="301" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">603 / 101 ms (5.98×)</text>
+<rect x="940" y="284" width="2.45" height="7" fill="#2563eb" rx="1.5"/>
+<rect x="940" y="293" width="7.91" height="7" fill="#d97706" rx="1.5"/>
+<rect x="940" y="302" width="18.05" height="7" fill="#dc2626" rx="1.5"/>
+<text x="1190" y="301" font-family="system-ui,sans-serif" font-size="10" fill="#334155">388 / 1257 / 2866 ms</text>
+<rect x="12" y="314" width="1358" height="34" fill="#f8fafc" rx="4"/>
+<text x="482" y="335" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">Qwen3-VL-4B-Instruct (sglang BF16 · L4)</text>
+<rect x="498" y="320" width="4.30" height="9" fill="#94a3b8" rx="2"/>
+<rect x="498" y="331" width="1.11" height="9" fill="#059669" rx="2"/>
+<text x="748" y="335" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">340 / 88 ms (3.86×)</text>
+<rect x="940" y="318" width="1.49" height="7" fill="#2563eb" rx="1.5"/>
+<rect x="940" y="327" width="3.68" height="7" fill="#d97706" rx="1.5"/>
+<rect x="940" y="336" width="10.67" height="7" fill="#dc2626" rx="1.5"/>
+<text x="1190" y="335" font-family="system-ui,sans-serif" font-size="10" fill="#334155">236 / 584 / 1694 ms</text>
+<text x="482" y="369" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">Qwen3-VL-8B (vLLM BF16 · L4)</text>
+<rect x="498" y="354" width="6.86" height="9" fill="#94a3b8" rx="2"/>
+<rect x="498" y="365" width="1.85" height="9" fill="#059669" rx="2"/>
+<text x="748" y="369" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">544 / 146 ms (3.72×)</text>
+<rect x="940" y="352" width="2.26" height="7" fill="#2563eb" rx="1.5"/>
+<rect x="940" y="361" width="6.81" height="7" fill="#d97706" rx="1.5"/>
+<rect x="940" y="370" width="13.61" height="7" fill="#dc2626" rx="1.5"/>
+<text x="1190" y="369" font-family="system-ui,sans-serif" font-size="10" fill="#334155">359 / 1081 / 2162 ms</text>
+<rect x="12" y="382" width="1358" height="34" fill="#f8fafc" rx="4"/>
+<text x="482" y="403" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">Gemma-4-12B-it (vLLM FP8 · L4)</text>
+<rect x="498" y="388" width="2.20" height="9" fill="#94a3b8" rx="2"/>
+<rect x="498" y="399" width="1.72" height="9" fill="#059669" rx="2"/>
+<text x="748" y="403" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">174 / 136 ms (1.28×)</text>
+<rect x="940" y="386" width="2.67" height="7" fill="#2563eb" rx="1.5"/>
+<rect x="940" y="395" width="2.69" height="7" fill="#d97706" rx="1.5"/>
+<rect x="940" y="404" width="2.97" height="7" fill="#dc2626" rx="1.5"/>
+<text x="1190" y="403" font-family="system-ui,sans-serif" font-size="10" fill="#334155">425 / 427 / 472 ms</text>
+<text x="482" y="437" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">gemma-4-26B-A4B-it (vllm W4A16-AWQ · L4)</text>
+<rect x="498" y="422" width="4.43" height="9" fill="#94a3b8" rx="2"/>
+<rect x="498" y="433" width="2.19" height="9" fill="#059669" rx="2"/>
+<text x="748" y="437" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">351 / 173 ms (2.02×)</text>
+<rect x="940" y="420" width="4.93" height="7" fill="#2563eb" rx="1.5"/>
+<rect x="940" y="429" width="4.38" height="7" fill="#d97706" rx="1.5"/>
+<rect x="940" y="438" width="6.10" height="7" fill="#dc2626" rx="1.5"/>
+<text x="1190" y="437" font-family="system-ui,sans-serif" font-size="10" fill="#334155">782 / 695 / 970 ms</text>
+<rect x="12" y="450" width="1358" height="34" fill="#f8fafc" rx="4"/>
+<text x="482" y="471" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">Step3-VL-10B-FP8 (vllm FP8 · L4)</text>
+<rect x="498" y="456" width="16.27" height="9" fill="#94a3b8" rx="2"/>
+<rect x="498" y="467" width="1.18" height="9" fill="#059669" rx="2"/>
+<text x="748" y="471" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">1289 / 93 ms (13.82×)</text>
+<rect x="940" y="454" width="11.27" height="7" fill="#2563eb" rx="1.5"/>
+<rect x="940" y="463" width="32.02" height="7" fill="#d97706" rx="1.5"/>
+<rect x="940" y="472" width="59.74" height="7" fill="#dc2626" rx="1.5"/>
+<text x="1190" y="471" font-family="system-ui,sans-serif" font-size="10" fill="#334155">1790 / 5085 / 9488 ms</text>
+<text x="482" y="505" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">NVIDIA-Nemotron-Nano-12B-v2-VL-FP8 (vllm FP8-ModelOpt · L4)</text>
+<rect x="498" y="490" width="9.17" height="9" fill="#94a3b8" rx="2"/>
+<rect x="498" y="501" width="6.84" height="9" fill="#059669" rx="2"/>
+<text x="748" y="505" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">727 / 542 ms (1.34×)</text>
+<rect x="940" y="488" width="2.63" height="7" fill="#2563eb" rx="1.5"/>
+<rect x="940" y="497" width="7.98" height="7" fill="#d97706" rx="1.5"/>
+<rect x="940" y="506" width="15.80" height="7" fill="#dc2626" rx="1.5"/>
+<text x="1190" y="505" font-family="system-ui,sans-serif" font-size="10" fill="#334155">417 / 1267 / 2510 ms</text>
+<rect x="12" y="518" width="1358" height="34" fill="#f8fafc" rx="4"/>
+<text x="482" y="539" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">Mistral-Small-3.2-24B-Instruct-2506 (vllm W4A16-AWQ · L4)</text>
+<rect x="498" y="524" width="22.42" height="9" fill="#94a3b8" rx="2"/>
+<rect x="498" y="535" width="1.84" height="9" fill="#059669" rx="2"/>
+<text x="748" y="539" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">1776 / 146 ms (12.18×)</text>
+<rect x="940" y="522" width="8.01" height="7" fill="#2563eb" rx="1.5"/>
+<rect x="940" y="531" width="26.02" height="7" fill="#d97706" rx="1.5"/>
+<rect x="940" y="540" width="36.04" height="7" fill="#dc2626" rx="1.5"/>
+<text x="1190" y="539" font-family="system-ui,sans-serif" font-size="10" fill="#334155">1273 / 4133 / 5725 ms</text>
+<text x="482" y="573" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">MiniCPM-o-2.6-8B (vLLM BF16 · L4)</text>
+<rect x="498" y="558" width="5.94" height="9" fill="#94a3b8" rx="2"/>
+<rect x="498" y="569" width="1.58" height="9" fill="#059669" rx="2"/>
+<text x="748" y="573" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">470 / 125 ms (3.76×)</text>
+<rect x="940" y="556" width="1.35" height="7" fill="#2563eb" rx="1.5"/>
+<rect x="940" y="565" width="7.01" height="7" fill="#d97706" rx="1.5"/>
+<rect x="940" y="574" width="13.39" height="7" fill="#dc2626" rx="1.5"/>
+<text x="1190" y="573" font-family="system-ui,sans-serif" font-size="10" fill="#334155">214 / 1114 / 2127 ms</text>
+<rect x="12" y="586" width="1358" height="34" fill="#f8fafc" rx="4"/>
+<text x="482" y="607" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">gemma-4-E4B-it (vllm W4A16-AWQ · L4)</text>
+<rect x="498" y="592" width="3.12" height="9" fill="#94a3b8" rx="2"/>
+<rect x="498" y="603" width="2.20" height="9" fill="#059669" rx="2"/>
+<text x="748" y="607" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">247 / 174 ms (1.42×)</text>
+<rect x="940" y="590" width="3.17" height="7" fill="#2563eb" rx="1.5"/>
+<rect x="940" y="599" width="3.17" height="7" fill="#d97706" rx="1.5"/>
+<rect x="940" y="608" width="3.30" height="7" fill="#dc2626" rx="1.5"/>
+<text x="1190" y="607" font-family="system-ui,sans-serif" font-size="10" fill="#334155">504 / 504 / 524 ms</text>
+<text x="482" y="641" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">GLM-4.6V-Flash (vllm W4A16-AWQ · T4)</text>
+<rect x="498" y="626" width="40.27" height="9" fill="#94a3b8" rx="2"/>
+<rect x="498" y="637" width="2.11" height="9" fill="#059669" rx="2"/>
+<text x="748" y="641" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">3190 / 167 ms (19.07×)</text>
+<rect x="940" y="624" width="8.37" height="7" fill="#2563eb" rx="1.5"/>
+<rect x="940" y="633" width="34.16" height="7" fill="#d97706" rx="1.5"/>
+<rect x="940" y="642" width="136.51" height="7" fill="#dc2626" rx="1.5"/>
+<text x="1190" y="641" font-family="system-ui,sans-serif" font-size="10" fill="#334155">1330 / 5425 / 21682 ms</text>
+<rect x="12" y="654" width="1358" height="34" fill="#f8fafc" rx="4"/>
+<text x="482" y="675" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">MiniCPM-V-4.5-8B (vLLM AWQ-INT4 · T4)</text>
+<rect x="498" y="660" width="13.36" height="9" fill="#94a3b8" rx="2"/>
+<rect x="498" y="671" width="1.78" height="9" fill="#059669" rx="2"/>
+<text x="748" y="675" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">1058 / 141 ms (7.51×)</text>
+<rect x="940" y="658" width="3.94" height="7" fill="#2563eb" rx="1.5"/>
+<rect x="940" y="667" width="16.62" height="7" fill="#d97706" rx="1.5"/>
+<rect x="940" y="676" width="36.04" height="7" fill="#dc2626" rx="1.5"/>
+<text x="1190" y="675" font-family="system-ui,sans-serif" font-size="10" fill="#334155">625 / 2640 / 5724 ms</text>
+<text x="482" y="709" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">Qwen3-VL-8B (vLLM AWQ-INT4 · T4)</text>
+<rect x="498" y="694" width="24.81" height="9" fill="#94a3b8" rx="2"/>
+<rect x="498" y="705" width="3.14" height="9" fill="#059669" rx="2"/>
+<text x="748" y="709" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">1965 / 249 ms (7.89×)</text>
+<rect x="940" y="692" width="7.21" height="7" fill="#2563eb" rx="1.5"/>
+<rect x="940" y="701" width="21.58" height="7" fill="#d97706" rx="1.5"/>
+<rect x="940" y="710" width="56.34" height="7" fill="#dc2626" rx="1.5"/>
+<text x="1190" y="709" font-family="system-ui,sans-serif" font-size="10" fill="#334155">1145 / 3427 / 8949 ms</text>
+<rect x="12" y="722" width="1358" height="34" fill="#f8fafc" rx="4"/>
+<text x="482" y="743" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">gemma-4-E4B-it (vllm W4A16-AWQ · T4)</text>
+<rect x="498" y="728" width="5.47" height="9" fill="#94a3b8" rx="2"/>
+<rect x="498" y="739" width="2.35" height="9" fill="#059669" rx="2"/>
+<text x="748" y="743" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">433 / 186 ms (2.33×)</text>
+<rect x="940" y="726" width="8.54" height="7" fill="#2563eb" rx="1.5"/>
+<rect x="940" y="735" width="8.90" height="7" fill="#d97706" rx="1.5"/>
+<rect x="940" y="744" width="8.89" height="7" fill="#dc2626" rx="1.5"/>
+<text x="1190" y="743" font-family="system-ui,sans-serif" font-size="10" fill="#334155">1356 / 1413 / 1411 ms</text>
+<text x="482" y="777" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">Phi-4-multimodal-instruct (vllm FP16 · T4)</text>
+<rect x="498" y="762" width="47.33" height="9" fill="#94a3b8" rx="2"/>
+<rect x="498" y="773" width="3.03" height="9" fill="#059669" rx="2"/>
+<text x="748" y="777" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">3750 / 240 ms (15.60×)</text>
+<rect x="940" y="760" width="4.85" height="7" fill="#2563eb" rx="1.5"/>
+<rect x="940" y="769" width="14.63" height="7" fill="#d97706" rx="1.5"/>
+<rect x="940" y="778" width="63.43" height="7" fill="#dc2626" rx="1.5"/>
+<text x="1190" y="777" font-family="system-ui,sans-serif" font-size="10" fill="#334155">770 / 2324 / 10074 ms</text>
+<rect x="12" y="790" width="1358" height="34" fill="#f8fafc" rx="4"/>
+<text x="482" y="811" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" font-weight="600" fill="#0f172a">deepseek-vl2-tiny (vllm FP16 · T4)</text>
+<rect x="498" y="796" width="240.00" height="9" fill="#94a3b8" rx="2"/>
+<rect x="498" y="807" width="8.08" height="9" fill="#059669" rx="2"/>
+<text x="748" y="811" font-family="system-ui,sans-serif" font-size="10" fill="#065f46">19013 / 640 ms (29.70×)</text>
+<rect x="940" y="794" width="65.55" height="7" fill="#2563eb" rx="1.5"/>
+<rect x="940" y="803" width="136.60" height="7" fill="#d97706" rx="1.5"/>
+<rect x="940" y="812" width="240.00" height="7" fill="#dc2626" rx="1.5"/>
+<text x="1190" y="811" font-family="system-ui,sans-serif" font-size="10" fill="#334155">10410 / 21695 / 38118 ms</text>
+<line x1="498" y1="76" x2="498" y2="824" stroke="#475569" stroke-width="1.2"/>
+<line x1="940" y1="76" x2="940" y2="824" stroke="#475569" stroke-width="1.2"/>
 </svg>

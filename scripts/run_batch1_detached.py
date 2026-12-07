@@ -32,8 +32,8 @@ FROZEN_MANIFEST_SHA256 = "9e39b960433c27088925c0b25166116cde8e76a3c8cfacdaff787d
 FROZEN_ARCHIVE_SHA256 = "6a94f04d75d70b29332728bee7bc13e9cab282e5e96b2fed434ab5441b92090a"
 
 DEFAULT_ASSIGNMENTS: dict[str, list[str]] = {
-    "b1_l4_1": ["step3_vl_10b_vllm_fp8", "molmo2_8b_vllm_fp8"],
-    "b1_l4_2": ["nemotron_nano_12b_v2_vl_fp8", "ui_tars_15_7b_vllm_fp8"],
+    "b1_l4_1": ["step3_vl_10b_vllm_fp8", "molmo2_8b_vllm_bf16"],
+    "b1_l4_2": ["nemotron_nano_12b_v2_vl_fp8", "ui_tars_15_7b_vllm_bf16"],
     "b1_t4_1": ["deepseek_vl2_tiny_vllm_fp16"],
     "b1_t4_2": ["phi4_multimodal_vllm_fp16"],
 }
