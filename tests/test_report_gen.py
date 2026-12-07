@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 import subprocess
 import tempfile
 import unittest
@@ -279,6 +280,36 @@ class TestReportGeneration(unittest.TestCase):
                 text=True,
             )
             self.assertEqual(chk.returncode, 0, msg=f"Mermaid check failed:\n{chk.stdout}\n{chk.stderr}")
+
+    def test_markdown_latex_math_and_links_hygiene(self) -> None:
+        repo_root = Path(__file__).resolve().parents[1]
+        for md_name in ("README.md", "REPORT.md"):
+            md_path = repo_root / md_name
+            in_fence = False
+            for line_no, line in enumerate(md_path.read_text(encoding="utf-8").splitlines(), 1):
+                if line.strip().startswith("```"):
+                    in_fence = not in_fence
+                    continue
+                if in_fence:
+                    continue
+                no_code = re.sub(r"`[^`]*`", "", line)
+                self.assertEqual(
+                    no_code.count("$") % 2,
+                    0,
+                    msg=f"{md_name}:{line_no} has unbalanced '$': {line}",
+                )
+                for expr in re.findall(r"\$([^$]+)\$", no_code):
+                    self.assertIsNone(
+                        re.search(r"(?<!\\)&", expr),
+                        msg=f"{md_name}:{line_no} contains unescaped '&' inside LaTeX math: {expr}",
+                    )
+                for link in re.findall(r"!?\[[^\]]*\]\(([^)]+)\)", line):
+                    if not link.startswith(("http://", "https://", "#")):
+                        rel = link.split("#")[0]
+                        self.assertTrue(
+                            (repo_root / rel).exists(),
+                            msg=f"{md_name}:{line_no} has broken relative path: {link}",
+                        )
 
 
 if __name__ == "__main__":

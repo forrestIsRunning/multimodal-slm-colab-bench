@@ -68,7 +68,7 @@ Understanding the compute, memory bandwidth, and precision constraints of each G
 
 - **Why Memory Bandwidth Governs Decode Speed (`TPOT`)**: Autoregressive token generation is predominantly memory-bandwidth-bound. Because `T4` and `L4` share `300 GB/s` GDDR6 bandwidth, dense `8B–12B` models saturate around `~55–65 ms/tok` single-stream `TPOT`, whereas **sparse MoE models** (e.g., `Kimi-VL-A3B` with only `2.8B` active weights read per token) cut decode latency down to `~15 ms/tok`.
 - **Hardware Precision Matching**: Enable **native `FP8` (`W8A8`)** on `L4` (`sm_89`) and `H100` (`sm_90`) for `1.6×+` throughput gains; on `T4` (`sm_75`) force `--dtype float16 --enforce-eager` with `AWQ/GPTQ W4A16`; on `A100` (`sm_80`) stick to `BF16` or `W4A16/W8A16` Marlin kernels since Ampere lacks native FP8 Tensor Cores.
-- **Quick VRAM Sizing Formula**: $\text{VRAM}_{\text{total}} \approx \text{Weights} + \text{ViT/Audio Encoders & Activations (1–3 GB)} + \text{KV Cache (2–8 GB)}$. Capping image resolution (`<=768p–1024p`) and context length (`8192`) is the fastest way to fit larger multimodal checkpoints cleanly on `16 GB`–`24 GB` Colab GPUs.
+- **Quick VRAM Sizing Formula**: $\text{VRAM}_{\text{total}} \approx \text{Weights} + \text{ViT/Audio Encoders and Activations (1-3 GB)} + \text{KV Cache (2-8 GB)}$. Capping image resolution (`<=768p–1024p`) and context length (`8192`) is the fastest way to fit larger multimodal checkpoints cleanly on `16 GB`–`24 GB` Colab GPUs.
 
 ## Repository Structure
 
