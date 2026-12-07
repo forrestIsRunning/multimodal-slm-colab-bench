@@ -7,7 +7,7 @@ Empirical multi-scale benchmark of open-source multimodal models on Google Colab
 
 ## Highlights
 
-- **Live Colab Coverage**: 12 × `NVIDIA L4`, 4 × `Tesla T4` (16 end-to-end runs). Raw summaries and per-item logs are stored in [`results/`](./results/).
+- **Live Colab Coverage**: 13 × `NVIDIA L4`, 5 × `Tesla T4` (18 end-to-end runs). Raw summaries and per-item logs are stored in [`results/`](./results/).
 - **Track A — Serving Acceleration Ablations**: Unified SSE streaming measurements of `TTFT (P50/P95/P99)`, `TPOT`, `c=1..16` concurrency scaling, **`SGLang` vs. `vLLM` engine comparisons**, **`BF16` vs. `FP8` vs. `AWQ/GPTQ INT4` quantization**, **`384p/768p/1280p` resolution budgeting**, and **multi-turn prefix caching (`RadixAttention` / `APC`)**.
 - **Track B — Unified 6-Dimension Evaluation (150 frozen items + 95% Bootstrap CI)**:
   1. `MMMU` (College-level STEM & humanities diagrams)
@@ -35,6 +35,7 @@ Empirical multi-scale benchmark of open-source multimodal models on Google Colab
 | **Qwen3-VL-8B (vLLM BF16 · L4)** | L4 | `109.1` (c=16) | `304.7` | 92.0% | 56.0% | 0.0% *(N/A)* | **66.40%** | **55.33%** |
 | **Gemma-4-12B-it (vLLM FP8 · L4)** | L4 | `180.6` (c=16) | `162.6` | 72.0% | 64.0% | 76.0% | **65.60%** | **67.33%** |
 | **gemma-4-26B-A4B-it (vllm W4A16-AWQ · L4)** | L4 | `80.9` (c=16) | `343.7` | 68.0% | 64.0% | 0.0% *(N/A)* | **62.40%** | **52.00%** |
+| **Step3-VL-10B-FP8 (vllm FP8 · L4)** | L4 | `54.7` (c=8) | `1159.8` | 76.0% | 56.0% | 0.0% *(N/A)* | **61.60%** | **51.33%** |
 | **Mistral-Small-3.2-24B-Instruct-2506 (vllm W4A16-AWQ · L4)** | L4 | `53.8` (c=8) | `1069.0` | 36.0% | 36.0% | 0.0% *(N/A)* | **54.40%** | **45.33%** |
 | **MiniCPM-o-2.6-8B (vLLM BF16 · L4)** | L4 | `151.5` (c=16) | `361.6` | 24.0% | 52.0% | 72.0% | **52.80%** | **56.00%** |
 | **gemma-4-E4B-it (vllm W4A16-AWQ · L4)** | L4 | `89.0` (c=16) | `235.8` | 4.0% | 48.0% | 48.0% | **47.20%** | **47.33%** |
@@ -42,6 +43,7 @@ Empirical multi-scale benchmark of open-source multimodal models on Google Colab
 | **MiniCPM-V-4.5-8B (vLLM AWQ-INT4 · T4)** | T4 | `63.5` (c=8) | `732.4` | 76.0% | 76.0% | 0.0% *(N/A)* | **66.40%** | **55.33%** |
 | **Qwen3-VL-8B (vLLM AWQ-INT4 · T4)** | T4 | `57.9` (c=8) | `953.1` | 92.0% | 52.0% | 0.0% *(N/A)* | **64.80%** | **54.00%** |
 | **gemma-4-E4B-it (vllm W4A16-AWQ · T4)** | T4 | `67.6` (c=16) | `429.4` | 4.0% | 48.0% | 0.0% *(N/A)* | **44.00%** | **36.67%** |
+| **Phi-4-multimodal-instruct (vllm FP16 · T4)** | T4 | `32.9` (c=4) | `1333.1` | 0.0% | 16.0% | 36.0% | **29.60%** | **30.67%** |
 
 ![6-Dim Capability](./assets/capability_6dim_grouped.svg)
 

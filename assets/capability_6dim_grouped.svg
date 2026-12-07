@@ -20,19 +20,23 @@
 <rect x="976" y="83" width="12" height="11" rx="2" fill="#ea580c"/>
 <text x="994" y="92" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">gemma-4-26B-A4B-it (vllm W4A16-AWQ · L4)</text>
 <rect x="70" y="103" width="12" height="11" rx="2" fill="#0d9488"/>
-<text x="88" y="112" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">Mistral-Small-3.2-24B-Instruct-2506 (vllm W4A16-AWQ · L4)</text>
+<text x="88" y="112" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">Step3-VL-10B-FP8 (vllm FP8 · L4)</text>
 <rect x="523" y="103" width="12" height="11" rx="2" fill="#65a30d"/>
-<text x="541" y="112" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">MiniCPM-o-2.6-8B (vLLM BF16 · L4)</text>
+<text x="541" y="112" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">Mistral-Small-3.2-24B-Instruct-2506 (vllm W4A16-AWQ · L4)</text>
 <rect x="976" y="103" width="12" height="11" rx="2" fill="#475569"/>
-<text x="994" y="112" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">gemma-4-E4B-it (vllm W4A16-AWQ · L4)</text>
+<text x="994" y="112" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">MiniCPM-o-2.6-8B (vLLM BF16 · L4)</text>
 <rect x="70" y="123" width="12" height="11" rx="2" fill="#9f1239"/>
-<text x="88" y="132" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">GLM-4.6V-Flash (vllm W4A16-AWQ · T4)</text>
+<text x="88" y="132" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">gemma-4-E4B-it (vllm W4A16-AWQ · L4)</text>
 <rect x="523" y="123" width="12" height="11" rx="2" fill="#854d0e"/>
-<text x="541" y="132" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">MiniCPM-V-4.5-8B (vLLM AWQ-INT4 · T4)</text>
+<text x="541" y="132" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">GLM-4.6V-Flash (vllm W4A16-AWQ · T4)</text>
 <rect x="976" y="123" width="12" height="11" rx="2" fill="#1e40af"/>
-<text x="994" y="132" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">Qwen3-VL-8B (vLLM AWQ-INT4 · T4)</text>
+<text x="994" y="132" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">MiniCPM-V-4.5-8B (vLLM AWQ-INT4 · T4)</text>
 <rect x="70" y="143" width="12" height="11" rx="2" fill="#047857"/>
-<text x="88" y="152" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">gemma-4-E4B-it (vllm W4A16-AWQ · T4)</text>
+<text x="88" y="152" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">Qwen3-VL-8B (vLLM AWQ-INT4 · T4)</text>
+<rect x="523" y="143" width="12" height="11" rx="2" fill="#a21caf"/>
+<text x="541" y="152" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">gemma-4-E4B-it (vllm W4A16-AWQ · T4)</text>
+<rect x="976" y="143" width="12" height="11" rx="2" fill="#a16207"/>
+<text x="994" y="152" font-family="system-ui,sans-serif" font-size="10.5" fill="#1e293b">Phi-4-multimodal-instruct (vllm FP16 · T4)</text>
 <line x1="70" y1="368.0" x2="1429" y2="368.0" stroke="#e2e8f0" stroke-dasharray="4,4"/>
 <text x="62" y="372.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" fill="#475569">0%</text>
 <line x1="70" y1="332.0" x2="1429" y2="332.0" stroke="#e2e8f0" stroke-dasharray="4,4"/>
@@ -59,189 +63,211 @@
 <line x1="70" y1="432.0" x2="1429" y2="432.0" stroke="#e2e8f0" stroke-dasharray="4,4"/>
 <text x="62" y="436.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" fill="#475569">100%</text>
 <line x1="70" y1="612" x2="1429" y2="612" stroke="#334155" stroke-width="1.5"/>
-<rect x="136.5" y="278.0" width="18.5" height="90.0" fill="#2563eb" rx="2"><title>Qwen4-35B-A3B (vLLM W4A16 · L4): 50.0%</title></rect>
-<text x="145.8" y="274.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">50</text>
-<rect x="156.5" y="281.6" width="18.5" height="86.4" fill="#059669" rx="2"><title>Kimi-VL-A3B-16B (vLLM FP8 · L4): 48.0%</title></rect>
-<text x="165.8" y="277.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">48</text>
-<rect x="176.5" y="296.0" width="18.5" height="72.0" fill="#d97706" rx="2"><title>Qwen3.5-9B (vLLM FP8 · L4): 40.0%</title></rect>
-<text x="185.8" y="292.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">40</text>
-<rect x="196.5" y="281.6" width="18.5" height="86.4" fill="#dc2626" rx="2"><title>Qwen3-VL-8B (SGLang FP8 · L4): 48.0%</title></rect>
-<text x="205.8" y="277.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">48</text>
-<rect x="216.5" y="296.0" width="18.5" height="72.0" fill="#7c3aed" rx="2"><title>Qwen3-VL-8B (vLLM FP8 · L4): 40.0%</title></rect>
-<text x="225.8" y="292.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">40</text>
-<rect x="236.5" y="310.4" width="18.5" height="57.6" fill="#0891b2" rx="2"><title>Qwen3-VL-4B-Instruct (sglang BF16 · L4): 32.0%</title></rect>
-<text x="245.8" y="306.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">32</text>
-<rect x="256.5" y="296.0" width="18.5" height="72.0" fill="#db2777" rx="2"><title>Qwen3-VL-8B (vLLM BF16 · L4): 40.0%</title></rect>
-<text x="265.8" y="292.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">40</text>
-<rect x="276.5" y="252.8" width="18.5" height="115.2" fill="#4f46e5" rx="2"><title>Gemma-4-12B-it (vLLM FP8 · L4): 64.0%</title></rect>
-<text x="285.8" y="248.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">64</text>
-<rect x="296.5" y="274.4" width="18.5" height="93.6" fill="#ea580c" rx="2"><title>gemma-4-26B-A4B-it (vllm W4A16-AWQ · L4): 52.0%</title></rect>
-<text x="305.8" y="270.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">52</text>
-<rect x="316.5" y="274.4" width="18.5" height="93.6" fill="#0d9488" rx="2"><title>Mistral-Small-3.2-24B-Instruct-2506 (vllm W4A16-AWQ · L4): 52.0%</title></rect>
+<rect x="116.5" y="278.0" width="18.5" height="90.0" fill="#2563eb" rx="2"><title>Qwen4-35B-A3B (vLLM W4A16 · L4): 50.0%</title></rect>
+<text x="125.8" y="274.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">50</text>
+<rect x="136.5" y="281.6" width="18.5" height="86.4" fill="#059669" rx="2"><title>Kimi-VL-A3B-16B (vLLM FP8 · L4): 48.0%</title></rect>
+<text x="145.8" y="277.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">48</text>
+<rect x="156.5" y="296.0" width="18.5" height="72.0" fill="#d97706" rx="2"><title>Qwen3.5-9B (vLLM FP8 · L4): 40.0%</title></rect>
+<text x="165.8" y="292.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">40</text>
+<rect x="176.5" y="281.6" width="18.5" height="86.4" fill="#dc2626" rx="2"><title>Qwen3-VL-8B (SGLang FP8 · L4): 48.0%</title></rect>
+<text x="185.8" y="277.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">48</text>
+<rect x="196.5" y="296.0" width="18.5" height="72.0" fill="#7c3aed" rx="2"><title>Qwen3-VL-8B (vLLM FP8 · L4): 40.0%</title></rect>
+<text x="205.8" y="292.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">40</text>
+<rect x="216.5" y="310.4" width="18.5" height="57.6" fill="#0891b2" rx="2"><title>Qwen3-VL-4B-Instruct (sglang BF16 · L4): 32.0%</title></rect>
+<text x="225.8" y="306.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">32</text>
+<rect x="236.5" y="296.0" width="18.5" height="72.0" fill="#db2777" rx="2"><title>Qwen3-VL-8B (vLLM BF16 · L4): 40.0%</title></rect>
+<text x="245.8" y="292.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">40</text>
+<rect x="256.5" y="252.8" width="18.5" height="115.2" fill="#4f46e5" rx="2"><title>Gemma-4-12B-it (vLLM FP8 · L4): 64.0%</title></rect>
+<text x="265.8" y="248.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">64</text>
+<rect x="276.5" y="274.4" width="18.5" height="93.6" fill="#ea580c" rx="2"><title>gemma-4-26B-A4B-it (vllm W4A16-AWQ · L4): 52.0%</title></rect>
+<text x="285.8" y="270.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">52</text>
+<rect x="296.5" y="296.0" width="18.5" height="72.0" fill="#0d9488" rx="2"><title>Step3-VL-10B-FP8 (vllm FP8 · L4): 40.0%</title></rect>
+<text x="305.8" y="292.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">40</text>
+<rect x="316.5" y="274.4" width="18.5" height="93.6" fill="#65a30d" rx="2"><title>Mistral-Small-3.2-24B-Instruct-2506 (vllm W4A16-AWQ · L4): 52.0%</title></rect>
 <text x="325.8" y="270.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">52</text>
-<rect x="336.5" y="303.2" width="18.5" height="64.8" fill="#65a30d" rx="2"><title>MiniCPM-o-2.6-8B (vLLM BF16 · L4): 36.0%</title></rect>
+<rect x="336.5" y="303.2" width="18.5" height="64.8" fill="#475569" rx="2"><title>MiniCPM-o-2.6-8B (vLLM BF16 · L4): 36.0%</title></rect>
 <text x="345.8" y="299.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">36</text>
-<rect x="356.5" y="288.8" width="18.5" height="79.2" fill="#475569" rx="2"><title>gemma-4-E4B-it (vllm W4A16-AWQ · L4): 44.0%</title></rect>
+<rect x="356.5" y="288.8" width="18.5" height="79.2" fill="#9f1239" rx="2"><title>gemma-4-E4B-it (vllm W4A16-AWQ · L4): 44.0%</title></rect>
 <text x="365.8" y="284.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">44</text>
-<rect x="376.5" y="288.8" width="18.5" height="79.2" fill="#9f1239" rx="2"><title>GLM-4.6V-Flash (vllm W4A16-AWQ · T4): 44.0%</title></rect>
+<rect x="376.5" y="288.8" width="18.5" height="79.2" fill="#854d0e" rx="2"><title>GLM-4.6V-Flash (vllm W4A16-AWQ · T4): 44.0%</title></rect>
 <text x="385.8" y="284.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">44</text>
-<rect x="396.5" y="296.0" width="18.5" height="72.0" fill="#854d0e" rx="2"><title>MiniCPM-V-4.5-8B (vLLM AWQ-INT4 · T4): 40.0%</title></rect>
+<rect x="396.5" y="296.0" width="18.5" height="72.0" fill="#1e40af" rx="2"><title>MiniCPM-V-4.5-8B (vLLM AWQ-INT4 · T4): 40.0%</title></rect>
 <text x="405.8" y="292.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">40</text>
-<rect x="416.5" y="296.0" width="18.5" height="72.0" fill="#1e40af" rx="2"><title>Qwen3-VL-8B (vLLM AWQ-INT4 · T4): 40.0%</title></rect>
+<rect x="416.5" y="296.0" width="18.5" height="72.0" fill="#047857" rx="2"><title>Qwen3-VL-8B (vLLM AWQ-INT4 · T4): 40.0%</title></rect>
 <text x="425.8" y="292.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">40</text>
-<rect x="436.5" y="281.6" width="18.5" height="86.4" fill="#047857" rx="2"><title>gemma-4-E4B-it (vllm W4A16-AWQ · T4): 48.0%</title></rect>
+<rect x="436.5" y="281.6" width="18.5" height="86.4" fill="#a21caf" rx="2"><title>gemma-4-E4B-it (vllm W4A16-AWQ · T4): 48.0%</title></rect>
 <text x="445.8" y="277.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">48</text>
+<rect x="456.5" y="310.4" width="18.5" height="57.6" fill="#a16207" rx="2"><title>Phi-4-multimodal-instruct (vllm FP16 · T4): 32.0%</title></rect>
+<text x="465.8" y="306.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">32</text>
 <text x="296.5" y="392" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#0f172a">MMMU STEM</text>
-<rect x="589.5" y="245.6" width="18.5" height="122.4" fill="#2563eb" rx="2"><title>Qwen4-35B-A3B (vLLM W4A16 · L4): 68.0%</title></rect>
-<text x="598.8" y="241.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">68</text>
-<rect x="609.5" y="231.2" width="18.5" height="136.8" fill="#059669" rx="2"><title>Kimi-VL-A3B-16B (vLLM FP8 · L4): 76.0%</title></rect>
-<text x="618.8" y="227.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">76</text>
-<rect x="629.5" y="260.0" width="18.5" height="108.0" fill="#d97706" rx="2"><title>Qwen3.5-9B (vLLM FP8 · L4): 60.0%</title></rect>
+<rect x="569.5" y="245.6" width="18.5" height="122.4" fill="#2563eb" rx="2"><title>Qwen4-35B-A3B (vLLM W4A16 · L4): 68.0%</title></rect>
+<text x="578.8" y="241.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">68</text>
+<rect x="589.5" y="231.2" width="18.5" height="136.8" fill="#059669" rx="2"><title>Kimi-VL-A3B-16B (vLLM FP8 · L4): 76.0%</title></rect>
+<text x="598.8" y="227.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">76</text>
+<rect x="609.5" y="260.0" width="18.5" height="108.0" fill="#d97706" rx="2"><title>Qwen3.5-9B (vLLM FP8 · L4): 60.0%</title></rect>
+<text x="618.8" y="256.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">60</text>
+<rect x="629.5" y="260.0" width="18.5" height="108.0" fill="#dc2626" rx="2"><title>Qwen3-VL-8B (SGLang FP8 · L4): 60.0%</title></rect>
 <text x="638.8" y="256.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">60</text>
-<rect x="649.5" y="260.0" width="18.5" height="108.0" fill="#dc2626" rx="2"><title>Qwen3-VL-8B (SGLang FP8 · L4): 60.0%</title></rect>
-<text x="658.8" y="256.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">60</text>
-<rect x="669.5" y="267.2" width="18.5" height="100.8" fill="#7c3aed" rx="2"><title>Qwen3-VL-8B (vLLM FP8 · L4): 56.0%</title></rect>
-<text x="678.8" y="263.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">56</text>
-<rect x="689.5" y="252.8" width="18.5" height="115.2" fill="#0891b2" rx="2"><title>Qwen3-VL-4B-Instruct (sglang BF16 · L4): 64.0%</title></rect>
-<text x="698.8" y="248.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">64</text>
-<rect x="709.5" y="267.2" width="18.5" height="100.8" fill="#db2777" rx="2"><title>Qwen3-VL-8B (vLLM BF16 · L4): 56.0%</title></rect>
+<rect x="649.5" y="267.2" width="18.5" height="100.8" fill="#7c3aed" rx="2"><title>Qwen3-VL-8B (vLLM FP8 · L4): 56.0%</title></rect>
+<text x="658.8" y="263.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">56</text>
+<rect x="669.5" y="252.8" width="18.5" height="115.2" fill="#0891b2" rx="2"><title>Qwen3-VL-4B-Instruct (sglang BF16 · L4): 64.0%</title></rect>
+<text x="678.8" y="248.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">64</text>
+<rect x="689.5" y="267.2" width="18.5" height="100.8" fill="#db2777" rx="2"><title>Qwen3-VL-8B (vLLM BF16 · L4): 56.0%</title></rect>
+<text x="698.8" y="263.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">56</text>
+<rect x="709.5" y="267.2" width="18.5" height="100.8" fill="#4f46e5" rx="2"><title>Gemma-4-12B-it (vLLM FP8 · L4): 56.0%</title></rect>
 <text x="718.8" y="263.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">56</text>
-<rect x="729.5" y="267.2" width="18.5" height="100.8" fill="#4f46e5" rx="2"><title>Gemma-4-12B-it (vLLM FP8 · L4): 56.0%</title></rect>
-<text x="738.8" y="263.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">56</text>
-<rect x="749.5" y="274.4" width="18.5" height="93.6" fill="#ea580c" rx="2"><title>gemma-4-26B-A4B-it (vllm W4A16-AWQ · L4): 52.0%</title></rect>
-<text x="758.8" y="270.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">52</text>
-<rect x="769.5" y="252.8" width="18.5" height="115.2" fill="#0d9488" rx="2"><title>Mistral-Small-3.2-24B-Instruct-2506 (vllm W4A16-AWQ · L4): 64.0%</title></rect>
+<rect x="729.5" y="274.4" width="18.5" height="93.6" fill="#ea580c" rx="2"><title>gemma-4-26B-A4B-it (vllm W4A16-AWQ · L4): 52.0%</title></rect>
+<text x="738.8" y="270.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">52</text>
+<rect x="749.5" y="288.8" width="18.5" height="79.2" fill="#0d9488" rx="2"><title>Step3-VL-10B-FP8 (vllm FP8 · L4): 44.0%</title></rect>
+<text x="758.8" y="284.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">44</text>
+<rect x="769.5" y="252.8" width="18.5" height="115.2" fill="#65a30d" rx="2"><title>Mistral-Small-3.2-24B-Instruct-2506 (vllm W4A16-AWQ · L4): 64.0%</title></rect>
 <text x="778.8" y="248.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">64</text>
-<rect x="789.5" y="245.6" width="18.5" height="122.4" fill="#65a30d" rx="2"><title>MiniCPM-o-2.6-8B (vLLM BF16 · L4): 68.0%</title></rect>
+<rect x="789.5" y="245.6" width="18.5" height="122.4" fill="#475569" rx="2"><title>MiniCPM-o-2.6-8B (vLLM BF16 · L4): 68.0%</title></rect>
 <text x="798.8" y="241.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">68</text>
-<rect x="809.5" y="260.0" width="18.5" height="108.0" fill="#475569" rx="2"><title>gemma-4-E4B-it (vllm W4A16-AWQ · L4): 60.0%</title></rect>
+<rect x="809.5" y="260.0" width="18.5" height="108.0" fill="#9f1239" rx="2"><title>gemma-4-E4B-it (vllm W4A16-AWQ · L4): 60.0%</title></rect>
 <text x="818.8" y="256.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">60</text>
-<rect x="829.5" y="245.6" width="18.5" height="122.4" fill="#9f1239" rx="2"><title>GLM-4.6V-Flash (vllm W4A16-AWQ · T4): 68.0%</title></rect>
+<rect x="829.5" y="245.6" width="18.5" height="122.4" fill="#854d0e" rx="2"><title>GLM-4.6V-Flash (vllm W4A16-AWQ · T4): 68.0%</title></rect>
 <text x="838.8" y="241.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">68</text>
-<rect x="849.5" y="267.2" width="18.5" height="100.8" fill="#854d0e" rx="2"><title>MiniCPM-V-4.5-8B (vLLM AWQ-INT4 · T4): 56.0%</title></rect>
+<rect x="849.5" y="267.2" width="18.5" height="100.8" fill="#1e40af" rx="2"><title>MiniCPM-V-4.5-8B (vLLM AWQ-INT4 · T4): 56.0%</title></rect>
 <text x="858.8" y="263.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">56</text>
-<rect x="869.5" y="274.4" width="18.5" height="93.6" fill="#1e40af" rx="2"><title>Qwen3-VL-8B (vLLM AWQ-INT4 · T4): 52.0%</title></rect>
+<rect x="869.5" y="274.4" width="18.5" height="93.6" fill="#047857" rx="2"><title>Qwen3-VL-8B (vLLM AWQ-INT4 · T4): 52.0%</title></rect>
 <text x="878.8" y="270.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">52</text>
-<rect x="889.5" y="288.8" width="18.5" height="79.2" fill="#047857" rx="2"><title>gemma-4-E4B-it (vllm W4A16-AWQ · T4): 44.0%</title></rect>
+<rect x="889.5" y="288.8" width="18.5" height="79.2" fill="#a21caf" rx="2"><title>gemma-4-E4B-it (vllm W4A16-AWQ · T4): 44.0%</title></rect>
 <text x="898.8" y="284.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">44</text>
+<rect x="909.5" y="296.0" width="18.5" height="72.0" fill="#a16207" rx="2"><title>Phi-4-multimodal-instruct (vllm FP16 · T4): 40.0%</title></rect>
+<text x="918.8" y="292.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">40</text>
 <text x="749.5" y="392" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#0f172a">MathVista</text>
-<rect x="1042.5" y="202.4" width="18.5" height="165.6" fill="#2563eb" rx="2"><title>Qwen4-35B-A3B (vLLM W4A16 · L4): 92.0%</title></rect>
-<text x="1051.8" y="198.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">92</text>
-<rect x="1062.5" y="209.6" width="18.5" height="158.4" fill="#059669" rx="2"><title>Kimi-VL-A3B-16B (vLLM FP8 · L4): 88.0%</title></rect>
-<text x="1071.8" y="205.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">88</text>
-<rect x="1082.5" y="195.2" width="18.5" height="172.8" fill="#d97706" rx="2"><title>Qwen3.5-9B (vLLM FP8 · L4): 96.0%</title></rect>
-<text x="1091.8" y="191.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">96</text>
-<rect x="1102.5" y="202.4" width="18.5" height="165.6" fill="#dc2626" rx="2"><title>Qwen3-VL-8B (SGLang FP8 · L4): 92.0%</title></rect>
-<text x="1111.8" y="198.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">92</text>
-<rect x="1122.5" y="216.8" width="18.5" height="151.2" fill="#7c3aed" rx="2"><title>Qwen3-VL-8B (vLLM FP8 · L4): 84.0%</title></rect>
-<text x="1131.8" y="212.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">84</text>
-<rect x="1142.5" y="209.6" width="18.5" height="158.4" fill="#0891b2" rx="2"><title>Qwen3-VL-4B-Instruct (sglang BF16 · L4): 88.0%</title></rect>
+<rect x="1022.5" y="202.4" width="18.5" height="165.6" fill="#2563eb" rx="2"><title>Qwen4-35B-A3B (vLLM W4A16 · L4): 92.0%</title></rect>
+<text x="1031.8" y="198.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">92</text>
+<rect x="1042.5" y="209.6" width="18.5" height="158.4" fill="#059669" rx="2"><title>Kimi-VL-A3B-16B (vLLM FP8 · L4): 88.0%</title></rect>
+<text x="1051.8" y="205.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">88</text>
+<rect x="1062.5" y="195.2" width="18.5" height="172.8" fill="#d97706" rx="2"><title>Qwen3.5-9B (vLLM FP8 · L4): 96.0%</title></rect>
+<text x="1071.8" y="191.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">96</text>
+<rect x="1082.5" y="202.4" width="18.5" height="165.6" fill="#dc2626" rx="2"><title>Qwen3-VL-8B (SGLang FP8 · L4): 92.0%</title></rect>
+<text x="1091.8" y="198.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">92</text>
+<rect x="1102.5" y="216.8" width="18.5" height="151.2" fill="#7c3aed" rx="2"><title>Qwen3-VL-8B (vLLM FP8 · L4): 84.0%</title></rect>
+<text x="1111.8" y="212.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">84</text>
+<rect x="1122.5" y="209.6" width="18.5" height="158.4" fill="#0891b2" rx="2"><title>Qwen3-VL-4B-Instruct (sglang BF16 · L4): 88.0%</title></rect>
+<text x="1131.8" y="205.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">88</text>
+<rect x="1142.5" y="209.6" width="18.5" height="158.4" fill="#db2777" rx="2"><title>Qwen3-VL-8B (vLLM BF16 · L4): 88.0%</title></rect>
 <text x="1151.8" y="205.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">88</text>
-<rect x="1162.5" y="209.6" width="18.5" height="158.4" fill="#db2777" rx="2"><title>Qwen3-VL-8B (vLLM BF16 · L4): 88.0%</title></rect>
-<text x="1171.8" y="205.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">88</text>
-<rect x="1182.5" y="238.4" width="18.5" height="129.6" fill="#4f46e5" rx="2"><title>Gemma-4-12B-it (vLLM FP8 · L4): 72.0%</title></rect>
-<text x="1191.8" y="234.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">72</text>
-<rect x="1202.5" y="231.2" width="18.5" height="136.8" fill="#ea580c" rx="2"><title>gemma-4-26B-A4B-it (vllm W4A16-AWQ · L4): 76.0%</title></rect>
-<text x="1211.8" y="227.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">76</text>
-<rect x="1222.5" y="216.8" width="18.5" height="151.2" fill="#0d9488" rx="2"><title>Mistral-Small-3.2-24B-Instruct-2506 (vllm W4A16-AWQ · L4): 84.0%</title></rect>
+<rect x="1162.5" y="238.4" width="18.5" height="129.6" fill="#4f46e5" rx="2"><title>Gemma-4-12B-it (vLLM FP8 · L4): 72.0%</title></rect>
+<text x="1171.8" y="234.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">72</text>
+<rect x="1182.5" y="231.2" width="18.5" height="136.8" fill="#ea580c" rx="2"><title>gemma-4-26B-A4B-it (vllm W4A16-AWQ · L4): 76.0%</title></rect>
+<text x="1191.8" y="227.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">76</text>
+<rect x="1202.5" y="202.4" width="18.5" height="165.6" fill="#0d9488" rx="2"><title>Step3-VL-10B-FP8 (vllm FP8 · L4): 92.0%</title></rect>
+<text x="1211.8" y="198.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">92</text>
+<rect x="1222.5" y="216.8" width="18.5" height="151.2" fill="#65a30d" rx="2"><title>Mistral-Small-3.2-24B-Instruct-2506 (vllm W4A16-AWQ · L4): 84.0%</title></rect>
 <text x="1231.8" y="212.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">84</text>
-<rect x="1242.5" y="216.8" width="18.5" height="151.2" fill="#65a30d" rx="2"><title>MiniCPM-o-2.6-8B (vLLM BF16 · L4): 84.0%</title></rect>
+<rect x="1242.5" y="216.8" width="18.5" height="151.2" fill="#475569" rx="2"><title>MiniCPM-o-2.6-8B (vLLM BF16 · L4): 84.0%</title></rect>
 <text x="1251.8" y="212.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">84</text>
-<rect x="1262.5" y="224.0" width="18.5" height="144.0" fill="#475569" rx="2"><title>gemma-4-E4B-it (vllm W4A16-AWQ · L4): 80.0%</title></rect>
+<rect x="1262.5" y="224.0" width="18.5" height="144.0" fill="#9f1239" rx="2"><title>gemma-4-E4B-it (vllm W4A16-AWQ · L4): 80.0%</title></rect>
 <text x="1271.8" y="220.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">80</text>
-<rect x="1282.5" y="216.8" width="18.5" height="151.2" fill="#9f1239" rx="2"><title>GLM-4.6V-Flash (vllm W4A16-AWQ · T4): 84.0%</title></rect>
+<rect x="1282.5" y="216.8" width="18.5" height="151.2" fill="#854d0e" rx="2"><title>GLM-4.6V-Flash (vllm W4A16-AWQ · T4): 84.0%</title></rect>
 <text x="1291.8" y="212.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">84</text>
-<rect x="1302.5" y="216.8" width="18.5" height="151.2" fill="#854d0e" rx="2"><title>MiniCPM-V-4.5-8B (vLLM AWQ-INT4 · T4): 84.0%</title></rect>
+<rect x="1302.5" y="216.8" width="18.5" height="151.2" fill="#1e40af" rx="2"><title>MiniCPM-V-4.5-8B (vLLM AWQ-INT4 · T4): 84.0%</title></rect>
 <text x="1311.8" y="212.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">84</text>
-<rect x="1322.5" y="209.6" width="18.5" height="158.4" fill="#1e40af" rx="2"><title>Qwen3-VL-8B (vLLM AWQ-INT4 · T4): 88.0%</title></rect>
+<rect x="1322.5" y="209.6" width="18.5" height="158.4" fill="#047857" rx="2"><title>Qwen3-VL-8B (vLLM AWQ-INT4 · T4): 88.0%</title></rect>
 <text x="1331.8" y="205.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">88</text>
-<rect x="1342.5" y="231.2" width="18.5" height="136.8" fill="#047857" rx="2"><title>gemma-4-E4B-it (vllm W4A16-AWQ · T4): 76.0%</title></rect>
+<rect x="1342.5" y="231.2" width="18.5" height="136.8" fill="#a21caf" rx="2"><title>gemma-4-E4B-it (vllm W4A16-AWQ · T4): 76.0%</title></rect>
 <text x="1351.8" y="227.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">76</text>
+<rect x="1362.5" y="260.0" width="18.5" height="108.0" fill="#a16207" rx="2"><title>Phi-4-multimodal-instruct (vllm FP16 · T4): 60.0%</title></rect>
+<text x="1371.8" y="256.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">60</text>
 <text x="1202.5" y="392" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#0f172a">OCRBench</text>
-<rect x="136.5" y="439.2" width="18.5" height="172.8" fill="#2563eb" rx="2"><title>Qwen4-35B-A3B (vLLM W4A16 · L4): 96.0%</title></rect>
-<text x="145.8" y="435.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">96</text>
-<rect x="156.5" y="446.4" width="18.5" height="165.6" fill="#059669" rx="2"><title>Kimi-VL-A3B-16B (vLLM FP8 · L4): 92.0%</title></rect>
+<rect x="116.5" y="439.2" width="18.5" height="172.8" fill="#2563eb" rx="2"><title>Qwen4-35B-A3B (vLLM W4A16 · L4): 96.0%</title></rect>
+<text x="125.8" y="435.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">96</text>
+<rect x="136.5" y="446.4" width="18.5" height="165.6" fill="#059669" rx="2"><title>Kimi-VL-A3B-16B (vLLM FP8 · L4): 92.0%</title></rect>
+<text x="145.8" y="442.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">92</text>
+<rect x="156.5" y="446.4" width="18.5" height="165.6" fill="#d97706" rx="2"><title>Qwen3.5-9B (vLLM FP8 · L4): 92.0%</title></rect>
 <text x="165.8" y="442.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">92</text>
-<rect x="176.5" y="446.4" width="18.5" height="165.6" fill="#d97706" rx="2"><title>Qwen3.5-9B (vLLM FP8 · L4): 92.0%</title></rect>
+<rect x="176.5" y="446.4" width="18.5" height="165.6" fill="#dc2626" rx="2"><title>Qwen3-VL-8B (SGLang FP8 · L4): 92.0%</title></rect>
 <text x="185.8" y="442.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">92</text>
-<rect x="196.5" y="446.4" width="18.5" height="165.6" fill="#dc2626" rx="2"><title>Qwen3-VL-8B (SGLang FP8 · L4): 92.0%</title></rect>
+<rect x="196.5" y="446.4" width="18.5" height="165.6" fill="#7c3aed" rx="2"><title>Qwen3-VL-8B (vLLM FP8 · L4): 92.0%</title></rect>
 <text x="205.8" y="442.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">92</text>
-<rect x="216.5" y="446.4" width="18.5" height="165.6" fill="#7c3aed" rx="2"><title>Qwen3-VL-8B (vLLM FP8 · L4): 92.0%</title></rect>
+<rect x="216.5" y="446.4" width="18.5" height="165.6" fill="#0891b2" rx="2"><title>Qwen3-VL-4B-Instruct (sglang BF16 · L4): 92.0%</title></rect>
 <text x="225.8" y="442.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">92</text>
-<rect x="236.5" y="446.4" width="18.5" height="165.6" fill="#0891b2" rx="2"><title>Qwen3-VL-4B-Instruct (sglang BF16 · L4): 92.0%</title></rect>
+<rect x="236.5" y="446.4" width="18.5" height="165.6" fill="#db2777" rx="2"><title>Qwen3-VL-8B (vLLM BF16 · L4): 92.0%</title></rect>
 <text x="245.8" y="442.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">92</text>
-<rect x="256.5" y="446.4" width="18.5" height="165.6" fill="#db2777" rx="2"><title>Qwen3-VL-8B (vLLM BF16 · L4): 92.0%</title></rect>
-<text x="265.8" y="442.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">92</text>
-<rect x="276.5" y="482.4" width="18.5" height="129.6" fill="#4f46e5" rx="2"><title>Gemma-4-12B-it (vLLM FP8 · L4): 72.0%</title></rect>
-<text x="285.8" y="478.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">72</text>
-<rect x="296.5" y="489.6" width="18.5" height="122.4" fill="#ea580c" rx="2"><title>gemma-4-26B-A4B-it (vllm W4A16-AWQ · L4): 68.0%</title></rect>
-<text x="305.8" y="485.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">68</text>
-<rect x="316.5" y="547.2" width="18.5" height="64.8" fill="#0d9488" rx="2"><title>Mistral-Small-3.2-24B-Instruct-2506 (vllm W4A16-AWQ · L4): 36.0%</title></rect>
+<rect x="256.5" y="482.4" width="18.5" height="129.6" fill="#4f46e5" rx="2"><title>Gemma-4-12B-it (vLLM FP8 · L4): 72.0%</title></rect>
+<text x="265.8" y="478.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">72</text>
+<rect x="276.5" y="489.6" width="18.5" height="122.4" fill="#ea580c" rx="2"><title>gemma-4-26B-A4B-it (vllm W4A16-AWQ · L4): 68.0%</title></rect>
+<text x="285.8" y="485.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">68</text>
+<rect x="296.5" y="475.2" width="18.5" height="136.8" fill="#0d9488" rx="2"><title>Step3-VL-10B-FP8 (vllm FP8 · L4): 76.0%</title></rect>
+<text x="305.8" y="471.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">76</text>
+<rect x="316.5" y="547.2" width="18.5" height="64.8" fill="#65a30d" rx="2"><title>Mistral-Small-3.2-24B-Instruct-2506 (vllm W4A16-AWQ · L4): 36.0%</title></rect>
 <text x="325.8" y="543.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">36</text>
-<rect x="336.5" y="568.8" width="18.5" height="43.2" fill="#65a30d" rx="2"><title>MiniCPM-o-2.6-8B (vLLM BF16 · L4): 24.0%</title></rect>
+<rect x="336.5" y="568.8" width="18.5" height="43.2" fill="#475569" rx="2"><title>MiniCPM-o-2.6-8B (vLLM BF16 · L4): 24.0%</title></rect>
 <text x="345.8" y="564.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">24</text>
-<rect x="356.5" y="604.8" width="18.5" height="7.2" fill="#475569" rx="2"><title>gemma-4-E4B-it (vllm W4A16-AWQ · L4): 4.0%</title></rect>
+<rect x="356.5" y="604.8" width="18.5" height="7.2" fill="#9f1239" rx="2"><title>gemma-4-E4B-it (vllm W4A16-AWQ · L4): 4.0%</title></rect>
 <text x="365.8" y="600.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">4</text>
-<rect x="376.5" y="453.6" width="18.5" height="158.4" fill="#9f1239" rx="2"><title>GLM-4.6V-Flash (vllm W4A16-AWQ · T4): 88.0%</title></rect>
+<rect x="376.5" y="453.6" width="18.5" height="158.4" fill="#854d0e" rx="2"><title>GLM-4.6V-Flash (vllm W4A16-AWQ · T4): 88.0%</title></rect>
 <text x="385.8" y="449.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">88</text>
-<rect x="396.5" y="475.2" width="18.5" height="136.8" fill="#854d0e" rx="2"><title>MiniCPM-V-4.5-8B (vLLM AWQ-INT4 · T4): 76.0%</title></rect>
+<rect x="396.5" y="475.2" width="18.5" height="136.8" fill="#1e40af" rx="2"><title>MiniCPM-V-4.5-8B (vLLM AWQ-INT4 · T4): 76.0%</title></rect>
 <text x="405.8" y="471.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">76</text>
-<rect x="416.5" y="446.4" width="18.5" height="165.6" fill="#1e40af" rx="2"><title>Qwen3-VL-8B (vLLM AWQ-INT4 · T4): 92.0%</title></rect>
+<rect x="416.5" y="446.4" width="18.5" height="165.6" fill="#047857" rx="2"><title>Qwen3-VL-8B (vLLM AWQ-INT4 · T4): 92.0%</title></rect>
 <text x="425.8" y="442.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">92</text>
-<rect x="436.5" y="604.8" width="18.5" height="7.2" fill="#047857" rx="2"><title>gemma-4-E4B-it (vllm W4A16-AWQ · T4): 4.0%</title></rect>
+<rect x="436.5" y="604.8" width="18.5" height="7.2" fill="#a21caf" rx="2"><title>gemma-4-E4B-it (vllm W4A16-AWQ · T4): 4.0%</title></rect>
 <text x="445.8" y="600.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">4</text>
+<rect x="456.5" y="610.5" width="18.5" height="1.5" fill="#a16207" rx="2"><title>Phi-4-multimodal-instruct (vllm FP16 · T4): 0.0%</title></rect>
 <text x="296.5" y="636" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#0f172a">GUI ScreenSpot</text>
-<rect x="589.5" y="453.6" width="18.5" height="158.4" fill="#2563eb" rx="2"><title>Qwen4-35B-A3B (vLLM W4A16 · L4): 88.0%</title></rect>
-<text x="598.8" y="449.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">88</text>
-<rect x="609.5" y="511.2" width="18.5" height="100.8" fill="#059669" rx="2"><title>Kimi-VL-A3B-16B (vLLM FP8 · L4): 56.0%</title></rect>
-<text x="618.8" y="507.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">56</text>
-<rect x="629.5" y="489.6" width="18.5" height="122.4" fill="#d97706" rx="2"><title>Qwen3.5-9B (vLLM FP8 · L4): 68.0%</title></rect>
-<text x="638.8" y="485.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">68</text>
-<rect x="649.5" y="496.8" width="18.5" height="115.2" fill="#dc2626" rx="2"><title>Qwen3-VL-8B (SGLang FP8 · L4): 64.0%</title></rect>
-<text x="658.8" y="492.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">64</text>
-<rect x="669.5" y="489.6" width="18.5" height="122.4" fill="#7c3aed" rx="2"><title>Qwen3-VL-8B (vLLM FP8 · L4): 68.0%</title></rect>
-<text x="678.8" y="485.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">68</text>
-<rect x="689.5" y="504.0" width="18.5" height="108.0" fill="#0891b2" rx="2"><title>Qwen3-VL-4B-Instruct (sglang BF16 · L4): 60.0%</title></rect>
-<text x="698.8" y="500.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">60</text>
-<rect x="709.5" y="511.2" width="18.5" height="100.8" fill="#db2777" rx="2"><title>Qwen3-VL-8B (vLLM BF16 · L4): 56.0%</title></rect>
-<text x="718.8" y="507.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">56</text>
-<rect x="729.5" y="496.8" width="18.5" height="115.2" fill="#4f46e5" rx="2"><title>Gemma-4-12B-it (vLLM FP8 · L4): 64.0%</title></rect>
+<rect x="569.5" y="453.6" width="18.5" height="158.4" fill="#2563eb" rx="2"><title>Qwen4-35B-A3B (vLLM W4A16 · L4): 88.0%</title></rect>
+<text x="578.8" y="449.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">88</text>
+<rect x="589.5" y="511.2" width="18.5" height="100.8" fill="#059669" rx="2"><title>Kimi-VL-A3B-16B (vLLM FP8 · L4): 56.0%</title></rect>
+<text x="598.8" y="507.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">56</text>
+<rect x="609.5" y="489.6" width="18.5" height="122.4" fill="#d97706" rx="2"><title>Qwen3.5-9B (vLLM FP8 · L4): 68.0%</title></rect>
+<text x="618.8" y="485.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">68</text>
+<rect x="629.5" y="496.8" width="18.5" height="115.2" fill="#dc2626" rx="2"><title>Qwen3-VL-8B (SGLang FP8 · L4): 64.0%</title></rect>
+<text x="638.8" y="492.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">64</text>
+<rect x="649.5" y="489.6" width="18.5" height="122.4" fill="#7c3aed" rx="2"><title>Qwen3-VL-8B (vLLM FP8 · L4): 68.0%</title></rect>
+<text x="658.8" y="485.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">68</text>
+<rect x="669.5" y="504.0" width="18.5" height="108.0" fill="#0891b2" rx="2"><title>Qwen3-VL-4B-Instruct (sglang BF16 · L4): 60.0%</title></rect>
+<text x="678.8" y="500.0" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">60</text>
+<rect x="689.5" y="511.2" width="18.5" height="100.8" fill="#db2777" rx="2"><title>Qwen3-VL-8B (vLLM BF16 · L4): 56.0%</title></rect>
+<text x="698.8" y="507.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">56</text>
+<rect x="709.5" y="496.8" width="18.5" height="115.2" fill="#4f46e5" rx="2"><title>Gemma-4-12B-it (vLLM FP8 · L4): 64.0%</title></rect>
+<text x="718.8" y="492.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">64</text>
+<rect x="729.5" y="496.8" width="18.5" height="115.2" fill="#ea580c" rx="2"><title>gemma-4-26B-A4B-it (vllm W4A16-AWQ · L4): 64.0%</title></rect>
 <text x="738.8" y="492.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">64</text>
-<rect x="749.5" y="496.8" width="18.5" height="115.2" fill="#ea580c" rx="2"><title>gemma-4-26B-A4B-it (vllm W4A16-AWQ · L4): 64.0%</title></rect>
-<text x="758.8" y="492.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">64</text>
-<rect x="769.5" y="547.2" width="18.5" height="64.8" fill="#0d9488" rx="2"><title>Mistral-Small-3.2-24B-Instruct-2506 (vllm W4A16-AWQ · L4): 36.0%</title></rect>
+<rect x="749.5" y="511.2" width="18.5" height="100.8" fill="#0d9488" rx="2"><title>Step3-VL-10B-FP8 (vllm FP8 · L4): 56.0%</title></rect>
+<text x="758.8" y="507.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">56</text>
+<rect x="769.5" y="547.2" width="18.5" height="64.8" fill="#65a30d" rx="2"><title>Mistral-Small-3.2-24B-Instruct-2506 (vllm W4A16-AWQ · L4): 36.0%</title></rect>
 <text x="778.8" y="543.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">36</text>
-<rect x="789.5" y="518.4" width="18.5" height="93.6" fill="#65a30d" rx="2"><title>MiniCPM-o-2.6-8B (vLLM BF16 · L4): 52.0%</title></rect>
+<rect x="789.5" y="518.4" width="18.5" height="93.6" fill="#475569" rx="2"><title>MiniCPM-o-2.6-8B (vLLM BF16 · L4): 52.0%</title></rect>
 <text x="798.8" y="514.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">52</text>
-<rect x="809.5" y="525.6" width="18.5" height="86.4" fill="#475569" rx="2"><title>gemma-4-E4B-it (vllm W4A16-AWQ · L4): 48.0%</title></rect>
+<rect x="809.5" y="525.6" width="18.5" height="86.4" fill="#9f1239" rx="2"><title>gemma-4-E4B-it (vllm W4A16-AWQ · L4): 48.0%</title></rect>
 <text x="818.8" y="521.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">48</text>
-<rect x="829.5" y="475.2" width="18.5" height="136.8" fill="#9f1239" rx="2"><title>GLM-4.6V-Flash (vllm W4A16-AWQ · T4): 76.0%</title></rect>
+<rect x="829.5" y="475.2" width="18.5" height="136.8" fill="#854d0e" rx="2"><title>GLM-4.6V-Flash (vllm W4A16-AWQ · T4): 76.0%</title></rect>
 <text x="838.8" y="471.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">76</text>
-<rect x="849.5" y="475.2" width="18.5" height="136.8" fill="#854d0e" rx="2"><title>MiniCPM-V-4.5-8B (vLLM AWQ-INT4 · T4): 76.0%</title></rect>
+<rect x="849.5" y="475.2" width="18.5" height="136.8" fill="#1e40af" rx="2"><title>MiniCPM-V-4.5-8B (vLLM AWQ-INT4 · T4): 76.0%</title></rect>
 <text x="858.8" y="471.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">76</text>
-<rect x="869.5" y="518.4" width="18.5" height="93.6" fill="#1e40af" rx="2"><title>Qwen3-VL-8B (vLLM AWQ-INT4 · T4): 52.0%</title></rect>
+<rect x="869.5" y="518.4" width="18.5" height="93.6" fill="#047857" rx="2"><title>Qwen3-VL-8B (vLLM AWQ-INT4 · T4): 52.0%</title></rect>
 <text x="878.8" y="514.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">52</text>
-<rect x="889.5" y="525.6" width="18.5" height="86.4" fill="#047857" rx="2"><title>gemma-4-E4B-it (vllm W4A16-AWQ · T4): 48.0%</title></rect>
+<rect x="889.5" y="525.6" width="18.5" height="86.4" fill="#a21caf" rx="2"><title>gemma-4-E4B-it (vllm W4A16-AWQ · T4): 48.0%</title></rect>
 <text x="898.8" y="521.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">48</text>
+<rect x="909.5" y="583.2" width="18.5" height="28.8" fill="#a16207" rx="2"><title>Phi-4-multimodal-instruct (vllm FP16 · T4): 16.0%</title></rect>
+<text x="918.8" y="579.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">16</text>
 <text x="749.5" y="636" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#0f172a">Video Temporal</text>
-<rect x="1042.5" y="610.5" width="18.5" height="1.5" fill="#2563eb" rx="2"><title>Qwen4-35B-A3B (vLLM W4A16 · L4): 0.0%</title></rect>
-<rect x="1062.5" y="610.5" width="18.5" height="1.5" fill="#059669" rx="2"><title>Kimi-VL-A3B-16B (vLLM FP8 · L4): 0.0%</title></rect>
-<rect x="1082.5" y="610.5" width="18.5" height="1.5" fill="#d97706" rx="2"><title>Qwen3.5-9B (vLLM FP8 · L4): 0.0%</title></rect>
-<rect x="1102.5" y="610.5" width="18.5" height="1.5" fill="#dc2626" rx="2"><title>Qwen3-VL-8B (SGLang FP8 · L4): 0.0%</title></rect>
-<rect x="1122.5" y="610.5" width="18.5" height="1.5" fill="#7c3aed" rx="2"><title>Qwen3-VL-8B (vLLM FP8 · L4): 0.0%</title></rect>
-<rect x="1142.5" y="610.5" width="18.5" height="1.5" fill="#0891b2" rx="2"><title>Qwen3-VL-4B-Instruct (sglang BF16 · L4): 0.0%</title></rect>
-<rect x="1162.5" y="610.5" width="18.5" height="1.5" fill="#db2777" rx="2"><title>Qwen3-VL-8B (vLLM BF16 · L4): 0.0%</title></rect>
-<rect x="1182.5" y="475.2" width="18.5" height="136.8" fill="#4f46e5" rx="2"><title>Gemma-4-12B-it (vLLM FP8 · L4): 76.0%</title></rect>
-<text x="1191.8" y="471.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">76</text>
-<rect x="1202.5" y="610.5" width="18.5" height="1.5" fill="#ea580c" rx="2"><title>gemma-4-26B-A4B-it (vllm W4A16-AWQ · L4): 0.0%</title></rect>
-<rect x="1222.5" y="610.5" width="18.5" height="1.5" fill="#0d9488" rx="2"><title>Mistral-Small-3.2-24B-Instruct-2506 (vllm W4A16-AWQ · L4): 0.0%</title></rect>
-<rect x="1242.5" y="482.4" width="18.5" height="129.6" fill="#65a30d" rx="2"><title>MiniCPM-o-2.6-8B (vLLM BF16 · L4): 72.0%</title></rect>
+<rect x="1022.5" y="610.5" width="18.5" height="1.5" fill="#2563eb" rx="2"><title>Qwen4-35B-A3B (vLLM W4A16 · L4): 0.0%</title></rect>
+<rect x="1042.5" y="610.5" width="18.5" height="1.5" fill="#059669" rx="2"><title>Kimi-VL-A3B-16B (vLLM FP8 · L4): 0.0%</title></rect>
+<rect x="1062.5" y="610.5" width="18.5" height="1.5" fill="#d97706" rx="2"><title>Qwen3.5-9B (vLLM FP8 · L4): 0.0%</title></rect>
+<rect x="1082.5" y="610.5" width="18.5" height="1.5" fill="#dc2626" rx="2"><title>Qwen3-VL-8B (SGLang FP8 · L4): 0.0%</title></rect>
+<rect x="1102.5" y="610.5" width="18.5" height="1.5" fill="#7c3aed" rx="2"><title>Qwen3-VL-8B (vLLM FP8 · L4): 0.0%</title></rect>
+<rect x="1122.5" y="610.5" width="18.5" height="1.5" fill="#0891b2" rx="2"><title>Qwen3-VL-4B-Instruct (sglang BF16 · L4): 0.0%</title></rect>
+<rect x="1142.5" y="610.5" width="18.5" height="1.5" fill="#db2777" rx="2"><title>Qwen3-VL-8B (vLLM BF16 · L4): 0.0%</title></rect>
+<rect x="1162.5" y="475.2" width="18.5" height="136.8" fill="#4f46e5" rx="2"><title>Gemma-4-12B-it (vLLM FP8 · L4): 76.0%</title></rect>
+<text x="1171.8" y="471.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">76</text>
+<rect x="1182.5" y="610.5" width="18.5" height="1.5" fill="#ea580c" rx="2"><title>gemma-4-26B-A4B-it (vllm W4A16-AWQ · L4): 0.0%</title></rect>
+<rect x="1202.5" y="610.5" width="18.5" height="1.5" fill="#0d9488" rx="2"><title>Step3-VL-10B-FP8 (vllm FP8 · L4): 0.0%</title></rect>
+<rect x="1222.5" y="610.5" width="18.5" height="1.5" fill="#65a30d" rx="2"><title>Mistral-Small-3.2-24B-Instruct-2506 (vllm W4A16-AWQ · L4): 0.0%</title></rect>
+<rect x="1242.5" y="482.4" width="18.5" height="129.6" fill="#475569" rx="2"><title>MiniCPM-o-2.6-8B (vLLM BF16 · L4): 72.0%</title></rect>
 <text x="1251.8" y="478.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">72</text>
-<rect x="1262.5" y="525.6" width="18.5" height="86.4" fill="#475569" rx="2"><title>gemma-4-E4B-it (vllm W4A16-AWQ · L4): 48.0%</title></rect>
+<rect x="1262.5" y="525.6" width="18.5" height="86.4" fill="#9f1239" rx="2"><title>gemma-4-E4B-it (vllm W4A16-AWQ · L4): 48.0%</title></rect>
 <text x="1271.8" y="521.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">48</text>
-<rect x="1282.5" y="610.5" width="18.5" height="1.5" fill="#9f1239" rx="2"><title>GLM-4.6V-Flash (vllm W4A16-AWQ · T4): 0.0%</title></rect>
-<rect x="1302.5" y="610.5" width="18.5" height="1.5" fill="#854d0e" rx="2"><title>MiniCPM-V-4.5-8B (vLLM AWQ-INT4 · T4): 0.0%</title></rect>
-<rect x="1322.5" y="610.5" width="18.5" height="1.5" fill="#1e40af" rx="2"><title>Qwen3-VL-8B (vLLM AWQ-INT4 · T4): 0.0%</title></rect>
-<rect x="1342.5" y="610.5" width="18.5" height="1.5" fill="#047857" rx="2"><title>gemma-4-E4B-it (vllm W4A16-AWQ · T4): 0.0%</title></rect>
+<rect x="1282.5" y="610.5" width="18.5" height="1.5" fill="#854d0e" rx="2"><title>GLM-4.6V-Flash (vllm W4A16-AWQ · T4): 0.0%</title></rect>
+<rect x="1302.5" y="610.5" width="18.5" height="1.5" fill="#1e40af" rx="2"><title>MiniCPM-V-4.5-8B (vLLM AWQ-INT4 · T4): 0.0%</title></rect>
+<rect x="1322.5" y="610.5" width="18.5" height="1.5" fill="#047857" rx="2"><title>Qwen3-VL-8B (vLLM AWQ-INT4 · T4): 0.0%</title></rect>
+<rect x="1342.5" y="610.5" width="18.5" height="1.5" fill="#a21caf" rx="2"><title>gemma-4-E4B-it (vllm W4A16-AWQ · T4): 0.0%</title></rect>
+<rect x="1362.5" y="547.2" width="18.5" height="64.8" fill="#a16207" rx="2"><title>Phi-4-multimodal-instruct (vllm FP16 · T4): 36.0%</title></rect>
+<text x="1371.8" y="543.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#334155">36</text>
 <text x="1202.5" y="636" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#0f172a">Audio Native</text>
 </svg>

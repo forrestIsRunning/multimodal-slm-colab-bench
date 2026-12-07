@@ -1,6 +1,6 @@
 # Multi-Scale Multimodal Benchmark on Colab (<7B / 7B–21B / 24B–35B)
 
-> **Experimental Scope**: This report covers **16 end-to-end model deployments and evaluations** (12 × `NVIDIA L4`, 4 × `Tesla T4`) executed on live Google Colab GPUs. Serving latency (`TTFT` / `TPOT`), concurrent throughput (`tok/s`), VRAM footprints (`MiB`), and 6-dimension capability scores (150 target items with 95% Bootstrap CIs, $B=1000$) were measured via local `/v1/chat/completions` endpoints. Raw per-item inference logs are archived under [`results/`](./results/).
+> **Experimental Scope**: This report covers **18 end-to-end model deployments and evaluations** (13 × `NVIDIA L4`, 5 × `Tesla T4`) executed on live Google Colab GPUs. Serving latency (`TTFT` / `TPOT`), concurrent throughput (`tok/s`), VRAM footprints (`MiB`), and 6-dimension capability scores (150 target items with 95% Bootstrap CIs, $B=1000$) were measured via local `/v1/chat/completions` endpoints. Raw per-item inference logs are archived under [`results/`](./results/).
 
 ---
 
@@ -23,8 +23,8 @@ flowchart TD
 
 ### Parameter Scales, GPUs & Frozen Evaluation Bundle
 
-- **Parameter Scale Coverage**: `<7B` (1 run), `7B–21B` (12 runs), `24B–35B` (3 runs).
-- **GPU Fleet Distribution**: 12 × `NVIDIA L4`, 4 × `Tesla T4` (multiple model runs may be scheduled sequentially per GPU tier).
+- **Parameter Scale Coverage**: `<7B` (2 runs), `7B–21B` (13 runs), `24B–35B` (3 runs).
+- **GPU Fleet Distribution**: 13 × `NVIDIA L4`, 5 × `Tesla T4` (multiple model runs may be scheduled sequentially per GPU tier).
 - **Frozen Evaluation Bundle**: 150 stratified items (`seed=42`) spanning static images, 6-frame temporal video sequences, 16kHz mono WAV audio clips, and `openai/whisper-tiny` ASR transcripts.
 
 ![Pareto Frontier](./assets/pareto_frontier.svg)
@@ -44,6 +44,7 @@ flowchart TD
 | `qwen3_vl_8b_vllm_bf16` | **Qwen** | `Qwen/Qwen3-VL-8B-Instruct` | Dense Early-Fusion (Unquantized Baseline) (8.77B / 8.77B) | `VLLM` · `BF16` | L4 | 155.3s | 18572 / 20042 |
 | `gemma4_12b_vllm_fp8` | **Gemma** | `RedHatAI/gemma-4-12B-it-FP8-Dynamic` | Unified Encoder-Free Omni (Img+Vid+Aud) (11.96B / 11.96B) | `VLLM` · `FP8-Dynamic` | L4 | 175.3s | 19088 / 19338 |
 | `gemma4_26b_a4b_vllm_w4a16` | **Gemma** | `cyankiwi/gemma-4-26B-A4B-it-AWQ-4bit` | Sparse MoE · shared and routed experts (25.81B / 3.8B) | `VLLM` · `W4A16-AWQ` | L4 | 338.1s | 19824 / 20208 |
+| `step3_vl_10b_vllm_fp8` | **StepFun** | `stepfun-ai/Step3-VL-10B-FP8` | Dense · Perception Encoder + Qwen3-8B + PaCoRe (10.0B / 10.0B) | `VLLM` · `FP8` | L4 | 320.6s | 18298 / 21666 |
 | `mistral_small32_24b_vllm_w4a16` | **Mistral** | `jeffcookio/Mistral-Small-3.2-24B-Instruct-2506-awq-sym` | Dense · Pixtral vision encoder (24.01B / 24.01B) | `VLLM` · `W4A16-AWQ` | L4 | 145.3s | 20256 / 21420 |
 | `minicpm_o26_8b_vllm_fp8` | **MiniCPM** | `openbmb/MiniCPM-o-2_6` | Omni End-to-End (Vision + Video + Audio) (8.1B / 8.1B) | `VLLM` · `BF16` | L4 | 100.2s | 19044 / 21468 |
 | `gemma4_e4b_vllm_w4a16` | **Gemma** | `axteam/gemma-4-E4B-it-AWQ-4bit` | Dense omni with per-layer embeddings · 4.5B effective (8.0B / 4.5B) | `VLLM` · `W4A16-AWQ` | L4 | 165.3s | 19042 / 19564 |
@@ -51,6 +52,7 @@ flowchart TD
 | `minicpm_v45_8b_vllm_awq_t4` | **MiniCPM** | `openbmb/MiniCPM-V-4_5-AWQ` | Dense + 3D-Resampler 96x Video Compression (8.7B / 8.7B) | `VLLM` · `AWQ-INT4` | T4 | 255.9s | 11485 / 13381 |
 | `qwen3_vl_8b_vllm_awq_t4` | **Qwen** | `OpenTensorLab/Qwen3-VL-8B-Instruct-W4A16-AutoRound-AWQ` | Dense Early-Fusion (T4 Free-Tier INT4) (8.77B / 8.77B) | `VLLM` · `AWQ-INT4` | T4 | 188.1s | 10915 / 12231 |
 | `gemma4_e4b_vllm_w4a16_t4` | **Gemma** | `axteam/gemma-4-E4B-it-AWQ-4bit` | Dense omni with per-layer embeddings · 4.5B effective (8.0B / 4.5B) | `VLLM` · `W4A16-AWQ` | T4 | 190.7s | 12561 / 12653 |
+| `phi4_multimodal_vllm_fp16` | **Phi** | `microsoft/Phi-4-multimodal-instruct` | Mixture-of-LoRAs Omni (Img + Native Audio) (5.6B / 3.8B) | `VLLM` · `FP16` | T4 | 326.1s | 12813 / 13745 |
 
 ---
 
@@ -75,6 +77,7 @@ Workload: unified `/v1/chat/completions` SSE streaming protocol with unique `768
 | **Qwen3-VL-8B (vLLM BF16 · L4)** | L4 | 304.7 / 307.8 | 61.26 | 15.7 | 52.5 | 90.0 | 109.1 | 1.14 |
 | **Gemma-4-12B-it (vLLM FP8 · L4)** | L4 | 162.6 / 165.9 | 59.15 | 16.6 | 57.0 | 111.6 | 180.6 | 1.88 |
 | **gemma-4-26B-A4B-it (vllm W4A16-AWQ · L4)** | L4 | 343.7 / 351.2 | 79.66 | 12.1 | 40.1 | 80.9 | 80.9 | 0.84 |
+| **Step3-VL-10B-FP8 (vllm FP8 · L4)** | L4 | 1159.8 / 1173.3 | 40.85 | 19.1 | 43.9 | 54.7 | 54.2 | 0.57 |
 | **Mistral-Small-3.2-24B-Instruct-2506 (vllm W4A16-AWQ · L4)** | L4 | 1069.0 / 1073.6 | 53.02 | 15.7 | 37.6 | 53.8 | 53.4 | 0.58 |
 | **MiniCPM-o-2.6-8B (vLLM BF16 · L4)** | L4 | 361.6 / 367.4 | 56.81 | 16.7 | 56.9 | 97.1 | 151.5 | 1.58 |
 | **gemma-4-E4B-it (vllm W4A16-AWQ · L4)** | L4 | 235.8 / 241.0 | 79.35 | 12.3 | 47.0 | 88.8 | 89.0 | 0.93 |
@@ -82,6 +85,7 @@ Workload: unified `/v1/chat/completions` SSE streaming protocol with unique `768
 | **MiniCPM-V-4.5-8B (vLLM AWQ-INT4 · T4)** | T4 | 732.4 / 752.8 | 65.33 | 13.9 | 42.7 | 63.5 | — | 0.67 |
 | **Qwen3-VL-8B (vLLM AWQ-INT4 · T4)** | T4 | 953.1 / 955.5 | 61.06 | 14.3 | 41.5 | 57.9 | — | 0.60 |
 | **gemma-4-E4B-it (vllm W4A16-AWQ · T4)** | T4 | 429.4 / 461.1 | 93.68 | 10.4 | 29.7 | 64.7 | 67.6 | 0.70 |
+| **Phi-4-multimodal-instruct (vllm FP16 · T4)** | T4 | 1333.1 / 1369.3 | 71.65 | 11.8 | 32.9 | 31.0 | 30.2 | 0.34 |
 
 ### 3.2 Visual Resolution Budgeting & Multi-Turn Prefix Cache Ablations
 
@@ -98,6 +102,7 @@ Workload: unified `/v1/chat/completions` SSE streaming protocol with unique `768
 | **Qwen3-VL-8B (vLLM BF16 · L4)** | 358.6 | 1081.3 | 2161.7 | 543.8 | 146.3 | **3.72×** |
 | **Gemma-4-12B-it (vLLM FP8 · L4)** | 424.5 | 426.6 | 472.1 | 174.0 | 136.1 | **1.28×** |
 | **gemma-4-26B-A4B-it (vllm W4A16-AWQ · L4)** | 782.3 | 695.4 | 969.6 | 350.7 | 173.4 | **2.02×** |
+| **Step3-VL-10B-FP8 (vllm FP8 · L4)** | 1789.8 | 5085.0 | 9488.2 | 1289.2 | 93.3 | **13.82×** |
 | **Mistral-Small-3.2-24B-Instruct-2506 (vllm W4A16-AWQ · L4)** | 1272.5 | 4133.1 | 5724.5 | 1776.1 | 145.9 | **12.18×** |
 | **MiniCPM-o-2.6-8B (vLLM BF16 · L4)** | 213.8 | 1113.7 | 2127.1 | 470.4 | 125.0 | **3.76×** |
 | **gemma-4-E4B-it (vllm W4A16-AWQ · L4)** | 504.1 | 504.0 | 524.4 | 246.8 | 174.1 | **1.42×** |
@@ -105,6 +110,7 @@ Workload: unified `/v1/chat/completions` SSE streaming protocol with unique `768
 | **MiniCPM-V-4.5-8B (vLLM AWQ-INT4 · T4)** | 625.2 | 2639.5 | 5723.6 | 1058.3 | 140.9 | **7.51×** |
 | **Qwen3-VL-8B (vLLM AWQ-INT4 · T4)** | 1144.8 | 3426.8 | 8948.8 | 1965.4 | 248.9 | **7.89×** |
 | **gemma-4-E4B-it (vllm W4A16-AWQ · T4)** | 1355.9 | 1413.0 | 1411.2 | 433.4 | 186.0 | **2.33×** |
+| **Phi-4-multimodal-instruct (vllm FP16 · T4)** | 769.7 | 2324.3 | 10074.2 | 3749.6 | 240.3 | **15.60×** |
 
 ---
 
@@ -136,6 +142,7 @@ Target benchmark: **150 frozen items** (25 items per dimension), evaluated deter
 | **Qwen3-VL-8B (vLLM BF16 · L4)** | 40.0% `[20,60]` | 56.0% `[36,76]` | 88.0% `[76,100]` | 92.0% `[80,100]` | 56.0% `[36,76]` | 0.0% *(N/A)* | **66.40%** | **55.33%** |
 | **Gemma-4-12B-it (vLLM FP8 · L4)** | 64.0% `[48,84]` | 56.0% `[36,76]` | 72.0% `[52,88]` | 72.0% `[52,92]` | 64.0% `[44,80]` | 76.0% `[60,92]` | **65.60%** | **67.33%** |
 | **gemma-4-26B-A4B-it (vllm W4A16-AWQ · L4)** | 52.0% `[32,72]` | 52.0% `[32,72]` | 76.0% `[60,92]` | 68.0% `[48,84]` | 64.0% `[44,84]` | 0.0% *(N/A)* | **62.40%** | **52.00%** |
+| **Step3-VL-10B-FP8 (vllm FP8 · L4)** | 40.0% `[24,60]` | 44.0% `[24,64]` | 92.0% `[80,100]` | 76.0% `[60,92]` | 56.0% `[36,76]` | 0.0% *(N/A)* | **61.60%** | **51.33%** |
 | **Mistral-Small-3.2-24B-Instruct-2506 (vllm W4A16-AWQ · L4)** | 52.0% `[32,72]` | 64.0% `[44,84]` | 84.0% `[68,96]` | 36.0% `[20,56]` | 36.0% `[16,56]` | 0.0% *(N/A)* | **54.40%** | **45.33%** |
 | **MiniCPM-o-2.6-8B (vLLM BF16 · L4)** | 36.0% `[20,56]` | 68.0% `[48,84]` | 84.0% `[68,96]` | 24.0% `[8,40]` | 52.0% `[32,72]` | 72.0% `[56,88]` | **52.80%** | **56.00%** |
 | **gemma-4-E4B-it (vllm W4A16-AWQ · L4)** | 44.0% `[24,64]` | 60.0% `[40,76]` | 80.0% `[64,96]` | 4.0% `[0,12]` | 48.0% `[28,68]` | 48.0% `[28,68]` | **47.20%** | **47.33%** |
@@ -143,6 +150,7 @@ Target benchmark: **150 frozen items** (25 items per dimension), evaluated deter
 | **MiniCPM-V-4.5-8B (vLLM AWQ-INT4 · T4)** | 40.0% `[20,60]` | 56.0% `[36,76]` | 84.0% `[68,96]` | 76.0% `[56,92]` | 76.0% `[56,92]` | 0.0% *(N/A)* | **66.40%** | **55.33%** |
 | **Qwen3-VL-8B (vLLM AWQ-INT4 · T4)** | 40.0% `[20,60]` | 52.0% `[32,72]` | 88.0% `[76,100]` | 92.0% `[80,100]` | 52.0% `[32,72]` | 0.0% *(N/A)* | **64.80%** | **54.00%** |
 | **gemma-4-E4B-it (vllm W4A16-AWQ · T4)** | 48.0% `[28,68]` | 44.0% `[28,64]` | 76.0% `[60,92]` | 4.0% `[0,12]` | 48.0% `[28,68]` | 0.0% *(N/A)* | **44.00%** | **36.67%** |
+| **Phi-4-multimodal-instruct (vllm FP16 · T4)** | 32.0% `[16,52]` | 40.0% `[20,60]` | 60.0% `[40,80]` | 0.0% `[0,0]` | 16.0% `[4,32]` | 36.0% `[16,52]` | **29.60%** | **30.67%** |
 
 ### 4.2 Deep Dive A: GUI Screen Grounding Breakdown (Icon vs. Text & Center L2 Error)
 
@@ -157,6 +165,7 @@ Target benchmark: **150 frozen items** (25 items per dimension), evaluated deter
 | **Qwen3-VL-8B (vLLM BF16 · L4)** | **92.0%** | 91.7% | 92.3% | 0.0446 (~4.5% screen) | 23.6 |
 | **Gemma-4-12B-it (vLLM FP8 · L4)** | **72.0%** | 91.7% | 53.9% | 0.1106 (~11.1% screen) | 21.5 |
 | **gemma-4-26B-A4B-it (vllm W4A16-AWQ · L4)** | **68.0%** | 83.3% | 53.9% | 0.1227 (~12.3% screen) | 21.7 |
+| **Step3-VL-10B-FP8 (vllm FP8 · L4)** | **76.0%** | 75.0% | 76.9% | 0.1127 (~11.3% screen) | 139.0 |
 | **Mistral-Small-3.2-24B-Instruct-2506 (vllm W4A16-AWQ · L4)** | **36.0%** | 41.7% | 30.8% | 0.1531 (~15.3% screen) | 38.9 |
 | **MiniCPM-o-2.6-8B (vLLM BF16 · L4)** | **24.0%** | 8.3% | 38.5% | 0.2602 (~26.0% screen) | 53.7 |
 | **gemma-4-E4B-it (vllm W4A16-AWQ · L4)** | **4.0%** | 0.0% | 7.7% | 0.6576 (~65.8% screen) | 41.8 |
@@ -164,6 +173,7 @@ Target benchmark: **150 frozen items** (25 items per dimension), evaluated deter
 | **MiniCPM-V-4.5-8B (vLLM AWQ-INT4 · T4)** | **76.0%** | 83.3% | 69.2% | 0.1283 (~12.8% screen) | 19.3 |
 | **Qwen3-VL-8B (vLLM AWQ-INT4 · T4)** | **92.0%** | 91.7% | 92.3% | 0.0440 (~4.4% screen) | 23.8 |
 | **gemma-4-E4B-it (vllm W4A16-AWQ · T4)** | **4.0%** | 0.0% | 7.7% | 0.6272 (~62.7% screen) | 39.4 |
+| **Phi-4-multimodal-instruct (vllm FP16 · T4)** | **0.0%** | 0.0% | 0.0% | 0.4471 (~44.7% screen) | 18.0 |
 
 ### 4.3 Deep Dive B: Audio Multimodality Paradigm (Native Omni vs. `Whisper + VLM` Cascade)
 
@@ -178,6 +188,7 @@ Target benchmark: **150 frozen items** (25 items per dimension), evaluated deter
 | **Qwen3-VL-8B (vLLM BF16 · L4)** | Vision-Text Backbone + ASR Cascade | 0.0% *(N/A)* | 60.0% `[40,80]` | ASR recovers spoken STEM QA (VoiceBench), while acoustic/music/paralinguistic tasks (MMAU) fail due to lost audio cues |
 | **Gemma-4-12B-it (vLLM FP8 · L4)** | **Native End-to-End Audio Encoder** | **76.0%** `[60,92]` | — | Directly perceives acoustic events, instruments, speaker traits, and speech semantics without ASR bottleneck |
 | **gemma-4-26B-A4B-it (vllm W4A16-AWQ · L4)** | Vision-Text Backbone + ASR Cascade | 0.0% *(N/A)* | 60.0% `[40,76]` | ASR recovers spoken STEM QA (VoiceBench), while acoustic/music/paralinguistic tasks (MMAU) fail due to lost audio cues |
+| **Step3-VL-10B-FP8 (vllm FP8 · L4)** | Vision-Text Backbone + ASR Cascade | 0.0% *(N/A)* | 44.0% `[24,64]` | ASR recovers spoken STEM QA (VoiceBench), while acoustic/music/paralinguistic tasks (MMAU) fail due to lost audio cues |
 | **Mistral-Small-3.2-24B-Instruct-2506 (vllm W4A16-AWQ · L4)** | Vision-Text Backbone + ASR Cascade | 0.0% *(N/A)* | 48.0% `[32,68]` | ASR recovers spoken STEM QA (VoiceBench), while acoustic/music/paralinguistic tasks (MMAU) fail due to lost audio cues |
 | **MiniCPM-o-2.6-8B (vLLM BF16 · L4)** | **Native End-to-End Audio Encoder** | **72.0%** `[56,88]` | — | Directly perceives acoustic events, instruments, speaker traits, and speech semantics without ASR bottleneck |
 | **gemma-4-E4B-it (vllm W4A16-AWQ · L4)** | **Native End-to-End Audio Encoder** | **48.0%** `[28,68]` | — | Directly perceives acoustic events, instruments, speaker traits, and speech semantics without ASR bottleneck |
@@ -185,6 +196,7 @@ Target benchmark: **150 frozen items** (25 items per dimension), evaluated deter
 | **MiniCPM-V-4.5-8B (vLLM AWQ-INT4 · T4)** | Vision-Text Backbone + ASR Cascade | 0.0% *(N/A)* | 44.0% `[24,64]` | ASR recovers spoken STEM QA (VoiceBench), while acoustic/music/paralinguistic tasks (MMAU) fail due to lost audio cues |
 | **Qwen3-VL-8B (vLLM AWQ-INT4 · T4)** | Vision-Text Backbone + ASR Cascade | 0.0% *(N/A)* | 72.0% `[52,88]` | ASR recovers spoken STEM QA (VoiceBench), while acoustic/music/paralinguistic tasks (MMAU) fail due to lost audio cues |
 | **gemma-4-E4B-it (vllm W4A16-AWQ · T4)** | Declared Native Audio | 0.0% (0/25 ok) | 0.0% (0/25 ok) | Native audio requests failed on target hardware |
+| **Phi-4-multimodal-instruct (vllm FP16 · T4)** | **Native End-to-End Audio Encoder** | **36.0%** `[16,52]` | — | Directly perceives acoustic events, instruments, speaker traits, and speech semantics without ASR bottleneck |
 
 ---
 
@@ -207,7 +219,7 @@ Target benchmark: **150 frozen items** (25 items per dimension), evaluated deter
    - Comparing against free-tier `T4 AWQ-INT4 (float16)` (`57.9 tok/s` peak, `64.80%` 5-dim), `L4 FP8` delivers a **`3.13×` throughput speedup** while `T4 AWQ-INT4` preserves solid offline evaluation fidelity (`+3.20` pp delta).
 
 5. **Visual Resolution Budgeting & Multi-Turn Prefix Caching**
-   - Reducing input resolution from `1280×1280` to `768×768` across 15 complete configurations yields an average P50 TTFT change of **`-44.0%`**.
+   - Reducing input resolution from `1280×1280` to `768×768` across 17 complete configurations yields an average P50 TTFT change of **`-46.0%`**.
    - On `1024×1024` multi-turn queries, prefix-cache reuse reaches a peak cold-vs-warm TTFT speedup of **`19.07×`** (`GLM-4.6V-Flash (vllm W4A16-AWQ · T4)`).
 
 6. **GUI Screen Element Grounding (Agent Dimension)**
