@@ -9,7 +9,12 @@ import unittest
 from dataclasses import asdict
 from pathlib import Path
 
-from mm_colab_bench.config import FRONTIER_MOE_SPECS, GOLDEN_MODEL_SPECS, MULTISCALE_MODEL_SPECS
+from mm_colab_bench.config import (
+    BATCH1_EXPLORATION_SPECS,
+    FRONTIER_MOE_SPECS,
+    GOLDEN_MODEL_SPECS,
+    MULTISCALE_MODEL_SPECS,
+)
 from mm_colab_bench.evaluator import build_openai_messages, score_single_item
 from mm_colab_bench.runner import _run_coro_sync, build_server_cmd, execute_single_benchmark_run
 
@@ -197,6 +202,27 @@ class TestEvaluatorAndRunner(unittest.TestCase):
         self.assertEqual(cmd_s[0], "/content/sgl_venv/bin/python")
         self.assertIn("--enable-paged-experts", cmd_s)
         self.assertIn("--ple-offload-backend", cmd_s)
+
+    def test_batch1_exploration_specs_and_server_cmds(self) -> None:
+        self.assertEqual(len(BATCH1_EXPLORATION_SPECS), 6)
+        self.assertTrue(
+            BATCH1_EXPLORATION_SPECS.keys().isdisjoint(
+                GOLDEN_MODEL_SPECS | FRONTIER_MOE_SPECS | MULTISCALE_MODEL_SPECS
+            )
+        )
+        l4_gpu = {"gpu_name": "NVIDIA L4", "compute_capability": 8.9, "vram_total_mib": 23034.0}
+        t4_gpu = {"gpu_name": "Tesla T4", "compute_capability": 7.5, "vram_total_mib": 15360.0}
+        for run_id, spec in BATCH1_EXPLORATION_SPECS.items():
+            gpu = t4_gpu if spec.gpu_type == "T4" else l4_gpu
+            cmd = build_server_cmd(asdict(spec), gpu)
+            self.assertEqual(cmd[0], "vllm")
+            self.assertIn(spec.model_id, cmd)
+            if run_id == "phi4_multimodal_vllm_fp16":
+                self.assertIn("--enable-lora", cmd)
+                self.assertTrue(spec.supports_native_audio)
+            if run_id == "deepseek_vl2_tiny_vllm_fp16":
+                self.assertIn("--hf-overrides", cmd)
+                self.assertEqual(spec.active_params_b, 1.0)
 
 
 if __name__ == "__main__":
