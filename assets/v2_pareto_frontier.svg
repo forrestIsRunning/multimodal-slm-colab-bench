@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1056 526" role="img" aria-labelledby="title description">
+<title id="title">Capability versus serving throughput</title>
+<desc id="description">The scatter plot compares 5-Dim scores with aggregate output token throughput. The dashed line and outer rings identify nondominated configurations across all GPUs.</desc>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="32.0" y="43.0" text-anchor="start" font-size="27" font-weight="700" fill="#162b3a">Capability versus serving throughput</text>
+<text x="32.0" y="69.0" text-anchor="start" font-size="14" font-weight="400" fill="#496170">V2 benchmark runs at concurrency 32</text>
+<circle cx="78.0" cy="103.0" r="6" fill="#086d9e" stroke="#ffffff" stroke-width="1.4"/>
+<text x="91.0" y="108.0" text-anchor="start" font-size="13" font-weight="400" fill="#162b3a">L4</text>
+<path d="M 134.0 96.0 L 141.0 103.0 L 134.0 110.0 L 127.0 103.0 Z" fill="#b75221" stroke="#ffffff" stroke-width="1.4"/>
+<text x="147.0" y="108.0" text-anchor="start" font-size="13" font-weight="400" fill="#162b3a">T4</text>
+<rect x="184.0" y="97.0" width="12.0" height="12.0" rx="1.2" fill="#7657a6" stroke="#ffffff" stroke-width="1.4"/>
+<text x="203.0" y="108.0" text-anchor="start" font-size="13" font-weight="400" fill="#162b3a">A100</text>
+<line x1="267.0" y1="103.0" x2="298.0" y2="103.0" stroke="#162b3a" stroke-width="1.8" stroke-dasharray="5 4"/>
+<text x="307.0" y="108.0" text-anchor="start" font-size="13" font-weight="400" fill="#162b3a">Pareto frontier</text>
+<line x1="78.0" y1="145.0" x2="78.0" y2="445.0" stroke="#dce6ea" stroke-width="1"/>
+<text x="78.0" y="468.0" text-anchor="middle" font-size="14" font-weight="400" fill="#162b3a">0</text>
+<line x1="212.0" y1="145.0" x2="212.0" y2="445.0" stroke="#dce6ea" stroke-width="1"/>
+<text x="212.0" y="468.0" text-anchor="middle" font-size="14" font-weight="400" fill="#162b3a">100</text>
+<line x1="346.0" y1="145.0" x2="346.0" y2="445.0" stroke="#dce6ea" stroke-width="1"/>
+<text x="346.0" y="468.0" text-anchor="middle" font-size="14" font-weight="400" fill="#162b3a">200</text>
+<line x1="480.0" y1="145.0" x2="480.0" y2="445.0" stroke="#dce6ea" stroke-width="1"/>
+<text x="480.0" y="468.0" text-anchor="middle" font-size="14" font-weight="400" fill="#162b3a">300</text>
+<line x1="614.0" y1="145.0" x2="614.0" y2="445.0" stroke="#dce6ea" stroke-width="1"/>
+<text x="614.0" y="468.0" text-anchor="middle" font-size="14" font-weight="400" fill="#162b3a">400</text>
+<line x1="748.0" y1="145.0" x2="748.0" y2="445.0" stroke="#dce6ea" stroke-width="1"/>
+<text x="748.0" y="468.0" text-anchor="middle" font-size="14" font-weight="400" fill="#162b3a">500</text>
+<line x1="882.0" y1="145.0" x2="882.0" y2="445.0" stroke="#dce6ea" stroke-width="1"/>
+<text x="882.0" y="468.0" text-anchor="middle" font-size="14" font-weight="400" fill="#162b3a">600</text>
+<line x1="1016.0" y1="145.0" x2="1016.0" y2="445.0" stroke="#dce6ea" stroke-width="1"/>
+<text x="1016.0" y="468.0" text-anchor="middle" font-size="14" font-weight="400" fill="#162b3a">700</text>
+<line x1="78.0" y1="445.0" x2="1016.0" y2="445.0" stroke="#dce6ea" stroke-width="1"/>
+<text x="67.0" y="450.0" text-anchor="end" font-size="14" font-weight="400" fill="#162b3a">30</text>
+<line x1="78.0" y1="395.0" x2="1016.0" y2="395.0" stroke="#dce6ea" stroke-width="1"/>
+<text x="67.0" y="400.0" text-anchor="end" font-size="14" font-weight="400" fill="#162b3a">40</text>
+<line x1="78.0" y1="345.0" x2="1016.0" y2="345.0" stroke="#dce6ea" stroke-width="1"/>
+<text x="67.0" y="350.0" text-anchor="end" font-size="14" font-weight="400" fill="#162b3a">50</text>
+<line x1="78.0" y1="295.0" x2="1016.0" y2="295.0" stroke="#dce6ea" stroke-width="1"/>
+<text x="67.0" y="300.0" text-anchor="end" font-size="14" font-weight="400" fill="#162b3a">60</text>
+<line x1="78.0" y1="245.0" x2="1016.0" y2="245.0" stroke="#dce6ea" stroke-width="1"/>
+<text x="67.0" y="250.0" text-anchor="end" font-size="14" font-weight="400" fill="#162b3a">70</text>
+<line x1="78.0" y1="195.0" x2="1016.0" y2="195.0" stroke="#dce6ea" stroke-width="1"/>
+<text x="67.0" y="200.0" text-anchor="end" font-size="14" font-weight="400" fill="#162b3a">80</text>
+<line x1="78.0" y1="145.0" x2="1016.0" y2="145.0" stroke="#dce6ea" stroke-width="1"/>
+<text x="67.0" y="150.0" text-anchor="end" font-size="14" font-weight="400" fill="#162b3a">90</text>
+<line x1="78.0" y1="145.0" x2="78.0" y2="445.0" stroke="#8299a5" stroke-width="1"/>
+<line x1="78.0" y1="445.0" x2="1016.0" y2="445.0" stroke="#8299a5" stroke-width="1"/>
+<text x="547.0" y="503.0" text-anchor="middle" font-size="14" font-weight="700" fill="#162b3a">Aggregate output throughput (tok/s)</text>
+<g transform="translate(26 295.0) rotate(-90)">
+<text x="0.0" y="0.0" text-anchor="middle" font-size="14" font-weight="700" fill="#162b3a">5-Dim score (%)</text>
+</g>
+<path d="M 163.5 207.0 V 215.0 H 719.5 V 327.0 H 879.4" fill="none" stroke="#162b3a" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="163.5" y1="207.0" x2="176.5" y2="204.0" stroke="#8299a5" stroke-width="1"/>
+<line x1="392.6" y1="215.0" x2="405.6" y2="212.0" stroke="#8299a5" stroke-width="1"/>
+<line x1="719.5" y1="215.0" x2="732.5" y2="212.0" stroke="#8299a5" stroke-width="1"/>
+<line x1="153.8" y1="227.0" x2="164.8" y2="250.0" stroke="#8299a5" stroke-width="1"/>
+<line x1="196.2" y1="235.0" x2="209.2" y2="232.0" stroke="#8299a5" stroke-width="1"/>
+<line x1="436.3" y1="235.0" x2="425.3" y2="258.0" stroke="#8299a5" stroke-width="1"/>
+<line x1="375.3" y1="239.0" x2="362.3" y2="242.0" stroke="#8299a5" stroke-width="1"/>
+<line x1="529.0" y1="239.0" x2="542.0" y2="236.0" stroke="#8299a5" stroke-width="1"/>
+<line x1="474.3" y1="263.0" x2="485.3" y2="269.0" stroke="#8299a5" stroke-width="1"/>
+<line x1="191.0" y1="271.0" x2="202.0" y2="277.0" stroke="#8299a5" stroke-width="1"/>
+<line x1="879.4" y1="327.0" x2="892.4" y2="324.0" stroke="#8299a5" stroke-width="1"/>
+<line x1="293.4" y1="331.0" x2="306.4" y2="328.0" stroke="#8299a5" stroke-width="1"/>
+<line x1="295.5" y1="399.0" x2="308.5" y2="396.0" stroke="#8299a5" stroke-width="1"/>
+<g><title>Step3-VL-10B · L4 · 77.6% · 63.83 tok/s</title>
+<circle cx="163.5" cy="207.0" r="10" fill="#ffffff" stroke="#162b3a" stroke-width="1.2"/>
+<circle cx="163.5" cy="207.0" r="6" fill="#086d9e" stroke="#ffffff" stroke-width="1.4"/>
+<text x="176.5" y="202.0" text-anchor="start" font-size="12" font-weight="400" fill="#162b3a" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">Step3-VL-10B</text>
+</g>
+<g><title>Qwen3.5-9B · L4 · 76.0% · 234.76 tok/s</title>
+<circle cx="392.6" cy="215.0" r="6" fill="#086d9e" stroke="#ffffff" stroke-width="1.4"/>
+<text x="405.6" y="210.0" text-anchor="start" font-size="12" font-weight="400" fill="#162b3a" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">Qwen3.5-9B</text>
+</g>
+<g><title>Molmo2-8B · A100 · 76.0% · 478.75 tok/s</title>
+<circle cx="719.5" cy="215.0" r="10" fill="#ffffff" stroke="#162b3a" stroke-width="1.2"/>
+<rect x="713.5" y="209.0" width="12.0" height="12.0" rx="1.2" fill="#7657a6" stroke="#ffffff" stroke-width="1.4"/>
+<text x="732.5" y="210.0" text-anchor="start" font-size="12" font-weight="400" fill="#162b3a" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">Molmo2-8B</text>
+</g>
+<g><title>GLM-4.6V-Flash · T4 · 73.6% · 56.54 tok/s</title>
+<path d="M 153.8 220.0 L 160.8 227.0 L 153.8 234.0 L 146.8 227.0 Z" fill="#b75221" stroke="#ffffff" stroke-width="1.4"/>
+<text x="164.8" y="259.0" text-anchor="start" font-size="12" font-weight="400" fill="#162b3a" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">GLM-4.6V-Flash</text>
+</g>
+<g><title>MiniCPM-V-4.5 · T4 · 72.0% · 88.19 tok/s</title>
+<path d="M 196.2 228.0 L 203.2 235.0 L 196.2 242.0 L 189.2 235.0 Z" fill="#b75221" stroke="#ffffff" stroke-width="1.4"/>
+<text x="209.2" y="230.0" text-anchor="start" font-size="12" font-weight="400" fill="#162b3a" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">MiniCPM-V-4.5</text>
+</g>
+<g><title>Kimi-VL-A3B · L4 · 72.0% · 267.37 tok/s</title>
+<circle cx="436.3" cy="235.0" r="6" fill="#086d9e" stroke="#ffffff" stroke-width="1.4"/>
+<text x="425.3" y="267.0" text-anchor="end" font-size="12" font-weight="400" fill="#162b3a" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">Kimi-VL-A3B</text>
+</g>
+<g><title>Qwen3-VL-8B · L4 · 71.2% · 221.88 tok/s</title>
+<circle cx="375.3" cy="239.0" r="6" fill="#086d9e" stroke="#ffffff" stroke-width="1.4"/>
+<text x="362.3" y="251.0" text-anchor="end" font-size="12" font-weight="400" fill="#162b3a" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">Qwen3-VL-8B</text>
+</g>
+<g><title>Qwen3-VL-4B · L4 · 71.2% · 336.54 tok/s</title>
+<circle cx="529.0" cy="239.0" r="6" fill="#086d9e" stroke="#ffffff" stroke-width="1.4"/>
+<text x="542.0" y="234.0" text-anchor="start" font-size="12" font-weight="400" fill="#162b3a" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">Qwen3-VL-4B</text>
+</g>
+<g><title>Gemma-4-12B · L4 · 66.4% · 295.72 tok/s</title>
+<circle cx="474.3" cy="263.0" r="6" fill="#086d9e" stroke="#ffffff" stroke-width="1.4"/>
+<text x="485.3" y="278.0" text-anchor="start" font-size="12" font-weight="400" fill="#162b3a" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">Gemma-4-12B</text>
+</g>
+<g><title>Nemotron-Nano-12B-VL · L4 · 64.8% · 84.34 tok/s</title>
+<circle cx="191.0" cy="271.0" r="6" fill="#086d9e" stroke="#ffffff" stroke-width="1.4"/>
+<text x="202.0" y="286.0" text-anchor="start" font-size="12" font-weight="400" fill="#162b3a" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">Nemotron-Nano-12B-VL</text>
+</g>
+<g><title>UI-TARS-1.5-7B · A100 · 53.6% · 598.07 tok/s</title>
+<circle cx="879.4" cy="327.0" r="10" fill="#ffffff" stroke="#162b3a" stroke-width="1.2"/>
+<rect x="873.4" y="321.0" width="12.0" height="12.0" rx="1.2" fill="#7657a6" stroke="#ffffff" stroke-width="1.4"/>
+<text x="892.4" y="322.0" text-anchor="start" font-size="12" font-weight="400" fill="#162b3a" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">UI-TARS-1.5-7B</text>
+</g>
+<g><title>MiniCPM-o-2.6 · L4 · 52.8% · 160.75 tok/s</title>
+<circle cx="293.4" cy="331.0" r="6" fill="#086d9e" stroke="#ffffff" stroke-width="1.4"/>
+<text x="306.4" y="326.0" text-anchor="start" font-size="12" font-weight="400" fill="#162b3a" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">MiniCPM-o-2.6</text>
+</g>
+<g><title>Phi-4-multimodal · L4 · 39.2% · 162.35 tok/s</title>
+<circle cx="295.5" cy="399.0" r="6" fill="#086d9e" stroke="#ffffff" stroke-width="1.4"/>
+<text x="308.5" y="394.0" text-anchor="start" font-size="12" font-weight="400" fill="#162b3a" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">Phi-4-multimodal</text>
+</g>
+</g>
+</svg>

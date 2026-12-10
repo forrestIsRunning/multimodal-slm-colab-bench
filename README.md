@@ -5,6 +5,21 @@
 
 Empirical multi-scale benchmark of open-source multimodal models on Google Colab using SGLang / vLLM, comparing serving throughput/latency and 6-dimension multimodal capabilities. See the full [Scientific Report](./REPORT.md) for methodology, confidence intervals, and ablations.
 
+## V2 Uncapped & Throughput-Optimized Highlights
+
+V2 reran the frozen 150-item evaluation with 2,048–3,072 output-token budgets and profiled serving through 32 concurrent requests. Score changes below compare the archived V1 and V2 runs. [V2 scientific report](./REPORT_V2.md)
+
+- **Step3-VL-10B** led the V2 cohort with a **77.60%** five-dimension average across vision, video, and GUI tasks, up **16.00 percentage points** from V1.
+- **Phi-4-multimodal** moved from T4 to L4 as video accuracy rose from **16% to 44%** and native audio accuracy rose from **36% to 52%**.
+- The five-dimension average rose **6.40 points** for **Nemotron-Nano-12B** and **5.60 points** for **MiniCPM-V-4.5**. **Qwen3.5-9B** gained **4.80 points** on L4, matching the **76.00%** achieved by Molmo2-8B on A100.
+- **Gemma-4-12B** improved native audio accuracy from **76% to 96%** and led the V2 six-dimension ranking at **71.33%**.
+- **Qwen3-VL-4B** matched **Qwen3-VL-8B** on five-dimension accuracy at **71.20%**. On L4, the 4B model peaked at **336.5 tok/s** and the 8B model peaked at **221.9 tok/s**.
+- The **Qwen3-VL-8B** L4 ablation peaked at **101.3 → 127.7 → 219.7 → 218.4 tok/s** across eager execution, CUDA graphs, CUDA graphs with 64 sequences and FP8 KV cache, and the same setup with chunked prefill. The eager run measured **101.0 tok/s** at concurrency 32.
+
+![V2 accuracy and throughput Pareto frontier](./assets/v2_pareto_frontier.svg)
+
+![V2 Qwen3-VL-8B throughput ablation](./assets/v2_throughput_ablation.svg)
+
 ## Highlights
 
 - **Live Colab Coverage**: 2 × `NVIDIA A100-SXM4-40GB`, 14 × `NVIDIA L4`, 6 × `Tesla T4` (22 end-to-end runs). Raw summaries and per-item logs are stored in [`results/`](./results/).

@@ -18,6 +18,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from mm_colab_bench.config import DEFAULT_EVAL_MAX_TOKENS
 from mm_colab_bench.scoring import (
     bootstrap_ci,
     evaluate_gui_grounding,
@@ -141,7 +142,7 @@ async def evaluate_model_on_bundle(
     bundle: dict[str, Any],
     output_jsonl: str | Path,
     concurrency: int = 8,
-    max_tokens: int = 768,
+    max_tokens: int = DEFAULT_EVAL_MAX_TOKENS,
     extra_body: dict[str, Any] | None = None,
     whisper_transcripts: dict[str, str] | None = None,
     supports_native_audio: bool | None = None,
@@ -175,6 +176,7 @@ async def evaluate_model_on_bundle(
             payload.update(extra_body)
 
         t0 = time.perf_counter()
+        finish_reason = None
         async with sem:
             try:
                 async with session.post(f"{base_url.rstrip('/')}/chat/completions", json=payload) as resp:
@@ -188,11 +190,13 @@ async def evaluate_model_on_bundle(
                             "ok": False,
                             "status": resp.status,
                             "latency_ms": round(lat_ms, 2),
+                            "finish_reason": None,
                             "score": 0.0,
                             "error": err_txt[:300],
                         }
                     data = await resp.json()
                     choice0 = (data.get("choices") or [{}])[0]
+                    finish_reason = choice0.get("finish_reason")
                     msg = choice0.get("message") or {}
                     reasoning_part = msg.get("reasoning_content") or msg.get("reasoning") or ""
                     content_part = msg.get("content") or ""
@@ -216,6 +220,7 @@ async def evaluate_model_on_bundle(
                         "latency_ms": round(lat_ms, 2),
                         "prompt_tokens": usage.get("prompt_tokens", 0),
                         "completion_tokens": usage.get("completion_tokens", 0),
+                        "finish_reason": finish_reason,
                         "raw_output": saved_raw,
                         **scored,
                     }
@@ -227,6 +232,7 @@ async def evaluate_model_on_bundle(
                     "subtask": item["subtask"],
                     "ok": False,
                     "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+                    "finish_reason": finish_reason,
                     "score": 0.0,
                     "error": err_msg[:300],
                 }
@@ -246,6 +252,7 @@ async def evaluate_model_on_bundle(
             if all(not r["ok"] for r in probe_aud):
                 native_audio_supported = False
                 native_audio_error = probe_aud[0].get("error", "Unsupported audio modality")
+                probe_finish_reasons = {r["id"]: r["finish_reason"] for r in probe_aud}
                 for it in audio_items:
                     records.append(
                         {
@@ -255,6 +262,7 @@ async def evaluate_model_on_bundle(
                             "ok": False,
                             "audio_mode": "native_unsupported",
                             "latency_ms": 0.0,
+                            "finish_reason": probe_finish_reasons.get(it["id"]),
                             "score": 0.0,
                             "error": native_audio_error[:200],
                         }
@@ -298,6 +306,7 @@ async def evaluate_model_on_bundle(
         ok_cnt = sum(1 for r in d_recs if r.get("ok"))
         avg_tok = sum(r.get("completion_tokens", 0) for r in d_recs if r.get("ok")) / max(ok_cnt, 1)
         unclosed = sum(1 for r in d_recs if r.get("unclosed_thinking"))
+        length_truncated = sum(1 for r in d_recs if r["finish_reason"] == "length")
         extra_stats: dict[str, Any] = {}
         if dim == "gui_grounding":
             l2s = [r["center_l2_error"] for r in d_recs if r.get("center_l2_error") is not None]
@@ -317,6 +326,7 @@ async def evaluate_model_on_bundle(
             "ci95_high": round(hi_sc, 2),
             "avg_completion_tokens": round(avg_tok, 1),
             "unclosed_thinking_count": unclosed,
+            "length_truncated_count": length_truncated,
             **extra_stats,
         }
 

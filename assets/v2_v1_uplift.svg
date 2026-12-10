@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1056 562" role="img" aria-labelledby="title description">
+<title id="title">Capability score changes from V1 to V2</title>
+<desc id="description">Horizontal bars show V2 minus V1 in percentage points for 5-Dim and 6-Dim scores. Hover over a bar for the underlying scores.</desc>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="32.0" y="43.0" text-anchor="start" font-size="27" font-weight="700" fill="#162b3a">Capability score changes from V1 to V2</text>
+<text x="32.0" y="69.0" text-anchor="start" font-size="14" font-weight="400" fill="#496170">Matched models, ordered by their 5-Dim change</text>
+<rect x="32.0" y="119.0" width="992.0" height="29.0" rx="0.0" fill="#f5f8f9"/>
+<text x="40.0" y="138.0" text-anchor="start" font-size="13" font-weight="400" fill="#162b3a">Step3-VL-10B</text>
+<text x="40.0" y="167.0" text-anchor="start" font-size="13" font-weight="400" fill="#162b3a">Phi-4-multimodal</text>
+<rect x="32.0" y="177.0" width="992.0" height="29.0" rx="0.0" fill="#f5f8f9"/>
+<text x="40.0" y="196.0" text-anchor="start" font-size="13" font-weight="400" fill="#162b3a">Nemotron-Nano-12B-VL</text>
+<text x="40.0" y="225.0" text-anchor="start" font-size="13" font-weight="400" fill="#162b3a">MiniCPM-V-4.5</text>
+<rect x="32.0" y="235.0" width="992.0" height="29.0" rx="0.0" fill="#f5f8f9"/>
+<text x="40.0" y="254.0" text-anchor="start" font-size="13" font-weight="400" fill="#162b3a">Qwen3.5-9B</text>
+<text x="40.0" y="283.0" text-anchor="start" font-size="13" font-weight="400" fill="#162b3a">Qwen3-VL-4B</text>
+<rect x="32.0" y="293.0" width="992.0" height="29.0" rx="0.0" fill="#f5f8f9"/>
+<text x="40.0" y="312.0" text-anchor="start" font-size="13" font-weight="400" fill="#162b3a">Qwen3-VL-8B</text>
+<text x="40.0" y="341.0" text-anchor="start" font-size="13" font-weight="400" fill="#162b3a">GLM-4.6V-Flash</text>
+<rect x="32.0" y="351.0" width="992.0" height="29.0" rx="0.0" fill="#f5f8f9"/>
+<text x="40.0" y="370.0" text-anchor="start" font-size="13" font-weight="400" fill="#162b3a">Molmo2-8B</text>
+<text x="40.0" y="399.0" text-anchor="start" font-size="13" font-weight="400" fill="#162b3a">Gemma-4-12B</text>
+<rect x="32.0" y="409.0" width="992.0" height="29.0" rx="0.0" fill="#f5f8f9"/>
+<text x="40.0" y="428.0" text-anchor="start" font-size="13" font-weight="400" fill="#162b3a">UI-TARS-1.5-7B</text>
+<text x="40.0" y="457.0" text-anchor="start" font-size="13" font-weight="400" fill="#162b3a">Kimi-VL-A3B</text>
+<rect x="32.0" y="467.0" width="992.0" height="29.0" rx="0.0" fill="#f5f8f9"/>
+<text x="40.0" y="486.0" text-anchor="start" font-size="13" font-weight="400" fill="#162b3a">MiniCPM-o-2.6</text>
+<text x="273.0" y="105.0" text-anchor="start" font-size="15" font-weight="700" fill="#162b3a">5-Dim Vision + Video + GUI</text>
+<line x1="273.0" y1="119.0" x2="273.0" y2="496.0" stroke="#8299a5" stroke-width="1"/>
+<text x="273.0" y="516.0" text-anchor="middle" font-size="12" font-weight="400" fill="#162b3a">0</text>
+<line x1="356.5" y1="119.0" x2="356.5" y2="496.0" stroke="#dce6ea" stroke-width="1"/>
+<text x="356.5" y="516.0" text-anchor="middle" font-size="12" font-weight="400" fill="#162b3a">5</text>
+<line x1="440.0" y1="119.0" x2="440.0" y2="496.0" stroke="#dce6ea" stroke-width="1"/>
+<text x="440.0" y="516.0" text-anchor="middle" font-size="12" font-weight="400" fill="#162b3a">10</text>
+<line x1="523.5" y1="119.0" x2="523.5" y2="496.0" stroke="#dce6ea" stroke-width="1"/>
+<text x="523.5" y="516.0" text-anchor="middle" font-size="12" font-weight="400" fill="#162b3a">15</text>
+<line x1="607.0" y1="119.0" x2="607.0" y2="496.0" stroke="#dce6ea" stroke-width="1"/>
+<text x="607.0" y="516.0" text-anchor="middle" font-size="12" font-weight="400" fill="#162b3a">20</text>
+<g><title>Step3-VL-10B · 61.60% in V1 · 77.60% in V2</title>
+<rect x="273.0" y="128.5" width="267.2" height="10.0" rx="2.0" fill="#086d9e"/>
+<text x="547.2" y="137.5" text-anchor="start" font-size="12" font-weight="700" fill="#162b3a">+16</text>
+</g>
+<g><title>Phi-4-multimodal · 29.60% in V1 · 39.20% in V2</title>
+<rect x="273.0" y="157.5" width="160.3" height="10.0" rx="2.0" fill="#086d9e"/>
+<text x="440.3" y="166.5" text-anchor="start" font-size="12" font-weight="700" fill="#162b3a">+9.6</text>
+</g>
+<g><title>Nemotron-Nano-12B-VL · 58.40% in V1 · 64.80% in V2</title>
+<rect x="273.0" y="186.5" width="106.9" height="10.0" rx="2.0" fill="#086d9e"/>
+<text x="386.9" y="195.5" text-anchor="start" font-size="12" font-weight="700" fill="#162b3a">+6.4</text>
+</g>
+<g><title>MiniCPM-V-4.5 · 66.40% in V1 · 72.00% in V2</title>
+<rect x="273.0" y="215.5" width="93.5" height="10.0" rx="2.0" fill="#086d9e"/>
+<text x="373.5" y="224.5" text-anchor="start" font-size="12" font-weight="700" fill="#162b3a">+5.6</text>
+</g>
+<g><title>Qwen3.5-9B · 71.20% in V1 · 76.00% in V2</title>
+<rect x="273.0" y="244.5" width="80.2" height="10.0" rx="2.0" fill="#086d9e"/>
+<text x="360.2" y="253.5" text-anchor="start" font-size="12" font-weight="700" fill="#162b3a">+4.8</text>
+</g>
+<g><title>Qwen3-VL-4B · 67.20% in V1 · 71.20% in V2</title>
+<rect x="273.0" y="273.5" width="66.8" height="10.0" rx="2.0" fill="#086d9e"/>
+<text x="346.8" y="282.5" text-anchor="start" font-size="12" font-weight="700" fill="#162b3a">+4</text>
+</g>
+<g><title>Qwen3-VL-8B · 68.00% in V1 · 71.20% in V2</title>
+<rect x="273.0" y="302.5" width="53.4" height="10.0" rx="2.0" fill="#086d9e"/>
+<text x="333.4" y="311.5" text-anchor="start" font-size="12" font-weight="700" fill="#162b3a">+3.2</text>
+</g>
+<g><title>GLM-4.6V-Flash · 72.00% in V1 · 73.60% in V2</title>
+<rect x="273.0" y="331.5" width="26.7" height="10.0" rx="2.0" fill="#086d9e"/>
+<text x="306.7" y="340.5" text-anchor="start" font-size="12" font-weight="700" fill="#162b3a">+1.6</text>
+</g>
+<g><title>Molmo2-8B · 74.40% in V1 · 76.00% in V2</title>
+<rect x="273.0" y="360.5" width="26.7" height="10.0" rx="2.0" fill="#086d9e"/>
+<text x="306.7" y="369.5" text-anchor="start" font-size="12" font-weight="700" fill="#162b3a">+1.6</text>
+</g>
+<g><title>Gemma-4-12B · 65.60% in V1 · 66.40% in V2</title>
+<rect x="273.0" y="389.5" width="13.4" height="10.0" rx="2.0" fill="#086d9e"/>
+<text x="293.4" y="398.5" text-anchor="start" font-size="12" font-weight="700" fill="#162b3a">+0.8</text>
+</g>
+<g><title>UI-TARS-1.5-7B · 52.80% in V1 · 53.60% in V2</title>
+<rect x="273.0" y="418.5" width="13.4" height="10.0" rx="2.0" fill="#086d9e"/>
+<text x="293.4" y="427.5" text-anchor="start" font-size="12" font-weight="700" fill="#162b3a">+0.8</text>
+</g>
+<g><title>Kimi-VL-A3B · 72.00% in V1 · 72.00% in V2</title>
+<circle cx="273.0" cy="452.5" r="3.3" fill="#496170" stroke="#ffffff" stroke-width="1.4"/>
+<text x="280.0" y="456.5" text-anchor="start" font-size="12" font-weight="700" fill="#162b3a">0</text>
+</g>
+<g><title>MiniCPM-o-2.6 · 52.80% in V1 · 52.80% in V2</title>
+<circle cx="273.0" cy="481.5" r="3.3" fill="#496170" stroke="#ffffff" stroke-width="1.4"/>
+<text x="280.0" y="485.5" text-anchor="start" font-size="12" font-weight="700" fill="#162b3a">0</text>
+</g>
+<text x="670.0" y="105.0" text-anchor="start" font-size="15" font-weight="700" fill="#162b3a">6-Dim Full Omni</text>
+<line x1="670.0" y1="119.0" x2="670.0" y2="496.0" stroke="#8299a5" stroke-width="1"/>
+<text x="670.0" y="516.0" text-anchor="middle" font-size="12" font-weight="400" fill="#162b3a">0</text>
+<line x1="753.5" y1="119.0" x2="753.5" y2="496.0" stroke="#dce6ea" stroke-width="1"/>
+<text x="753.5" y="516.0" text-anchor="middle" font-size="12" font-weight="400" fill="#162b3a">5</text>
+<line x1="837.0" y1="119.0" x2="837.0" y2="496.0" stroke="#dce6ea" stroke-width="1"/>
+<text x="837.0" y="516.0" text-anchor="middle" font-size="12" font-weight="400" fill="#162b3a">10</text>
+<line x1="920.5" y1="119.0" x2="920.5" y2="496.0" stroke="#dce6ea" stroke-width="1"/>
+<text x="920.5" y="516.0" text-anchor="middle" font-size="12" font-weight="400" fill="#162b3a">15</text>
+<line x1="1004.0" y1="119.0" x2="1004.0" y2="496.0" stroke="#dce6ea" stroke-width="1"/>
+<text x="1004.0" y="516.0" text-anchor="middle" font-size="12" font-weight="400" fill="#162b3a">20</text>
+<g><title>Step3-VL-10B · 51.33% in V1 · 64.67% in V2</title>
+<rect x="670.0" y="128.5" width="222.8" height="10.0" rx="2.0" fill="#087e74"/>
+<text x="899.8" y="137.5" text-anchor="start" font-size="12" font-weight="700" fill="#162b3a">+13.34</text>
+</g>
+<g><title>Phi-4-multimodal · 30.67% in V1 · 41.33% in V2</title>
+<rect x="670.0" y="157.5" width="178.0" height="10.0" rx="2.0" fill="#087e74"/>
+<text x="855.0" y="166.5" text-anchor="start" font-size="12" font-weight="700" fill="#162b3a">+10.66</text>
+</g>
+<g><title>Nemotron-Nano-12B-VL · 48.67% in V1 · 54.00% in V2</title>
+<rect x="670.0" y="186.5" width="89.0" height="10.0" rx="2.0" fill="#087e74"/>
+<text x="766.0" y="195.5" text-anchor="start" font-size="12" font-weight="700" fill="#162b3a">+5.33</text>
+</g>
+<g><title>MiniCPM-V-4.5 · 55.33% in V1 · 60.00% in V2</title>
+<rect x="670.0" y="215.5" width="78.0" height="10.0" rx="2.0" fill="#087e74"/>
+<text x="755.0" y="224.5" text-anchor="start" font-size="12" font-weight="700" fill="#162b3a">+4.67</text>
+</g>
+<g><title>Qwen3.5-9B · 59.33% in V1 · 63.33% in V2</title>
+<rect x="670.0" y="244.5" width="66.8" height="10.0" rx="2.0" fill="#087e74"/>
+<text x="743.8" y="253.5" text-anchor="start" font-size="12" font-weight="700" fill="#162b3a">+4</text>
+</g>
+<g><title>Qwen3-VL-4B · 56.00% in V1 · 59.33% in V2</title>
+<rect x="670.0" y="273.5" width="55.6" height="10.0" rx="2.0" fill="#087e74"/>
+<text x="732.6" y="282.5" text-anchor="start" font-size="12" font-weight="700" fill="#162b3a">+3.33</text>
+</g>
+<g><title>Qwen3-VL-8B · 56.67% in V1 · 59.33% in V2</title>
+<rect x="670.0" y="302.5" width="44.4" height="10.0" rx="2.0" fill="#087e74"/>
+<text x="721.4" y="311.5" text-anchor="start" font-size="12" font-weight="700" fill="#162b3a">+2.66</text>
+</g>
+<g><title>GLM-4.6V-Flash · 60.00% in V1 · 61.33% in V2</title>
+<rect x="670.0" y="331.5" width="22.2" height="10.0" rx="2.0" fill="#087e74"/>
+<text x="699.2" y="340.5" text-anchor="start" font-size="12" font-weight="700" fill="#162b3a">+1.33</text>
+</g>
+<g><title>Molmo2-8B · 62.00% in V1 · 63.33% in V2</title>
+<rect x="670.0" y="360.5" width="22.2" height="10.0" rx="2.0" fill="#087e74"/>
+<text x="699.2" y="369.5" text-anchor="start" font-size="12" font-weight="700" fill="#162b3a">+1.33</text>
+</g>
+<g><title>Gemma-4-12B · 67.33% in V1 · 71.33% in V2</title>
+<rect x="670.0" y="389.5" width="66.8" height="10.0" rx="2.0" fill="#087e74"/>
+<text x="743.8" y="398.5" text-anchor="start" font-size="12" font-weight="700" fill="#162b3a">+4</text>
+</g>
+<g><title>UI-TARS-1.5-7B · 44.00% in V1 · 44.67% in V2</title>
+<rect x="670.0" y="418.5" width="11.2" height="10.0" rx="2.0" fill="#087e74"/>
+<text x="688.2" y="427.5" text-anchor="start" font-size="12" font-weight="700" fill="#162b3a">+0.67</text>
+</g>
+<g><title>Kimi-VL-A3B · 60.00% in V1 · 60.00% in V2</title>
+<circle cx="670.0" cy="452.5" r="3.3" fill="#496170" stroke="#ffffff" stroke-width="1.4"/>
+<text x="677.0" y="456.5" text-anchor="start" font-size="12" font-weight="700" fill="#162b3a">0</text>
+</g>
+<g><title>MiniCPM-o-2.6 · 56.00% in V1 · 56.00% in V2</title>
+<circle cx="670.0" cy="481.5" r="3.3" fill="#496170" stroke="#ffffff" stroke-width="1.4"/>
+<text x="677.0" y="485.5" text-anchor="start" font-size="12" font-weight="700" fill="#162b3a">0</text>
+</g>
+<text x="634.0" y="545.0" text-anchor="middle" font-size="14" font-weight="700" fill="#162b3a">V2 minus V1 (percentage points)</text>
+</g>
+</svg>

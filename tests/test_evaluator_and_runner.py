@@ -8,14 +8,16 @@ import tempfile
 import unittest
 from dataclasses import asdict
 from pathlib import Path
+from unittest.mock import patch
 
+from mm_colab_bench import runner
 from mm_colab_bench.config import (
     BATCH1_EXPLORATION_SPECS,
     FRONTIER_MOE_SPECS,
     GOLDEN_MODEL_SPECS,
     MULTISCALE_MODEL_SPECS,
 )
-from mm_colab_bench.evaluator import build_openai_messages, score_single_item
+from mm_colab_bench.evaluator import build_openai_messages, evaluate_model_on_bundle, score_single_item
 from mm_colab_bench.runner import _run_coro_sync, build_server_cmd, execute_single_benchmark_run
 
 
@@ -45,6 +47,69 @@ class TestEvaluatorAndRunner(unittest.TestCase):
                     bundle_dir=tmp,
                     results_dir=tmp,
                 )
+
+    def test_runner_reports_the_highest_vram_sample_and_passes_eval_budget(self) -> None:
+        cases = (
+            ({}, (18_000, 12_000, 15_000), 2048),
+            ({"eval_max_tokens": 3072}, (12_000, 18_000, 15_000), 3072),
+            ({"skip_capability_eval": True}, (12_000, 15_000, 18_000), None),
+        )
+        for config, (ready_mib, stage_mib, ending_mib), token_budget in cases:
+            with self.subTest(config=config), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                manifest_path = root / "manifest.json"
+                frozen_media = "/content/eval_bundle/media/image.jpg"
+                manifest = {"total_items": 1, "items": [{"media_paths": [frozen_media]}]}
+                manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+                items_path = root / "v2_sample_items.jsonl"
+                if token_budget is None:
+                    items_path.write_text('{"id": "stale"}\n', encoding="utf-8")
+                with (
+                    patch.object(runner, "cleanup_gpu_processes"),
+                    patch.object(runner, "detect_gpu_info", return_value={"gpu_name": "L4"}),
+                    patch.object(runner.subprocess, "Popen"),
+                    patch.object(runner.os, "getpgid", return_value=42),
+                    patch.object(runner.os, "killpg"),
+                    patch.object(runner, "wait_for_server_ready", return_value=1.5),
+                    patch.object(runner, "query_gpu_memory_mib", side_effect=[
+                        {"vram_used_mib": 100},
+                        {"vram_used_mib": ready_mib, "vram_total_mib": 23_034},
+                        {"vram_used_mib": ending_mib},
+                    ]),
+                    patch.object(runner, "run_serving_benchmark_suite", return_value={
+                        "stages": [{"num_ok": 8, "vram_used_mib": stage_mib}, {"num_ok": 8}],
+                    }) as perf,
+                    patch.object(runner, "evaluate_model_on_bundle", return_value={
+                        "macro_avg_5dim_vision_video_gui": 10,
+                        "macro_avg_6dim_full_omni": 8,
+                    }) as evaluate,
+                ):
+                    result = execute_single_benchmark_run(
+                        {
+                            "run_id": "v2_sample",
+                            "model_id": "test-model",
+                            "engine": "vllm",
+                            "perf_concurrencies": [1, 4, 8, 16, 32],
+                            **config,
+                        },
+                        bundle_dir=tmp,
+                        results_dir=tmp,
+                        original_bundle_dir="/content/eval_bundle" if token_budget == 3072 else None,
+                    )
+
+                self.assertEqual(result["vram_ready_mib"], ready_mib)
+                self.assertEqual(result["vram_peak_mib"], 18_000)
+                self.assertEqual(json.loads(root.joinpath("v2_sample.json").read_text()), result)
+                self.assertEqual(perf.await_args.kwargs["concurrencies"], (1, 4, 8, 16, 32))
+                if token_budget is None:
+                    evaluate.assert_not_called()
+                    self.assertIsNone(result["capability_evaluation"])
+                    self.assertEqual(items_path.read_bytes(), b"")
+                else:
+                    self.assertEqual(evaluate.await_args.kwargs["max_tokens"], token_budget)
+                    expected_media = str(root / "media/image.jpg") if token_budget == 3072 else frozen_media
+                    self.assertEqual(evaluate.await_args.kwargs["bundle"]["items"][0]["media_paths"], [expected_media])
+                    self.assertEqual(json.loads(manifest_path.read_text(encoding="utf-8")), manifest)
 
     def test_build_server_cmd_l4_vs_t4_hardware_guards(self) -> None:
         l4_gpu = {"gpu_name": "NVIDIA L4", "compute_capability": 8.9, "vram_total_mib": 23034.0}
@@ -84,6 +149,9 @@ class TestEvaluatorAndRunner(unittest.TestCase):
         self.assertNotIn("--kv-cache-dtype", cmd_t4)
         mm_idx_t4 = cmd_t4.index("--limit-mm-per-prompt")
         self.assertEqual(json.loads(cmd_t4[mm_idx_t4 + 1]), {"image": 6})
+        for extra_args in (["--dtype", "float16"], ["--dtype=float16"]):
+            cmd_explicit = build_server_cmd({**cfg_t4, "extra_server_args": extra_args}, t4_gpu)
+            self.assertEqual([arg for arg in cmd_explicit if arg.startswith("--dtype")], extra_args[:1])
 
         # SGLang command builder + --trust-remote-code deduplication
         cfg_sgl = {
@@ -242,6 +310,83 @@ class TestEvaluatorAndRunner(unittest.TestCase):
             .replace("__ARCHIVE_SHA__", mod.FROZEN_ARCHIVE_SHA256)
         )
         ast.parse(code)
+
+
+class TestEvaluationFinishReasons(unittest.IsolatedAsyncioTestCase):
+    async def test_jsonl_finish_reasons_and_dimension_truncation_counts(self) -> None:
+        from aiohttp import web
+        from aiohttp.test_utils import TestServer
+
+        sent_max_tokens = []
+
+        async def completions(request: web.Request) -> web.Response:
+            payload = await request.json()
+            sent_max_tokens.append(payload["max_tokens"])
+            content = payload["messages"][0]["content"]
+            if content[0]["type"] == "input_audio":
+                return web.Response(status=400, text="unsupported audio modality")
+            if content[0]["type"] == "text":
+                return web.json_response({"choices": [{"message": {"content": "A"}, "finish_reason": "length"}]})
+            prompt = content[-1]["text"]
+            if prompt == "rejected":
+                return web.Response(status=400, text="invalid request")
+            choice = {"message": {"content": "A"}}
+            if prompt != "missing":
+                choice["finish_reason"] = prompt
+            return web.json_response({"choices": [choice]})
+
+        app = web.Application()
+        app.router.add_post("/v1/chat/completions", completions)
+        with tempfile.TemporaryDirectory() as tmp:
+            image_path = Path(tmp, "sample.jpg")
+            image_path.write_bytes(b"image content")
+            audio_path = Path(tmp, "sample.wav")
+            audio_path.write_bytes(b"audio content")
+            items = [
+                {
+                    "id": reason,
+                    "dimension": "mmmu_stem" if reason != "missing" else "ocr_chart",
+                    "subtask": "test",
+                    "modality": "image",
+                    "media_paths": [str(image_path)],
+                    "prompt": reason,
+                    "eval_type": "mcq",
+                    "answer_letter": "A",
+                }
+                for reason in ("length", "stop", "rejected", "missing")
+            ]
+            items.append({
+                **items[0],
+                "id": "audio",
+                "dimension": "audio_multimodal",
+                "modality": "audio",
+                "media_paths": [str(audio_path)],
+            })
+            items_path = Path(tmp, "items.jsonl")
+            async with TestServer(app) as server:
+                result = await evaluate_model_on_bundle(
+                    str(server.make_url("/v1")), "test-model", {"items": items}, items_path,
+                    whisper_transcripts={"audio": "transcribed audio"},
+                )
+            rows = list(map(json.loads, items_path.read_text(encoding="utf-8").splitlines()))
+
+        self.assertEqual(sent_max_tokens, [2048] * (len(items) + 1))
+        visual = {row["id"]: row for row in rows if row["id"] != "audio"}
+        audio = {row["dimension"]: row for row in rows if row["id"] == "audio"}
+        self.assertEqual(
+            {item_id: row["finish_reason"] for item_id, row in visual.items()},
+            {"length": "length", "stop": "stop", "rejected": None, "missing": None},
+        )
+        self.assertTrue(visual["length"]["ok"])
+        self.assertEqual(visual["length"]["score"], 1.0)
+        self.assertFalse(visual["rejected"]["ok"])
+        self.assertEqual(audio["audio_multimodal"]["audio_mode"], "native_unsupported")
+        self.assertIsNone(audio["audio_multimodal"]["finish_reason"])
+        self.assertEqual(audio["audio_asr_cascade"]["finish_reason"], "length")
+        self.assertEqual(result["dimensions"]["mmmu_stem"]["length_truncated_count"], 1)
+        self.assertEqual(result["dimensions"]["ocr_chart"]["length_truncated_count"], 0)
+        self.assertEqual(result["dimensions"]["audio_multimodal"]["length_truncated_count"], 0)
+        self.assertEqual(result["dimensions"]["audio_asr_cascade"]["length_truncated_count"], 1)
 
 
 if __name__ == "__main__":

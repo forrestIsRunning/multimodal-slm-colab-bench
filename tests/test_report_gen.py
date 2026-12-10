@@ -283,7 +283,7 @@ class TestReportGeneration(unittest.TestCase):
 
     def test_markdown_latex_math_and_links_hygiene(self) -> None:
         repo_root = Path(__file__).resolve().parents[1]
-        for md_name in ("README.md", "REPORT.md"):
+        for md_name in ("README.md", "REPORT.md", "REPORT_V2.md"):
             md_path = repo_root / md_name
             in_fence = False
             for line_no, line in enumerate(md_path.read_text(encoding="utf-8").splitlines(), 1):

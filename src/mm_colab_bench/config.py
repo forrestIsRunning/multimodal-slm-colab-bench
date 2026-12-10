@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field, replace
+from dataclasses import asdict, dataclass, field, replace
 from typing import Any
+
+
+DEFAULT_EVAL_MAX_TOKENS = 2048
 
 
 @dataclass(frozen=True)
@@ -27,6 +30,14 @@ class ServingSpec:
     extra_chat_body: dict[str, Any] = field(default_factory=dict)
     precision_label: str | None = None
     runtime_notes: str | None = None
+
+
+@dataclass(frozen=True)
+class V2ServingSpec(ServingSpec):
+    eval_max_tokens: int = DEFAULT_EVAL_MAX_TOKENS
+    perf_concurrencies: tuple[int, ...] = (1, 4, 8, 16, 32)
+    skip_capability_eval: bool = False
+    server_env: dict[str, str] | None = None
 
 
 GOLDEN_MODEL_SPECS: dict[str, ServingSpec] = {
@@ -530,6 +541,166 @@ BATCH1_EXPLORATION_SPECS: dict[str, ServingSpec] = {
         ),
         precision_label="BF16",
     ),
+}
+
+
+def _v2_spec(
+    base: ServingSpec,
+    run_id: str,
+    *,
+    max_model_len: int,
+    max_num_seqs: int,
+    server_args: tuple[str, ...],
+    **overrides: Any,
+) -> V2ServingSpec:
+    fields = asdict(base) | overrides
+    fields.update(
+        run_id=run_id,
+        max_model_len=max_model_len,
+        extra_server_args=("--max-num-seqs", str(max_num_seqs), *server_args),
+    )
+    return V2ServingSpec(**fields)
+
+
+V2_BENCHMARK_SPECS: dict[str, V2ServingSpec] = {
+    spec.run_id: spec
+    for spec in (
+        _v2_spec(
+            BATCH1_EXPLORATION_SPECS["molmo2_8b_vllm_bf16"],
+            "v2_molmo2_8b_a100_bf16",
+            max_model_len=16384,
+            max_num_seqs=32,
+            server_args=("--dtype", "bfloat16", "--enable-prefix-caching", "--max-num-batched-tokens", "16384"),
+        ),
+        _v2_spec(
+            BATCH1_EXPLORATION_SPECS["step3_vl_10b_vllm_fp8"],
+            "v2_step3_vl_10b_l4_fp8",
+            max_model_len=12288,
+            max_num_seqs=32,
+            server_args=("--enable-prefix-caching", "--max-num-batched-tokens", "4096"),
+            eval_max_tokens=3072,
+        ),
+        _v2_spec(
+            GOLDEN_MODEL_SPECS["kimi_vl_a3b_vllm_fp8"],
+            "v2_kimi_vl_a3b_l4_fp8",
+            max_model_len=16384,
+            max_num_seqs=32,
+            server_args=("--enable-prefix-caching", "--max-num-batched-tokens", "2304"),
+            precision_label="FP8-Online",
+            eval_max_tokens=3072,
+        ),
+        _v2_spec(
+            GOLDEN_MODEL_SPECS["qwen35_9b_vllm_fp8"],
+            "v2_qwen35_9b_l4_fp8",
+            max_model_len=12288,
+            max_num_seqs=32,
+            server_args=("--enable-prefix-caching",),
+            precision_label="FP8-Dynamic",
+        ),
+        _v2_spec(
+            GOLDEN_MODEL_SPECS["qwen3_vl_8b_vllm_fp8"],
+            "v2_qwen3_vl_8b_l4_fp8",
+            max_model_len=12288,
+            max_num_seqs=64,
+            server_args=("--enable-prefix-caching",),
+            precision_label="FP8",
+        ),
+        _v2_spec(
+            MULTISCALE_MODEL_SPECS["qwen3_vl_4b_sglang_bf16"],
+            "v2_qwen3_vl_4b_l4_bf16",
+            max_model_len=12288,
+            max_num_seqs=64,
+            server_args=("--dtype", "bfloat16", "--enable-prefix-caching"),
+            engine="vllm",
+        ),
+        _v2_spec(
+            GOLDEN_MODEL_SPECS["gemma4_12b_vllm_fp8"],
+            "v2_gemma4_12b_l4_fp8",
+            max_model_len=12288,
+            max_num_seqs=32,
+            server_args=("--enable-prefix-caching",),
+            precision_label="FP8-Dynamic",
+        ),
+        _v2_spec(
+            BATCH1_EXPLORATION_SPECS["nemotron_nano_12b_v2_vl_fp8"],
+            "v2_nemotron_nano_12b_l4_fp8",
+            max_model_len=12288,
+            max_num_seqs=32,
+            server_args=("--video-pruning-rate", "0", "--max-num-batched-tokens", "4096"),
+            server_env={"VLLM_HTTP_TIMEOUT_KEEP_ALIVE": "30"},
+        ),
+        _v2_spec(
+            BATCH1_EXPLORATION_SPECS["ui_tars_15_7b_vllm_bf16"],
+            "v2_ui_tars_15_7b_a100_bf16",
+            max_model_len=12288,
+            max_num_seqs=32,
+            server_args=("--dtype", "bfloat16", "--enable-prefix-caching", "--max-num-batched-tokens", "4096"),
+            gpu_type="A100",
+        ),
+        _v2_spec(
+            BATCH1_EXPLORATION_SPECS["phi4_multimodal_vllm_fp16"],
+            "v2_phi4_multimodal_l4_fp16",
+            max_model_len=8192,
+            max_num_seqs=16,
+            server_args=("--dtype", "float16", "--enable-lora", "--max-lora-rank", "320"),
+            gpu_type="L4",
+        ),
+        _v2_spec(
+            MULTISCALE_MODEL_SPECS["glm46v_flash_vllm_w4a16_t4"],
+            "v2_glm46v_flash_t4_awq",
+            max_model_len=8192,
+            max_num_seqs=16,
+            server_args=(
+                "--enable-prefix-caching", "--enforce-eager", "--max-num-batched-tokens", "4096",
+                "--skip-mm-profiling", "--kv-cache-memory-bytes", "2147483648",
+            ),
+        ),
+        _v2_spec(
+            GOLDEN_MODEL_SPECS["minicpm_v45_8b_vllm_awq_t4"],
+            "v2_minicpm_v45_8b_t4_awq",
+            max_model_len=8192,
+            max_num_seqs=16,
+            server_args=("--enforce-eager",),
+            precision_label="AWQ-INT4",
+        ),
+        _v2_spec(
+            GOLDEN_MODEL_SPECS["minicpm_o26_8b_vllm_fp8"],
+            "v2_minicpm_o26_8b_l4_bf16",
+            max_model_len=8192,
+            max_num_seqs=16,
+            server_args=("--dtype", "bfloat16", "--enable-prefix-caching"),
+            precision_label="BF16",
+        ),
+    )
+}
+
+
+def _throughput_spec(
+    name: str, max_num_seqs: int, kv_cache_dtype: str, prefill_flag: str, *extra_args: str,
+) -> V2ServingSpec:
+    # vLLM defaults to chunked prefill on supported models. Pin it and the
+    # batch budget explicitly so the seq64 pair isolates the scheduling change.
+    kv_args = ("--kv-cache-dtype", "auto") if kv_cache_dtype == "auto" else ()
+    return _v2_spec(
+        GOLDEN_MODEL_SPECS["qwen3_vl_8b_vllm_fp8"],
+        f"v2_tp_qwen3vl8b_{name}",
+        max_model_len=8192,
+        max_num_seqs=max_num_seqs,
+        server_args=("--enable-prefix-caching", "--max-num-batched-tokens", "8192", prefill_flag, *kv_args, *extra_args),
+        kv_cache_dtype=kv_cache_dtype,
+        precision_label="FP8",
+        skip_capability_eval=True,
+    )
+
+
+V2_THROUGHPUT_ABLATION_SPECS: dict[str, V2ServingSpec] = {
+    spec.run_id: spec
+    for spec in (
+        _throughput_spec("eager_seq8", 8, "auto", "--disable-chunked-prefill", "--enforce-eager"),
+        _throughput_spec("cudagraph_seq8", 8, "auto", "--disable-chunked-prefill"),
+        _throughput_spec("cudagraph_seq64_fp8kv", 64, "fp8", "--disable-chunked-prefill"),
+        _throughput_spec("chunked_seq64_fp8kv", 64, "fp8", "--enable-chunked-prefill"),
+    )
 }
 
 

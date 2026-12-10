@@ -23,6 +23,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+from mm_colab_bench.config import DEFAULT_EVAL_MAX_TOKENS
 from mm_colab_bench.evaluator import evaluate_model_on_bundle
 from mm_colab_bench.perf_bench import query_gpu_memory_mib, run_serving_benchmark_suite
 
@@ -94,6 +95,7 @@ def build_server_cmd(run_cfg: dict[str, Any], gpu_info: dict[str, Any], port: in
     kv_dtype = run_cfg.get("kv_cache_dtype", "auto")
     ccap = float(gpu_info.get("compute_capability", 8.9))
     is_turing_or_older = ccap > 0.0 and ccap < 8.0
+    extra_server_args = [arg for arg in run_cfg.get("extra_server_args", []) if arg != "--trust-remote-code"]
 
     if engine == "vllm":
         vllm_bin = str(run_cfg.get("vllm_bin", "vllm"))
@@ -111,8 +113,8 @@ def build_server_cmd(run_cfg: dict[str, Any], gpu_info: dict[str, Any], port: in
             str(mem_frac),
             "--trust-remote-code",
         ]
-        if is_turing_or_older:
-            # T4 (sm_75) lacks native BF16 & FlashAttention-2 BF16; force float16 + eager if needed
+        if is_turing_or_older and not any(arg == "--dtype" or arg.startswith("--dtype=") for arg in extra_server_args):
+            # T4 (sm_75) lacks native BF16.
             cmd.extend(["--dtype", "float16"])
         if quant:
             cmd.extend(["--quantization", str(quant)])
@@ -124,7 +126,7 @@ def build_server_cmd(run_cfg: dict[str, Any], gpu_info: dict[str, Any], port: in
             if run_cfg.get("supports_native_audio"):
                 mm_limits["audio"] = 1
             cmd.extend(["--limit-mm-per-prompt", json.dumps(mm_limits)])
-        cmd.extend([arg for arg in run_cfg.get("extra_server_args", []) if arg != "--trust-remote-code"])
+        cmd.extend(extra_server_args)
         return cmd
 
     if engine == "sglang":
@@ -151,7 +153,7 @@ def build_server_cmd(run_cfg: dict[str, Any], gpu_info: dict[str, Any], port: in
             cmd.extend(["--quantization", str(quant)])
         if kv_dtype and kv_dtype != "auto" and not is_turing_or_older:
             cmd.extend(["--kv-cache-dtype", str(kv_dtype)])
-        cmd.extend([arg for arg in run_cfg.get("extra_server_args", []) if arg != "--trust-remote-code"])
+        cmd.extend(extra_server_args)
         return cmd
 
     raise ValueError(f"Unsupported engine: {engine}")
@@ -189,6 +191,8 @@ def execute_single_benchmark_run(
     bundle_dir: str = "/content/eval_bundle",
     results_dir: str = "/content/results",
     port: int = 30000,
+    *,
+    original_bundle_dir: str | None = None,
 ) -> dict[str, Any]:
     run_id = run_cfg["run_id"]
     out_dir = Path(results_dir)
@@ -264,6 +268,13 @@ def execute_single_benchmark_run(
         cap_data: dict[str, Any] | None = None
         if not run_cfg.get("skip_capability_eval", False):
             bundle = json.loads(manifest_path.read_text(encoding="utf-8"))
+            if original_bundle_dir is not None:
+                # Retain the frozen manifest bytes while using a separate extracted bundle.
+                for item in bundle["items"]:
+                    item["media_paths"] = [
+                        str(Path(bundle_dir) / Path(path).relative_to(original_bundle_dir))
+                        for path in item["media_paths"]
+                    ]
             wt_path = Path(bundle_dir) / "whisper_transcripts.json"
             whisper_map = (
                 json.loads(wt_path.read_text(encoding="utf-8")).get("transcripts", {})
@@ -271,7 +282,7 @@ def execute_single_benchmark_run(
                 else None
             )
             eval_conc = int(run_cfg.get("eval_concurrency", 8))
-            eval_max_toks = int(run_cfg.get("eval_max_tokens", 768))
+            eval_max_toks = int(run_cfg.get("eval_max_tokens", DEFAULT_EVAL_MAX_TOKENS))
             print(
                 f"[runner] Running Track B (6-Dim Capability Eval: {bundle['total_items']} items, conc={eval_conc})...",
                 flush=True,
@@ -295,8 +306,11 @@ def execute_single_benchmark_run(
                 f"6-Dim Omni Avg={cap_data['macro_avg_6dim_full_omni']}%",
                 flush=True,
             )
+        else:
+            items_jsonl.write_text("", encoding="utf-8")
 
-        peak_mem = query_gpu_memory_mib()
+        ending_mem = query_gpu_memory_mib()
+        peak_vram_mib = max(sample.get("vram_used_mib", 0.0) for sample in [ready_mem, *stages, ending_mem])
         full_record = {
             "run_id": run_id,
             "run_config": run_cfg,
@@ -304,7 +318,7 @@ def execute_single_benchmark_run(
             "cold_start_seconds": round(startup_s, 2),
             "vram_idle_mib": idle_mem.get("vram_used_mib", 0.0),
             "vram_ready_mib": ready_mem.get("vram_used_mib", 0.0),
-            "vram_peak_mib": peak_mem.get("vram_used_mib", 0.0),
+            "vram_peak_mib": peak_vram_mib,
             "vram_total_mib": gpu_info.get("vram_total_mib", 0.0),
             "serving_performance": perf_data,
             "capability_evaluation": cap_data,
