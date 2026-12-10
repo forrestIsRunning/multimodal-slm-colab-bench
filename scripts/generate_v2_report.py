@@ -1,4 +1,4 @@
-"""Regenerate the V2 scientific report and SVG figures from the archived runs."""
+"""Regenerate the canonical V2 report, README, and charts from the archived runs."""
 
 from __future__ import annotations
 
@@ -11,10 +11,15 @@ from statistics import fmean
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO_ROOT / "src"))
+if str(REPO_ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from mm_colab_bench.report_gen import CORE_DIMENSIONS, _get_stage, _has_native_audio
-from v2_charts import UpliftPair, write_charts
+from mm_colab_bench.report_gen import CORE_DIMENSIONS, _get_stage, _has_native_audio, write_v2_readme
+
+if __package__:
+    from .v2_charts import UpliftPair, write_charts
+else:
+    from v2_charts import UpliftPair, write_charts
 
 Record = dict[str, Any]
 CONCURRENCIES = (1, 4, 8, 16, 32)
@@ -270,10 +275,12 @@ def generate_v2_report(repo_root: Path) -> Path:
     graph_gain = (graph[1] / eager[1] - 1) * 100
     c32_gain = seq64[32] / eager[32]
     prefill_delta = (chunked[32] / seq64[32] - 1) * 100
+    example_run = "v2_qwen3_vl_4b_l4_bf16"
+    bundle_sha256 = v2[example_run]["run_config"]["bundle_archive_sha256"]
 
-    report = f"""# V2 Uncapped Multimodal Capability & Serving Report
+    report = f"""# V2 Multimodal Capability & Serving Report
 
-V2 contains **{len(full)} capability reruns with serving measurements** and **{len(ABLATIONS)} serving-only ablations** on Colab T4, L4 and A100 GPUs. The ablations have empty item logs because they ran Track A only. The V1 archive retains all {len(v1)} historical runs. [V2 artifacts](./results_v2/) · [V1 report](./REPORT.md) · [V1 artifacts](./results/)
+V2 contains **{len(full)} capability reruns with serving measurements** and **{len(ABLATIONS)} serving-only ablations** on Colab T4, L4 and A100 GPUs. The ablations have empty item logs because they ran Track A only. The V1 archive retains all {len(v1)} historical run summaries and per-item logs. [V2 results](./results_v2/) · [V1 results archive](./results/)
 
 {findings(v2, v1, stage_map)}
 
@@ -339,16 +346,40 @@ The Pareto frontier uses **fixed `c=32`** throughout and includes all {len(paret
 
 ## Reproduce
 
+### Regenerate the report and figures
+
+Run either command from the repository root to regenerate `REPORT.md`, `README.md`, and the three V2 figures from the archived summaries and item logs.
+
 ```bash
 PYTHONPATH=src python3 scripts/generate_report.py
 PYTHONPATH=src python3 scripts/generate_v2_report.py
 ```
+
+### Rerun Qwen3-VL-4B on Colab
+
+Use an authenticated `colab` CLI and a separate copy of the original frozen media archive. Place the archive at `.colab_state/eval_bundle_seed42_150.tar.gz` in your checkout. Its SHA-256 is `{bundle_sha256}`.
+
+The worker verifies the archive and manifest, uploads the local benchmark source, and provisions vLLM on the new L4 session. The example uses the archived BF16 configuration and collects its JSON summary and JSONL item log in a temporary directory. The setup script resolves the vLLM version at install time. [Worker](./scripts/run_v2_worker.py) · [Archived configuration](./results_v2/{example_run}.json)
+
+```bash
+colab new -s v2-repro-l4 --gpu L4
+v2_out=$(mktemp -d)
+python3 scripts/run_v2_worker.py --session v2-repro-l4 --runs {example_run} --out-dir "$v2_out"
+echo "Rerun artifacts in $v2_out"
+```
+
+After collecting the results, release the session with `colab stop -s v2-repro-l4`.
 """
     write_charts(repo_root / "assets", pareto=pareto, uplift=uplift, ablation=ablation)
-    report_path = repo_root / "REPORT_V2.md"
+    report_path = repo_root / "REPORT.md"
     report_path.write_text(report, encoding="utf-8")
+    write_v2_readme(repo_root, [(PAIRS[key][0], v2[key]) for key in ranked], len(ABLATIONS))
     return report_path
 
 
-if __name__ == "__main__":
+def main() -> None:
     print(f"Generated V2 scientific report -> {generate_v2_report(REPO_ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

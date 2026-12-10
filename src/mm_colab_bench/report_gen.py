@@ -1,6 +1,6 @@
-"""Automated SVG Chart & Scientific Report Generator for Multimodal SLM Colab Benchmarks.
+"""V2 README and standalone report generation for the multimodal Colab benchmark.
 
-Generates:
+Standalone evaluations, including the Colab notebook, generate:
   1. `assets/pareto_frontier.svg`: Accuracy vs Peak Output Throughput Pareto Frontier
   2. `assets/capability_6dim_grouped.svg`: 6-Dimension Capability Breakdown (incl. Video, Audio, GUI Grounding)
   3. `assets/concurrency_scaling.svg`: Throughput across Concurrency c=1..16
@@ -59,21 +59,22 @@ CORE_DIMENSIONS = (
     "mmmu_stem", "math_vista", "ocr_chart", "gui_grounding", "video_understanding", "audio_multimodal",
 )
 
-V2_README_HIGHLIGHTS = """\
-## V2 Uncapped & Throughput-Optimized Highlights
+GPU_HARDWARE_GUIDE = r"""## Colab GPU Hardware Profiles & Model Capacity Guide
 
-V2 reran the frozen 150-item evaluation with 2,048–3,072 output-token budgets and profiled serving through 32 concurrent requests. Score changes below compare the archived V1 and V2 runs. [V2 scientific report](./REPORT_V2.md)
+Understanding the compute, memory bandwidth, and precision constraints of each Google Colab GPU tier is essential for interpreting serving throughput (`tok/s`), decode latency (`TPOT`), and quantization choices.
 
-- **Step3-VL-10B** led the V2 cohort with a **77.60%** five-dimension average across vision, video, and GUI tasks, up **16.00 percentage points** from V1.
-- **Phi-4-multimodal** moved from T4 to L4 as video accuracy rose from **16% to 44%** and native audio accuracy rose from **36% to 52%**.
-- The five-dimension average rose **6.40 points** for **Nemotron-Nano-12B** and **5.60 points** for **MiniCPM-V-4.5**. **Qwen3.5-9B** gained **4.80 points** on L4, matching the **76.00%** achieved by Molmo2-8B on A100.
-- **Gemma-4-12B** improved native audio accuracy from **76% to 96%** and led the V2 six-dimension ranking at **71.33%**.
-- **Qwen3-VL-4B** matched **Qwen3-VL-8B** on five-dimension accuracy at **71.20%**. On L4, the 4B model peaked at **336.5 tok/s** and the 8B model peaked at **221.9 tok/s**.
-- The **Qwen3-VL-8B** L4 ablation peaked at **101.3 → 127.7 → 219.7 → 218.4 tok/s** across eager execution, CUDA graphs, CUDA graphs with 64 sequences and FP8 KV cache, and the same setup with chunked prefill. The eager run measured **101.0 tok/s** at concurrency 32.
+| GPU Tier | Arch (SM) | VRAM & Memory Type | Memory Bandwidth | FP16 / BF16 Tensor TFLOPS | FP8 Tensor TFLOPS | TDP | Practical Single-GPU Multimodal Capacity |
+| :--- | :--- | :--- | ---: | ---: | ---: | ---: | :--- |
+| **Tesla T4** | Turing (`sm_75`) | `16 GB` GDDR6 | `320 GB/s` | `65` *(FP16 only, no native BF16)* | *Not Supported* | `70W` | `<4B` in FP16 (`~7 GB`), or **`7B–10B` in W4A16 AWQ/GPTQ INT4** (`~11–13 GB` peak; `~9B–10B` is the KV-cache ceiling) |
+| **NVIDIA L4** | Ada Lovelace (`sm_89`) | `24 GB` GDDR6 | `300 GB/s` | `121` (242 sparse) | **`242`** (485 sparse) | `72W` | **`7B–10B` in BF16 or FP8**, **`12B`-class in FP8** or **`26B`-class in W4A16-AWQ**, and up to `35B-A3B` W4A16 with disk/CPU offload |
+| **NVIDIA A100 SXM** | Ampere (`sm_80`) | `40 GB` HBM2 / `80 GB` HBM2e | `1,555` / `2,039 GB/s` | `312` (624 sparse) | *Not Supported* | `400W` | **40 GB**: `14B–16B` BF16 or `30B–35B` W4A16; **80 GB**: `30B–38B` BF16 or `70B–109B` MoE in W4A16 (use Marlin INT4/INT8, not FP8) |
+| **NVIDIA H100 SXM** | Hopper (`sm_90`) | `80 GB` HBM3 | `3,350 GB/s` | `989` (1,979 sparse) | **`1,979`** (3,958 sparse) | `700W` | **`27B–38B` in BF16 or FP8** and **`70B–109B` MoE in INT4**, subject to context and KV cache size |
 
-![V2 accuracy and throughput Pareto frontier](./assets/v2_pareto_frontier.svg)
+NVIDIA specifications cover the hardware columns. The capacity ranges are estimates. [T4 and L4](https://images.nvidia.com/aem-dam/Solutions/Data-Center/l4/nvidia-ada-gpu-architecture-whitepaper-V2.02.pdf#page=40) · [A100 SXM](https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf#page=1) · [H100 SXM](https://www.nvidia.com/en-us/data-center/h100/)
 
-![V2 Qwen3-VL-8B throughput ablation](./assets/v2_throughput_ablation.svg)
+- **Memory bandwidth and decode speed (`TPOT`).** Single-stream decoding often depends on memory bandwidth and the amount of model weights read per token. Activating fewer expert weights per token can reduce memory traffic for sparse MoE models.
+- **Hardware precision matching.** L4 and H100 have native FP8 Tensor Cores. The V2 T4 runs use FP16 activations, 4-bit AWQ weights, and eager execution. A100 provides native BF16. Weight-only INT4 and INT8 kernels can reduce its weight memory footprint.
+- **Quick VRAM Sizing Formula** estimates peak memory as $\text{VRAM}_{\text{total}} \approx \text{Weights} + \text{Encoder and activation memory} + \text{KV cache}$. Allow roughly 1–3 GB for vision and audio encoders and activations, and 2–8 GB for the KV cache. Capping image resolution (`<=768p–1024p`) and context length (`8192`) is the fastest way to fit larger multimodal checkpoints cleanly on `16 GB`–`24 GB` Colab GPUs.
 """
 
 
@@ -153,6 +154,84 @@ def _peak_throughput(rec: dict[str, Any]) -> tuple[float, int]:
         return 0.0, 1
     best = max(stages, key=lambda s: float(s.get("output_tok_per_s", 0.0)))
     return float(best.get("output_tok_per_s", 0.0)), int(best.get("concurrency", 1))
+
+
+def write_v2_readme(
+    repo_root: Path,
+    ranked_records: list[tuple[str, dict[str, Any]]],
+    ablation_count: int,
+) -> None:
+    """Publish the landing page in the same capability order as the V2 report."""
+    rows = []
+    for rank, (name, record) in enumerate(ranked_records, start=1):
+        config = record["run_config"]
+        capability = record["capability_evaluation"]
+        dimensions = capability["dimensions"]
+        throughput_c32 = _format_metric(_get_stage(record, "concurrency_c32"), "output_tok_per_s")
+        peak, concurrency = _peak_throughput(record)
+        ttft = _format_metric(_get_stage(record, "concurrency_c1"), "ttft_p50_ms")
+        gui = dimensions["gui_grounding"]["score_pct"]
+        video = dimensions["video_understanding"]["score_pct"]
+        audio = f"{dimensions['audio_multimodal']['score_pct']:.0f}%" if _has_native_audio(record) else "—"
+        rows.append(
+            f"| {rank} | [{name}](./results_v2/{record['run_id']}.json) "
+            f"| {config['gpu_type']} / {config['precision_label']} "
+            f"| **{capability['macro_avg_5dim_vision_video_gui']:.2f}%** "
+            f"| **{capability['macro_avg_6dim_full_omni']:.2f}%** "
+            f"| {throughput_c32} | {peak:.1f} (c={concurrency}) | {ttft} | {gui:.0f}% | {video:.0f}% | {audio} |"
+        )
+    leaderboard = "\n".join(rows)
+    readme = f"""\
+# Multimodal Colab Benchmark V2
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+
+V2 reruns **{len(ranked_records)} multimodal models** on Colab T4, L4, and A100 GPUs with **2,048–3,072 output tokens** for capability evaluation. Serving tests scale to **32 concurrent requests** and include **{ablation_count} throughput ablations** of Qwen3-VL-8B FP8 on L4. [V2 scientific report](./REPORT.md)
+
+## V2 Leaderboard
+
+**5-Dim** averages MMMU STEM, MathVista, OCR and charts, GUI grounding, and video. **6-Dim** also includes native audio, counting unsupported audio as zero in the average and showing a dash in the Native Audio column. `c=32` throughput uses the same concurrency for every run. Peak throughput is the highest observed value across the sweep. TTFT is median time to first token at `c=1`.
+
+| Rank | Model | GPU / precision | 5-Dim | 6-Dim | c=32 (tok/s) | Peak (tok/s) | c=1 TTFT P50 (ms) | GUI | Video | Native Audio |
+| ---: | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+{leaderboard}
+
+![V2 5-Dim accuracy versus c=32 throughput Pareto frontier](./assets/v2_pareto_frontier.svg)
+
+## V1 to V2 Capability Changes
+
+The paired results compare the V1 baseline, nominally capped at 512 output tokens, with the larger V2 budgets. The report details configuration changes, 95% confidence intervals, and remaining length stops. [Paired results](./REPORT.md#table-2-paired-v1-vs-v2-capability-uplift)
+
+![V1 to V2 changes in 5-Dim and 6-Dim scores](./assets/v2_v1_uplift.svg)
+
+## Qwen3-VL-8B FP8 Throughput on L4
+
+The four configurations measure eager mode, CUDA Graphs, a higher sequence cap with FP8 KV cache, and chunked prefill. [Throughput ablation](./REPORT.md#table-3-qwen3-vl-8b-fp8-on-l4-throughput-ablation)
+
+![Qwen3-VL-8B FP8 throughput ablations on L4](./assets/v2_throughput_ablation.svg)
+
+{GPU_HARDWARE_GUIDE}
+## Repository Structure
+
+- [`REPORT.md`](./REPORT.md) is the current V2 scientific report with methodology, 95% confidence intervals, and full results.
+- [`results_v2/`](./results_v2/) contains the measured V2 run summaries and per-item logs.
+- [`results/`](./results/) archives the historical V1 runs, including the nominal 512-token baseline and its exceptions.
+- [`src/mm_colab_bench/`](./src/mm_colab_bench/) contains the evaluation and serving benchmark framework.
+- [`scripts/`](./scripts/) contains Colab setup, experiment orchestration, and report generation.
+- The standalone Colab notebook runs a V1 example and writes its results and report to `/content/bench-run/`. [Notebook](./notebooks/Colab_Multimodal_SLM_Unified_Bench.ipynb) · [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/forrestIsRunning/multimodal-slm-colab-bench/blob/main/notebooks/Colab_Multimodal_SLM_Unified_Bench.ipynb)
+- [`tests/`](./tests/) covers scoring, serving metrics, charts, and report generation.
+
+## Quick Reproduction
+
+Regenerate the report, README, and charts from the archived measurements and run the local tests. For Colab reruns, follow the [V2 reproduction guide](./REPORT.md#reproduce).
+
+```bash
+PYTHONPATH=src python3 scripts/generate_report.py
+python3 -m pip install -e .
+PYTHONPATH=src python3 -m unittest discover -s tests -v
+```
+"""
+    (repo_root / "README.md").write_text(readme, encoding="utf-8")
 
 
 def _uses_qwen4_bundle_revision(rec: dict[str, Any]) -> bool:
@@ -634,8 +713,10 @@ def generate_scientific_report(
     results_dir: Path,
     repo_root: Path,
     colab_fleet_meta: dict[str, Any] | None = None,
+    *,
+    write_readme: bool = True,
 ) -> Path:
-    """Aggregate all measured `<run_id>.json` files into SVG charts + `REPORT.md` + `README.md`."""
+    """Render standalone benchmark results, including outputs from the Colab notebook."""
     json_files = sorted(results_dir.glob("*.json"))
     records = []
     for p in json_files:
@@ -982,9 +1063,6 @@ def generate_scientific_report(
             "# Release all Colab sessions once artifacts are downloaded and verify cleanup",
             "colab stop --all",
             "colab sessions",
-            "",
-            "# 4. Regenerate all SVG charts, REPORT.md, and README.md from results/*.json",
-            "PYTHONPATH=src python3 scripts/generate_report.py",
             "```",
             "",
         ]
@@ -992,6 +1070,8 @@ def generate_scientific_report(
 
     report_path = repo_root / "REPORT.md"
     report_path.write_text("\n".join(report_lines), encoding="utf-8")
+    if not write_readme:
+        return report_path
 
     # Also generate repository README.md summarizing results & linking to REPORT.md + Notebook
     readme_heading = f"# Multi-Scale Multimodal Colab Benchmark ({scope})" if scope else "# Multimodal Colab Benchmark"
@@ -1000,7 +1080,6 @@ def generate_scientific_report(
         "comparing serving throughput/latency and 6-dimension multimodal capabilities. "
         "See the full [Scientific Report](./REPORT.md) for methodology, confidence intervals, and ablations."
     )
-    v2_highlights = V2_README_HIGHLIGHTS.splitlines() + [""] if (repo_root / "results_v2").is_dir() else []
     readme_lines: list[str] = [
         readme_heading,
         "",
@@ -1009,7 +1088,6 @@ def generate_scientific_report(
         "",
         readme_intro,
         "",
-        *v2_highlights,
         "## Highlights",
         "",
         f"- **Live Colab Coverage**: {gpu_summary} ({len(records)} end-to-end runs). Raw summaries and per-item logs are stored in [`results/`](./results/).",
@@ -1063,20 +1141,7 @@ def generate_scientific_report(
             "",
             "![Ablation Speedup](./assets/ablation_speedup.svg)",
             "",
-            "## Colab GPU Hardware Profiles & Model Capacity Guide",
-            "",
-            "Understanding the compute, memory bandwidth, and precision constraints of each Google Colab GPU tier is essential for interpreting serving throughput (`tok/s`), decode latency (`TPOT`), and quantization choices:",
-            "",
-            "| GPU Tier | Arch (SM) | VRAM & Memory Type | Memory Bandwidth | FP16 / BF16 Tensor TFLOPS | FP8 Tensor TFLOPS | TDP | Practical Single-GPU Multimodal Capacity |",
-            "| :--- | :--- | :--- | ---: | ---: | ---: | ---: | :--- |",
-            "| **Tesla T4** | Turing (`sm_75`) | `16 GB` GDDR6 | `300 GB/s` | `65` *(FP16 only, no native BF16)* | *Not Supported* | `70W` | `<4B` in FP16 (`~7 GB`), or **`7B–10B` in W4A16 AWQ/GPTQ INT4** (`~11–13 GB` peak; `~9B–10B` is the KV-cache ceiling) |",
-            "| **NVIDIA L4** | Ada Lovelace (`sm_89`) | `24 GB` GDDR6 | `300 GB/s` | `121` (242 sparse) | **`242`** (485 sparse) | `72W` | **`7B–10B` in BF16/FP8**, **`12B–26B` in FP8 or W4A16-AWQ** (`~18–21 GB` peak), and up to `35B-A3B` W4A16 with disk/CPU offload |",
-            "| **NVIDIA A100** | Ampere (`sm_80`) | `40 GB` HBM2 / `80 GB` HBM2e | `1,555` / `2,039 GB/s` | `312` (624 sparse) | *Not Supported* | `400W` | **40 GB**: `14B–16B` BF16 or `30B–35B` W4A16; **80 GB**: `30B–38B` BF16 or `70B–109B` MoE in W4A16 (use Marlin INT4/INT8, not FP8) |",
-            "| **NVIDIA H100** | Hopper (`sm_90`) | `80 GB` HBM3 (SXM) / HBM2e (PCIe) | `3,350` / `2,000 GB/s` | `989` (1,979 sparse, SXM) | **`1,979`** (3,958 sparse, SXM) | `700W` | **`27B–38B` in BF16/FP8**, and **`70B–109B` MoE** (e.g., `Llama-4-Scout`, `GLM-4.5V`) in native FP8/INT4 at high concurrency |",
-            "",
-            "- **Why Memory Bandwidth Governs Decode Speed (`TPOT`)**: Autoregressive token generation is predominantly memory-bandwidth-bound. Because `T4` and `L4` share `300 GB/s` GDDR6 bandwidth, dense `8B–12B` models saturate around `~55–65 ms/tok` single-stream `TPOT`, whereas **sparse MoE models** (e.g., `Kimi-VL-A3B` with only `2.8B` active weights read per token) cut decode latency down to `~15 ms/tok`.",
-            "- **Hardware Precision Matching**: Enable **native `FP8` (`W8A8`)** on `L4` (`sm_89`) and `H100` (`sm_90`) for `1.6×+` throughput gains; on `T4` (`sm_75`) force `--dtype float16 --enforce-eager` with `AWQ/GPTQ W4A16`; on `A100` (`sm_80`) stick to `BF16` or `W4A16/W8A16` Marlin kernels since Ampere lacks native FP8 Tensor Cores.",
-            "- **Quick VRAM Sizing Formula**: $\\text{VRAM}_{\\text{total}} \\approx \\text{Weights} + \\text{ViT/Audio Encoders and Activations (1-3 GB)} + \\text{KV Cache (2-8 GB)}$. Capping image resolution (`<=768p–1024p`) and context length (`8192`) is the fastest way to fit larger multimodal checkpoints cleanly on `16 GB`–`24 GB` Colab GPUs.",
+            *GPU_HARDWARE_GUIDE.splitlines(),
             "",
             "## Repository Structure",
             "",
@@ -1092,7 +1157,6 @@ def generate_scientific_report(
             "```bash",
             "pip install -e .",
             "PYTHONPATH=src python3 -m unittest discover -s tests -v",
-            "PYTHONPATH=src python3 scripts/generate_report.py",
             "```",
             "",
         ]

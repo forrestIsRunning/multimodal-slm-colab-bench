@@ -5,7 +5,9 @@ from __future__ import annotations
 import copy
 import json
 import re
+import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -25,6 +27,55 @@ def _boxes_overlap(a: tuple[float, float, float, float], b: tuple[float, float, 
 
 
 class TestReportGeneration(unittest.TestCase):
+    def _check_mermaid(self, *markdown_files: Path) -> None:
+        checker = Path.home() / ".gemini/config/scripts/check_mermaid.py"
+        if not checker.is_file():
+            return
+        checked = subprocess.run([sys.executable, checker, *markdown_files], capture_output=True, text=True)
+        self.assertEqual(checked.returncode, 0, msg=checked.stdout + checked.stderr)
+
+    def test_repository_entry_point_regenerates_v2_report_and_readme(self) -> None:
+        repo_root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for directory in ("results", "results_v2", "src"):
+                shutil.copytree(repo_root / directory, root / directory)
+            scripts = root / "scripts"
+            scripts.mkdir()
+            for name in ("generate_report.py", "generate_v2_report.py", "v2_charts.py"):
+                shutil.copyfile(repo_root / "scripts" / name, scripts / name)
+
+            generated = subprocess.run(
+                [sys.executable, "scripts/generate_report.py"], cwd=root, capture_output=True, text=True,
+            )
+            self.assertEqual(generated.returncode, 0, msg=generated.stderr)
+            self.assertEqual(sorted(path.name for path in root.glob("REPORT*.md")), ["REPORT.md"])
+
+            assets = ("v2_pareto_frontier.svg", "v2_v1_uplift.svg", "v2_throughput_ablation.svg")
+            for name in ("REPORT.md", "README.md", *(f"assets/{asset}" for asset in assets)):
+                self.assertTrue(
+                    (root / name).read_bytes() == (repo_root / name).read_bytes(),
+                    msg=f"{name} differs from the generated V2 artifact",
+                )
+
+            report = (root / "REPORT.md").read_text(encoding="utf-8")
+            readme = (root / "README.md").read_text(encoding="utf-8")
+            self.assertEqual(len(re.findall(r"^\| \d+ \|", report, re.MULTILINE)), 13)
+            self.assertEqual(len(re.findall(r"^\| \d+ \|", readme, re.MULTILINE)), 13)
+            self.assertIn("`length_truncated_count`", report)
+            self.assertIn("95% CI", report)
+            self.assertIn("```mermaid", report)
+            self.assertEqual(len(re.findall(r"^\| [^|]+ \| \[`[^`]+`\]\(\./results/", report, re.MULTILINE)), 13)
+            ablations = report.split("## Table 3.", 1)[1].split("## Table 4.", 1)[0]
+            self.assertEqual(len(re.findall(r"^\| \[[^\]]+\]\(\./results_v2/", ablations, re.MULTILINE)), 4)
+            scaling = report.split("## Table 4.", 1)[1].split("## Reproduce", 1)[0]
+            self.assertEqual(len(re.findall(r"^\| \[[^\]]+\]\(\./results_v2/", scaling, re.MULTILINE)), 17)
+            self.assertIn("| 88.2 | 89.0 (c=16) |", readme)
+            self.assertIn("Quick VRAM Sizing Formula", readme)
+            for asset in assets:
+                self.assertIn(f"(./assets/{asset})", report)
+                self.assertIn(f"(./assets/{asset})", readme)
+
     def test_generate_report_and_svg_assets_and_mermaid_gate(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -83,18 +134,16 @@ class TestReportGeneration(unittest.TestCase):
             self.assertTrue((root / "assets" / "concurrency_scaling.svg").exists())
             self.assertTrue((root / "assets" / "ablation_speedup.svg").exists())
 
-            # Mechanical Mermaid gate check on both REPORT.md and README.md
-            for md_file in (rpt, root / "README.md"):
-                chk = subprocess.run(
-                    ["python3", "/Users/xiaoxia/.gemini/config/scripts/check_mermaid.py", str(md_file)],
-                    capture_output=True,
-                    text=True,
-                )
-                self.assertEqual(chk.returncode, 0, msg=f"Mermaid check failed on {md_file}:\n{chk.stdout}\n{chk.stderr}")
+            self._check_mermaid(rpt, root / "README.md")
             readme_txt = (root / "README.md").read_text(encoding="utf-8")
             self.assertIn("Colab GPU Hardware Profiles & Model Capacity Guide", readme_txt)
             self.assertIn("NVIDIA L4", readme_txt)
             self.assertIn("3,350", readme_txt)
+
+            standalone_root = root / "standalone"
+            standalone = generate_scientific_report(res_dir, standalone_root, write_readme=False)
+            self.assertEqual(standalone.read_bytes(), rpt.read_bytes())
+            self.assertFalse((standalone_root / "README.md").exists())
 
     def test_edge_case_guards_overflow_and_silent_audio_drop(self) -> None:
         # 1. Context overflow stage (0 prompt tokens & 1 output token) must be rejected
@@ -274,16 +323,12 @@ class TestReportGeneration(unittest.TestCase):
             self.assertIn("149-item bundle revision", rpt_txt)
             self.assertIn("25 same-named media files differ", rpt_txt)
             self.assertIn("† Different capability bundle revision", (out_root / "assets" / "pareto_frontier.svg").read_text(encoding="utf-8"))
-            chk = subprocess.run(
-                ["python3", "/Users/xiaoxia/.gemini/config/scripts/check_mermaid.py", str(rpt)],
-                capture_output=True,
-                text=True,
-            )
-            self.assertEqual(chk.returncode, 0, msg=f"Mermaid check failed:\n{chk.stdout}\n{chk.stderr}")
+            self._check_mermaid(rpt)
 
     def test_markdown_latex_math_and_links_hygiene(self) -> None:
         repo_root = Path(__file__).resolve().parents[1]
-        for md_name in ("README.md", "REPORT.md", "REPORT_V2.md"):
+        self.assertEqual(sorted(path.name for path in repo_root.glob("REPORT*.md")), ["REPORT.md"])
+        for md_name in ("README.md", "REPORT.md"):
             md_path = repo_root / md_name
             in_fence = False
             for line_no, line in enumerate(md_path.read_text(encoding="utf-8").splitlines(), 1):
